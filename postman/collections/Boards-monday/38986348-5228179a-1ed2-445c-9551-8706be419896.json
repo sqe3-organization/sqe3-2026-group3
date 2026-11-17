@@ -853,6 +853,18 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "New Request",
+					"id": "38986348-908798d0-7ce0-4c94-9451-228d250b7549",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
 				}
 			],
 			"id": "38986348-72d23be8-6917-4cb2-822c-1ce2f17cbca3",
