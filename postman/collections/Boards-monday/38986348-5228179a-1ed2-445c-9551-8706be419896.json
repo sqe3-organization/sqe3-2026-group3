@@ -856,13 +856,96 @@
 				},
 				{
 					"name": "TC-BOARDS-006 – Rename an existing board",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "010e699a-cc24-47aa-9405-b6dad29a4e5f",
+								"exec": [
+									"const utils = pm.collectionVariables.get(\"utils\");",
+									"",
+									"try {",
+									"    const U = eval(\"(\" + utils + \")\");",
+									"} catch (error) {",
+									"    console.error(\"Error evaluando utils:\", error);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "765ad96c-eb53-4d82-8704-8e732ae58eac",
+								"exec": [
+									"const U = eval(\"(\" + pm.collectionVariables.get(\"utils\") + \")\");",
+									"const json = pm.response.json();",
+									"const id = pm.collectionVariables.get(\"boardId\");",
+									"",
+									"console.log(\"Status:\", pm.response.code);",
+									"console.log(\"Response:\", pm.response.text());",
+									"console.log(\"Content-Type:\", pm.response.headers.get(\"Content-Type\"));",
+									"",
+									"pm.test(\"Status is 200\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"if (pm.response.code !== 200) {",
+									"    console.error(\"La solicitud falló. No se ejecutarán las pruebas JSON.\");",
+									"} else {",
+									"    const U = eval(\"(\" + pm.collectionVariables.get(\"utils\") + \")\");",
+									"    const json = pm.response.json();",
+									"    const id = pm.collectionVariables.get(\"boardId\");",
+									"",
+									"    pm.test(\"No errors\", () => {",
+									"        pm.expect(json.errors).to.be.undefined;",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"id": "38986348-908798d0-7ce0-4c94-9451-228d250b7549",
 					"protocolProfileBehavior": {
 						"disableBodyPruning": true
 					},
 					"request": {
-						"method": "GET",
-						"header": []
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{apiToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation {\n  update_board(\n    board_id: \"{{boardId}}\",\n    board_attribute: name,\n    new_value: \"AT - TC006 renamed\"\n  )\n}",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}",
+							"host": [
+								"{{baseUrl}}"
+							]
+						}
 					},
 					"response": []
 				}
