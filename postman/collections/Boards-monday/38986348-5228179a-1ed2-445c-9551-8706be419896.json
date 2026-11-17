@@ -462,6 +462,80 @@
 					"response": []
 				},
 				{
+					"name": "TC-BOARDS-009 – Create a board with a very long name (>255 chars)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "1f7d0826-017a-4efe-b24a-2e6c37690f9e",
+								"exec": [
+									"pm.collectionVariables.set(\"longName\", \"AT - \" + \"x\".repeat(300));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "4625b209-7a34-4aff-ac71-da79234359fc",
+								"exec": [
+									"const U = pm.collectionVariables.get(\"utils\") || {};",
+									"const json = pm.response.json();",
+									"const created = json.data && json.data.create_board;",
+									"",
+									"pm.test(\"No server error (status < 500)\", () => pm.expect(pm.response.code).to.be.below(500));",
+									"pm.test(\"Behavior is defined (error OR board)\", () =>",
+									"  pm.expect(Boolean(json.errors) || Boolean(created)).to.be.true);",
+									"",
+									"console.log(\"TC-009 ACTUAL:\", created",
+									"  ? \"API ACCEPTED, stored name length = \" + created.name.length",
+									"  : \"API REJECTED: \" + JSON.stringify(json.errors));",
+									"",
+									"U.cleanup && U.cleanup(created && created.id);",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"id": "38986348-15af2503-c53b-456d-aacf-72df65217be8",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{apiToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation {\n  create_board(board_name: \"{{longName}}\", board_kind: public) { id name }\n}",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}",
+							"host": [
+								"{{baseUrl}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "TC-BOARDS-010 – Get a board with a non-existent ID",
 					"event": [
 						{
@@ -768,80 +842,6 @@
 							"mode": "graphql",
 							"graphql": {
 								"query": "mutation {\n  create_board(board_name: \"AT - TC014 duplicate\", board_kind: public) { id name }\n}",
-								"variables": ""
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}",
-							"host": [
-								"{{baseUrl}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "TC-BOARDS-009 – Create a board with a very long name (>255 chars)",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"id": "1f7d0826-017a-4efe-b24a-2e6c37690f9e",
-								"exec": [
-									"pm.collectionVariables.set(\"longName\", \"AT - \" + \"x\".repeat(300));"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"id": "4625b209-7a34-4aff-ac71-da79234359fc",
-								"exec": [
-									"const U = pm.collectionVariables.get(\"utils\") || {};",
-									"const json = pm.response.json();",
-									"const created = json.data && json.data.create_board;",
-									"",
-									"pm.test(\"No server error (status < 500)\", () => pm.expect(pm.response.code).to.be.below(500));",
-									"pm.test(\"Behavior is defined (error OR board)\", () =>",
-									"  pm.expect(Boolean(json.errors) || Boolean(created)).to.be.true);",
-									"",
-									"console.log(\"TC-009 ACTUAL:\", created",
-									"  ? \"API ACCEPTED, stored name length = \" + created.name.length",
-									"  : \"API REJECTED: \" + JSON.stringify(json.errors));",
-									"",
-									"U.cleanup && U.cleanup(created && created.id);",
-									""
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"id": "38986348-15af2503-c53b-456d-aacf-72df65217be8",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{apiToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "graphql",
-							"graphql": {
-								"query": "mutation {\n  create_board(board_name: \"{{longName}}\", board_kind: public) { id name }\n}",
 								"variables": ""
 							}
 						},
