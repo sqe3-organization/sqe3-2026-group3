@@ -1042,7 +1042,7 @@
 		{
 			"listen": "prerequest",
 			"script": {
-				"id": "43ca3a85-a83b-474c-855c-1eb147f5a8a1",
+				"id": "a947d927-d4da-4513-9678-068a25b72d53",
 				"type": "text/javascript",
 				"packages": {},
 				"requests": {},
@@ -1054,7 +1054,7 @@
 		{
 			"listen": "test",
 			"script": {
-				"id": "8e0ba1fd-72c0-4934-a46a-9b27339e093e",
+				"id": "2d75dfa6-344b-48b6-8c2d-d54a580514c2",
 				"type": "text/javascript",
 				"packages": {},
 				"requests": {},
