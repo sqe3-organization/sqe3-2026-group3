@@ -658,60 +658,6 @@
 					"response": []
 				},
 				{
-					"name": "TC-BOARDS-013 – Create a board with an invalid board_kind",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"id": "f9034bb6-adc0-455d-ae37-1bb593f3ff73",
-								"exec": [
-									"const json = pm.response.json();",
-									"",
-									"pm.test(\"Request is rejected\", () => pm.expect(Boolean(json.errors)).to.be.true);",
-									"pm.test(\"No board was created\", () =>",
-									"  pm.expect(json.data && json.data.create_board).to.not.be.ok);",
-									"console.log(\"TC-013 ACTUAL:\", pm.response.code, JSON.stringify(json.errors));"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"id": "38986348-3fe748d4-45d1-4dc8-9afc-f219519d9598",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{apiToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "graphql",
-							"graphql": {
-								"query": "mutation {\n  create_board(board_name: \"AT - TC013 board\", board_kind: secret) { id }\n}",
-								"variables": ""
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}",
-							"host": [
-								"{{baseUrl}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "TC-BOARDS-012 – Operation without boards:write permission is rejected",
 					"event": [
 						{
@@ -761,6 +707,60 @@
 							"mode": "graphql",
 							"graphql": {
 								"query": "mutation {\n  create_board(board_name: \"AT - TC012 forbidden board\", board_kind: public) { id }\n}",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}",
+							"host": [
+								"{{baseUrl}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BOARDS-013 – Create a board with an invalid board_kind",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"id": "f9034bb6-adc0-455d-ae37-1bb593f3ff73",
+								"exec": [
+									"const json = pm.response.json();",
+									"",
+									"pm.test(\"Request is rejected\", () => pm.expect(Boolean(json.errors)).to.be.true);",
+									"pm.test(\"No board was created\", () =>",
+									"  pm.expect(json.data && json.data.create_board).to.not.be.ok);",
+									"console.log(\"TC-013 ACTUAL:\", pm.response.code, JSON.stringify(json.errors));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"id": "38986348-3fe748d4-45d1-4dc8-9afc-f219519d9598",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{apiToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation {\n  create_board(board_name: \"AT - TC013 board\", board_kind: secret) { id }\n}",
 								"variables": ""
 							}
 						},
