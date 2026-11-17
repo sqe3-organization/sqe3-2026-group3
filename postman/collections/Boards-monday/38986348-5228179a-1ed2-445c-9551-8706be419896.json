@@ -855,7 +855,7 @@
 					"response": []
 				},
 				{
-					"name": "New Request",
+					"name": "TC-BOARDS-006 – Rename an existing board",
 					"id": "38986348-908798d0-7ce0-4c94-9451-228d250b7549",
 					"protocolProfileBehavior": {
 						"disableBodyPruning": true
