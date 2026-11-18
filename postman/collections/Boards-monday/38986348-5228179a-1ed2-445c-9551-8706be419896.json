@@ -396,6 +396,102 @@
 					"response": []
 				},
 				{
+					"name": "TC-BOARDS-006 – Rename an existing board",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"id": "010e699a-cc24-47aa-9405-b6dad29a4e5f",
+								"exec": [
+									"const utils = pm.collectionVariables.get(\"utils\");",
+									"",
+									"try {",
+									"    const U = eval(\"(\" + utils + \")\");",
+									"} catch (error) {",
+									"    console.error(\"Error evaluando utils:\", error);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"id": "765ad96c-eb53-4d82-8704-8e732ae58eac",
+								"exec": [
+									"const U = eval(\"(\" + pm.collectionVariables.get(\"utils\") + \")\");",
+									"const json = pm.response.json();",
+									"const id = pm.collectionVariables.get(\"boardId\");",
+									"",
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"",
+									"pm.test(\"No errors\", () => {",
+									"    pm.expect(json.errors).to.be.undefined;",
+									"});",
+									"",
+									"if (U && typeof U.call === 'function') {",
+									"    U.call(`query { boards(ids: [${id}]) { name } }`, null, (e, r) => {",
+									"        pm.test(\"Name was changed\", () => {",
+									"            pm.expect(r.json().data.boards[0].name).to.eql(\"AT - TC006 renamed\");",
+									"        });",
+									"",
+									"        U.cleanup(id);",
+									"    });",
+									"} else {",
+									"    pm.test(\"U.call function is not defined\", () => {",
+									"        pm.expect.fail(\"U.call is not a function\");",
+									"    });",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"id": "38986348-908798d0-7ce0-4c94-9451-228d250b7549",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{apiToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation {\n  update_board(\n    board_id: \"{{boardId}}\",\n    board_attribute: name,\n    new_value: \"AT - TC006 renamed\"\n  )\n}",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}",
+							"host": [
+								"{{baseUrl}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "TC-BOARDS-008 – Create a board with an empty name",
 					"event": [
 						{
@@ -842,102 +938,6 @@
 							"mode": "graphql",
 							"graphql": {
 								"query": "mutation {\n  create_board(board_name: \"AT - TC014 duplicate\", board_kind: public) { id name }\n}",
-								"variables": ""
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}",
-							"host": [
-								"{{baseUrl}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "TC-BOARDS-006 – Rename an existing board",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"id": "010e699a-cc24-47aa-9405-b6dad29a4e5f",
-								"exec": [
-									"const utils = pm.collectionVariables.get(\"utils\");",
-									"",
-									"try {",
-									"    const U = eval(\"(\" + utils + \")\");",
-									"} catch (error) {",
-									"    console.error(\"Error evaluando utils:\", error);",
-									"}"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"id": "765ad96c-eb53-4d82-8704-8e732ae58eac",
-								"exec": [
-									"const U = eval(\"(\" + pm.collectionVariables.get(\"utils\") + \")\");",
-									"const json = pm.response.json();",
-									"const id = pm.collectionVariables.get(\"boardId\");",
-									"",
-									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-									"",
-									"pm.test(\"No errors\", () => {",
-									"    pm.expect(json.errors).to.be.undefined;",
-									"});",
-									"",
-									"if (U && typeof U.call === 'function') {",
-									"    U.call(`query { boards(ids: [${id}]) { name } }`, null, (e, r) => {",
-									"        pm.test(\"Name was changed\", () => {",
-									"            pm.expect(r.json().data.boards[0].name).to.eql(\"AT - TC006 renamed\");",
-									"        });",
-									"",
-									"        U.cleanup(id);",
-									"    });",
-									"} else {",
-									"    pm.test(\"U.call function is not defined\", () => {",
-									"        pm.expect.fail(\"U.call is not a function\");",
-									"    });",
-									"}",
-									""
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"id": "38986348-908798d0-7ce0-4c94-9451-228d250b7549",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{apiToken}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "graphql",
-							"graphql": {
-								"query": "mutation {\n  update_board(\n    board_id: \"{{boardId}}\",\n    board_attribute: name,\n    new_value: \"AT - TC006 renamed\"\n  )\n}",
 								"variables": ""
 							}
 						},
