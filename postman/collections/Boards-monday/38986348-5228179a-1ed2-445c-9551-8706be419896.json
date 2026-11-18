@@ -815,7 +815,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{apiToken}}",
+									"value": "",
 									"type": "string"
 								}
 							]
