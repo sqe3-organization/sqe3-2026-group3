@@ -234,8 +234,14 @@
 							"script": {
 								"id": "5c192485-058d-4865-942b-80fe65dcdce8",
 								"exec": [
-									"const U = eval(\"(\" + pm.collectionVariables.get(\"utils\") + \")\")();",
-									"U.create(\"AT - TC004 board\", \"public\", id => pm.collectionVariables.set(\"boardId\", id));"
+									"const utils = pm.collectionVariables.get(\"utils\");",
+									"",
+									"try {",
+									"    eval(\"(\" + utils + \")\");",
+									"    U.create(\"AT - TC004 board\", \"public\", id => pm.collectionVariables.set(\"boardId\", id));",
+									"} catch (error) {",
+									"    console.error(\"Error evaluando utils:\", error);",
+									"}"
 								],
 								"type": "text/javascript",
 								"packages": {},
