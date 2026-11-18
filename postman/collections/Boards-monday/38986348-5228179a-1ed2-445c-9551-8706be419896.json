@@ -1238,7 +1238,7 @@
 		{
 			"listen": "prerequest",
 			"script": {
-				"id": "ebc2828d-a86c-46a2-ac65-ea557454afb3",
+				"id": "abc8d9ea-5237-454d-9625-7ab34cc4500a",
 				"type": "text/javascript",
 				"packages": {},
 				"requests": {},
@@ -1250,7 +1250,7 @@
 		{
 			"listen": "test",
 			"script": {
-				"id": "5bad2d6f-8718-4696-8a43-4343d21af47e",
+				"id": "c73652de-4a8e-4b2c-a96f-75f82b6a208f",
 				"type": "text/javascript",
 				"packages": {},
 				"requests": {},
@@ -1276,6 +1276,11 @@
 		{
 			"key": "longName",
 			"value": ""
+		},
+		{
+			"key": "readOnlyToken",
+			"value": "",
+			"type": "default"
 		}
 	]
 }
