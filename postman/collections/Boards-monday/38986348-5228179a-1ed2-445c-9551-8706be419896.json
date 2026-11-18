@@ -232,18 +232,10 @@
 						{
 							"listen": "prerequest",
 							"script": {
-								"id": "21c87707-2d87-45d2-b546-5cce31dc50af",
+								"id": "5c192485-058d-4865-942b-80fe65dcdce8",
 								"exec": [
-									"const utilsJson = pm.collectionVariables.get(\"utils\");",
-									"try {",
-									"    const U = JSON.parse(utilsJson);",
-									"",
-									"    U.create(\"AT - TC004 board\", \"public\", id =>",
-									"        pm.collectionVariables.set(\"boardId\", id)",
-									"    );",
-									"} catch (error) {",
-									"    console.error(\"Failed to parse utils or create board:\", error);",
-									"}"
+									"const U = eval(\"(\" + pm.collectionVariables.get(\"utils\") + \")\")();",
+									"U.create(\"AT - TC004 board\", \"public\", id => pm.collectionVariables.set(\"boardId\", id));"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -253,7 +245,7 @@
 						{
 							"listen": "test",
 							"script": {
-								"id": "9f9b1b8a-5628-43e7-9bbd-cb6cf2726177",
+								"id": "82cdc2fd-8e9f-4b5d-a1af-844d3accf704",
 								"exec": [
 									"const U = eval(\"(\" + pm.collectionVariables.get(\"utils\") + \")\");",
 									"let json;",
@@ -401,12 +393,12 @@
 						{
 							"listen": "prerequest",
 							"script": {
-								"id": "010e699a-cc24-47aa-9405-b6dad29a4e5f",
+								"id": "474dd431-0d55-42eb-9332-7bcb7b4587a6",
 								"exec": [
 									"const utils = pm.collectionVariables.get(\"utils\");",
 									"",
 									"try {",
-									"    const U = eval(\"(\" + utils + \")\");",
+									"    eval(\"(\" + utils + \")\");",
 									"} catch (error) {",
 									"    console.error(\"Error evaluando utils:\", error);",
 									"}"
@@ -419,29 +411,43 @@
 						{
 							"listen": "test",
 							"script": {
-								"id": "765ad96c-eb53-4d82-8704-8e732ae58eac",
+								"id": "2fcc423e-ef2d-4e83-b1f7-06dcb76b2cfd",
 								"exec": [
-									"const U = eval(\"(\" + pm.collectionVariables.get(\"utils\") + \")\");",
+									"const U = pm.collectionVariables.get(\"utils\");",
+									"",
+									"try {",
+									"    eval(\"(\" + U + \")\");",
+									"} catch (error) {",
+									"    console.error(\"Error evaluando utils:\", error);",
+									"}",
+									"",
 									"const json = pm.response.json();",
 									"const id = pm.collectionVariables.get(\"boardId\");",
 									"",
-									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Status is 200\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
 									"",
 									"pm.test(\"No errors\", () => {",
 									"    pm.expect(json.errors).to.be.undefined;",
 									"});",
 									"",
-									"if (U && typeof U.call === 'function') {",
-									"    U.call(`query { boards(ids: [${id}]) { name } }`, null, (e, r) => {",
-									"        pm.test(\"Name was changed\", () => {",
-									"            pm.expect(r.json().data.boards[0].name).to.eql(\"AT - TC006 renamed\");",
-									"        });",
+									"if (typeof U.call === 'function') {",
+									"    U.call(",
+									"        `query { boards(ids: [${id}]) { name } }`,",
+									"        null,",
+									"        (e, r) => {",
+									"            pm.test(\"Name was changed\", () => {",
+									"                pm.expect(r.json().data.boards[0].name)",
+									"                    .to.eql(\"AT - TC006 renamed\");",
+									"            });",
 									"",
-									"        U.cleanup(id);",
-									"    });",
+									"            U.cleanup(id);",
+									"        }",
+									"    );",
 									"} else {",
-									"    pm.test(\"U.call function is not defined\", () => {",
-									"        pm.expect.fail(\"U.call is not a function\");",
+									"    pm.test(\"U.call is not a function\", () => {",
+									"        pm.expect.fail(\"U.call is not defined or is not a function\");",
 									"    });",
 									"}",
 									""
@@ -947,6 +953,18 @@
 								"{{baseUrl}}"
 							]
 						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC-BOARDS-007 – Archive a board",
+					"id": "38986348-cbbdb341-6442-4381-8463-4ce904e2e6c2",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": []
 					},
 					"response": []
 				}
