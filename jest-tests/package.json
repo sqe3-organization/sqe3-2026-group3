@@ -12,6 +12,7 @@
     "test:smoke": "jest tests/smoke.test.js",
     "test:no-pre": "jest tests/column-values/no-preconditions.test.js",
     "test:column-values": "jest tests/column-values",
+    "test:items": "jest tests/items",
     "test:coverage": "jest --coverage",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

@@ -7,7 +7,7 @@ const operationName = (query) => query.match(/\{\s*(\w+)/)?.[1] ?? 'graphql';
 
 function graphql(query, variables = {}, { token = config.token } = {}) {
   return RequestManager.getInstance().post('', { query, variables }, {
-    headers: { Authorization: token },
+    headers: token === null ? {} : { Authorization: token },
     name: operationName(query),
   });
 }
