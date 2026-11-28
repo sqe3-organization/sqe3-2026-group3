@@ -1,6 +1,7 @@
 // Pre and post conditions shared by the suites. Call them inside a describe.
 const { boardsApi } = require('../../main/api/boards-api');
 const { itemsApi } = require('../../main/api/items-api');
+const { groupsApi } = require('../../main/api/groups-api');
 const { columnValuesApi } = require('../../main/api/column-values-api');
 const testBoard = require('../../main/resources/data/test-board.json');
 const { uniqueName, runStamp } = require('../../core/fake-data');
@@ -32,6 +33,21 @@ function useTestBoard(ctx) {
   }, SETUP_TIMEOUT);
 }
 
+function useTestGroups(ctx) {
+  beforeAll(async () => {
+    logger.info('[precondition] creating two groups');
+    for (const name of ['Second group', 'Top group']) {
+      const { res } = await groupsApi.create(ctx.boards.id, name);
+      expect(res.data.errors).toBeUndefined();
+    }
+    const { topId, ids } = await groupsApi.list(ctx.boards.id);
+    const secondId = ids.find((id) => id !== topId);
+    expect(topId).toBeTruthy();
+    expect(secondId).toBeTruthy();
+    ctx.groups = { topId, secondId };
+  }, SETUP_TIMEOUT);
+}
+
 // waits before each test because of the monday.com rate limit
 function useDelay() {
   beforeEach(() => wait(config.delayBetweenTestsMs), SETUP_TIMEOUT);
@@ -56,4 +72,4 @@ function useTestItem(ctx) {
   }, SETUP_TIMEOUT);
 }
 
-module.exports = { useTestBoard, useTestItem, useDelay };
+module.exports = { useTestBoard, useTestGroups, useTestItem, useDelay };

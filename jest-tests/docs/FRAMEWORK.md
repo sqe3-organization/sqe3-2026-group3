@@ -19,6 +19,7 @@ npm test                    # everything (about 8 minutes because of the rate li
 | `npm test` | All the tests: core unit tests, smoke and column values |
 | `npm run test:no-pre` | AUTH-001, TC-COLVAL-008 and 016 (no board needed) |
 | `npm run test:column-values` | The 5 suites of column values |
+| `npm run test:items` | The 5 suites of items (create, read, update, delete and E2E) |
 | `npx jest core` | Unit tests of the core layer. They do not need a token |
 | `npm run lint` / `npm run lint:fix` | ESLint. `lint:fix` only fixes format, never logic |
 | `npm run report:logs [runId]` | Builds the log report again from `logs/` |
@@ -48,9 +49,10 @@ A test never calls axios. The flow of one request is:
 jest-tests/
   config/environments/   default.json, ci.json (no secrets)
   core/                  request-manager, logger, schema-validator, fake-data, reporting/, __tests__/
-  main/api/              graphql-client, boards-api, items-api, column-values-api, users-api
+  main/api/              graphql-client, boards-api, groups-api, items-api, column-values-api, users-api
   main/resources/        schemas/ (JSON schema), data/test-board.json (data used by any test)
   tests/column-values/   no-preconditions, positive, negative, boundary, e2e
+  tests/items/           create-item, read-item, update-item, delete-item, item-crud-e2e
   tests/data/            datasets of the tests (JSON and CSV)
   tests/support/         context, hooks, assertions, data-driven
   utils/                 env, data-loader, wait, run-id
@@ -132,6 +134,7 @@ Rows with `knownBug` run with `test.failing`: they pass while the defect exists 
 | `invalid-values.json` | negative.test.js | Extra negative cases (GenAI) |
 | `text-values.json` | boundary.test.js | Text values (GenAI) |
 | `dates.csv` | boundary.test.js | Dates and times (GenAI) |
+| `items/name-limits.json` | create-item and update-item | TC-ITEMS-007, 008, 010, 018, 019 and 020 |
 
 To add a case, add a row. The test code does not change.
 

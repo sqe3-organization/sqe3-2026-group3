@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "required": ["id", "name", "state", "board", "group", "column_values"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "state": { "enum": ["active", "archived", "deleted"] },
+    "board": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" } } },
+    "group": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": { "id": { "type": "string" }, "title": { "type": "string" } }
+    },
+    "column_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": { "id": { "type": "string" }, "text": { "type": ["string", "null"] } }
+      }
+    }
+  }
+}
