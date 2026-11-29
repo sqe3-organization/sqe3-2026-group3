@@ -10,22 +10,44 @@ cd jest-tests
 npm install
 cp .env.example .env        # put your MONDAY_TOKEN in .env
 npm run lint                # code conventions
-npm run test:no-pre         # tests that do not need a board
-npm test                    # everything (about 8 minutes because of the rate limit)
+npm run test:unit           # core and utils, no token, a few seconds
+npm run test:smoke          # critical path against monday.com, about 1 minute
+npm run test:regression     # all the feature tests (about 11 minutes because of the rate limit)
 ```
 
 | Script | What it does |
 |---|---|
-| `npm test` | All the tests: core unit tests, smoke and column values |
-| `npm run test:no-pre` | AUTH-001, TC-COLVAL-008 and 016 (no board needed) |
-| `npm run test:column-values` | The 5 suites of column values |
-| `npm run test:items` | The 5 suites of items (create, read, update, delete and E2E) |
-| `npx jest core` | Unit tests of the core layer. They do not need a token |
+| `npm test` | The three projects: unit, smoke and regression |
+| `npm run test:unit` | Unit tests of core, utils, the GraphQL client and the scripts. No token |
+| `npm run test:coverage` | Unit tests with code coverage. Fails if core or utils go below the thresholds |
+| `npm run test:smoke` | SMOKE-01 to 05: token, create item, update columns, read, delete |
+| `npm run test:regression` | Every test of every feature (column values and items) |
+| `npm run test:column-values` / `test:items` | The regression of one feature |
 | `npm run lint` / `npm run lint:fix` | ESLint. `lint:fix` only fixes format, never logic |
 | `npm run report:logs [runId]` | Builds the log report again from `logs/` |
+| `npm run clean:boards [-- --delete]` | Lists (or deletes) the test boards that a stopped run left behind |
 
 Choose another environment with `TEST_ENV`, for example `TEST_ENV=ci npm test`.
 The environment is a JSON file in `config/environments/`, so a new environment is a new file, not a new `if` or `switch` in the code.
+The unit project always uses `unit.json` and a fake token, so it never calls monday.com.
+
+## 1.1 Test organization
+
+The tests are organized in two ways:
+
+- **By area and type** (where the file is): one folder per feature of monday.com and one file per type of test.
+- **By importance and moment** (Jest project): `unit`, `smoke` and `regression` in `jest.config.js`.
+
+| Area (folder) | Owner | Positive | Negative | Boundary | E2E | No preconditions |
+|---|---|---|---|---|---|---|
+| `tests/column-values` | Samuel Achi | positive.test.js | negative.test.js | boundary.test.js | e2e.test.js | no-preconditions.test.js |
+| `tests/items` | Santiago Saavedra | create, read, update, delete (positive cases) | same files (negative cases) | name-limits dataset | item-crud-e2e.test.js | - |
+
+| Project | What | When | Time | Token |
+|---|---|---|---|---|
+| `unit` | `core`, `utils`, `main`, `scripts` `__tests__` | Every pull request and push (CI job `quality`) | seconds | No |
+| `smoke` | `tests/smoke` (critical path, 5 tests) | Every push to main (CI job `smoke`) and before a regression | ~1 min | Yes |
+| `regression` | `tests/column-values`, `tests/items` | Manual (CI `Run workflow`) or local before a delivery | ~11 min | Yes |
 
 ## 2. Architecture
 
@@ -47,14 +69,16 @@ A test never calls axios. The flow of one request is:
 
 ```
 jest-tests/
-  config/environments/   default.json, ci.json (no secrets)
+  config/environments/   default.json, ci.json, unit.json (no secrets)
   core/                  request-manager, logger, schema-validator, fake-data, reporting/, __tests__/
   main/api/              graphql-client, boards-api, groups-api, items-api, column-values-api, users-api
   main/resources/        schemas/ (JSON schema), data/test-board.json (data used by any test)
   tests/column-values/   no-preconditions, positive, negative, boundary, e2e
   tests/items/           create-item, read-item, update-item, delete-item, item-crud-e2e
   tests/data/            datasets of the tests (JSON and CSV)
-  tests/support/         context, hooks, assertions, data-driven
+  tests/smoke/           critical-path (SMOKE-01 to 05)
+  tests/support/         context, hooks, assertions, data-driven, unit-env
+  scripts/               clean-test-boards
   utils/                 env, data-loader, wait, run-id
   docs/                  this file and the diagrams
 ```
@@ -71,6 +95,9 @@ Data in `tests/data` is only for the steps of a test (the rows of a data driven 
 - `RequestManager.getInstance()` creates the object the first time and returns the same object after that.
 - `new RequestManager()` throws an error, so nobody creates a second client by mistake.
 - `send()` measures the time of the request, writes the logs and never throws on 4xx or 5xx (`validateStatus`). The test decides what is right.
+- Network errors without an answer (`ECONNRESET`, `ETIMEDOUT`, `ECONNREFUSED`, `EAI_AGAIN`, `EPIPE`) and `429` (rate limit) are tried again
+  `retries` times (environment file), waiting `retryDelayMs` x attempt or the `Retry-After` of the server. Each retry is a `warn` log.
+  A timeout is not tried again, because monday.com may still be working on that request.
 - Jest runs each test file in its own module registry, so there is one instance per test file. That is enough because the files run one after the other (`maxWorkers: 1`).
 
 ## 5. Logger conventions
@@ -80,7 +107,7 @@ The logger is winston (`core/logger.js`). `console.log` is not allowed (ESLint `
 | Level | Who writes it | Example |
 |---|---|---|
 | `error` | Core | Request without response (timeout, DNS), status 5xx |
-| `warn` | Core | Response slower than `maxResponseTimeMs` |
+| `warn` | Core | Response slower than `maxResponseTimeMs`, retry after a network error or a 429 |
 | `info` | Business and hooks | `Item 123 created on board 456`, `[precondition] ...`, `[postcondition] ...` |
 | `http` | Core | `POST change_multiple_column_values -> 200 (412 ms)` (one line per request) |
 | `debug` | Core | Request body and response body (cut at 2000 characters) |
@@ -108,6 +135,24 @@ The levels come from the environment (`logLevel` for the file, `consoleLogLevel`
 - errors and warnings
 - every test with its status, its failure and its own logs
 - the logs of beforeAll and afterAll
+
+## 6.1 Execution reports
+
+Each run writes in `reports/` (same run id as the logs):
+
+| File | Reporter | For whom |
+|---|---|---|
+| `test-report-<run id>.html` | jest-html-reporters | Anybody: tests by file, status, time and failures |
+| `junit-<run id>.xml` | jest-junit | Tools: GitHub, Jenkins, test management |
+| `summary-<run id>.md` | `core/reporting/summary-reporter.js` | The team: status by area and owner, known bugs and the last runs |
+| `history.csv` | `core/reporting/summary-reporter.js` | One row per run, to compare runs in a row |
+| `log-report-<run id>.html` | `core/reporting/log-reporter.js` | Debug: logs and response times |
+| `coverage/` | Jest (`--coverage`) | Code coverage of core, utils and main |
+
+In GitHub Actions the summary is also written in the page of the job.
+A `test.failing` (known bug) that fails is shown in two ways: if Jest says that its steps passed, the summary says
+`check if the bug was fixed`; if it failed for another reason (for example a network error in `beforeAll`), it shows that error.
+`features.json` (in `tests/`) says the feature and the owner of each folder.
 
 ## 7. Pre and post conditions, context
 
@@ -138,6 +183,28 @@ Rows with `knownBug` run with `test.failing`: they pass while the defect exists 
 
 To add a case, add a row. The test code does not change.
 
+## 8.1 Unit tests of the core
+
+`core/__tests__/README.md` has the list of files and the prompt used to draft them with GenAI.
+They use a local `node:http` server (port 0), spies on the logger and temporary files, never monday.com.
+`jest.config.js` has a coverage threshold for `core/` and `utils/` (90% lines), so `npm run test:coverage`
+fails if a change leaves the core without tests.
+
+## 8.2 Continuous integration
+
+`.github/workflows/jest-tests.yml`:
+
+| Job | Trigger | Steps |
+|---|---|---|
+| `quality` | Pull request and push | `npm ci`, lint, unit tests with coverage, reports as artifact |
+| `smoke` | Push to main | Smoke against monday.com with the `MONDAY_TOKEN` secret |
+| `monday` | Manual (`Run workflow`) | Suite (regression, smoke, column-values or items) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
+
+`testTimeout` (60 s) is in the global part of `jest.config.js`: Jest does not read it inside a project, and there the default is 5 s.
+
+The jobs that use the token share the concurrency group `monday-api`, so two runs never hit the rate limit at the same time.
+The run history (`history.csv`) is kept between runs with the cache of GitHub Actions.
+
 ## 9. Code conventions (ESLint)
 
 `eslint.config.mjs`: 2 spaces, single quotes, semicolons, trailing commas in multiline, `const` when possible,
@@ -150,4 +217,5 @@ Files use kebab-case (`column-values-api.js`), tests end in `.test.js` and the t
 2. Add its schemas in `main/resources/schemas/`.
 3. Add a key to the context (`groups: {}`) and the hooks it needs in `tests/support/`.
 4. Write the tests in `tests/<feature>/` and the datasets in `tests/data/<feature>/`.
-5. `npm run lint` and `npm test` before the pull request.
+5. Add the folder and its owner to `tests/features.json` and to the `regression` project of `jest.config.js`.
+6. `npm run lint`, `npm run test:unit` and `npm run test:smoke` before the pull request.
