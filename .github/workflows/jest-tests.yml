@@ -1,20 +1,37 @@
 name: jest-tests
 
+# quality    -> every pull request and push: lint + unit tests with coverage (no token)
+# smoke      -> every push to main: critical path against monday.com
+# monday     -> manual: regression, smoke or one feature, one or more runs in a row
 on:
   pull_request:
     paths: ['jest-tests/**', '.github/workflows/jest-tests.yml']
+  push:
+    branches: [main]
+    paths: ['jest-tests/**', '.github/workflows/jest-tests.yml']
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Tests to run against monday.com
+        type: choice
+        options: [regression, smoke, column-values, items]
+        default: regression
+      runs:
+        description: Runs in a row (to check that the results are stable)
+        type: choice
+        options: ['1', '2', '3']
+        default: '1'
 
 defaults:
   run:
     working-directory: jest-tests
 
+env:
+  TEST_ENV: ci
+
 jobs:
-  quick:
-    # every pull request: conventions and tests that do not need monday.com
+  quality:
     runs-on: ubuntu-latest
-    env:
-      TEST_ENV: ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,14 +41,21 @@ jobs:
           cache-dependency-path: jest-tests/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npx jest core tests/smoke.test.js
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-reports
+          path: jest-tests/reports/
+          retention-days: 14
 
-  monday:
-    # manual: all the tests against monday.com with the token of the repository secret
-    if: github.event_name == 'workflow_dispatch'
+  smoke:
+    if: github.event_name == 'push'
+    needs: quality
     runs-on: ubuntu-latest
+    # only one job uses the monday.com token at a time, because of the rate limit
+    concurrency: { group: monday-api, cancel-in-progress: false }
     env:
-      TEST_ENV: ci
       MONDAY_TOKEN: ${{ secrets.MONDAY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -41,11 +65,66 @@ jobs:
           cache: npm
           cache-dependency-path: jest-tests/package-lock.json
       - run: npm ci
-      - run: npm test
+      - name: Check the token
+        run: test -n "$MONDAY_TOKEN" || { echo "::error::Add the MONDAY_TOKEN secret in Settings > Secrets and variables > Actions"; exit 1; }
+      - run: npm run test:smoke
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logs-and-report
+          name: smoke-reports
           path: |
-            jest-tests/logs/
             jest-tests/reports/
+            jest-tests/logs/
+          retention-days: 30
+
+  monday:
+    if: github.event_name == 'workflow_dispatch'
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency: { group: monday-api, cancel-in-progress: false }
+    env:
+      MONDAY_TOKEN: ${{ secrets.MONDAY_TOKEN }}
+      SUITE: ${{ inputs.suite }}
+      RUNS: ${{ inputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: jest-tests/.nvmrc
+          cache: npm
+          cache-dependency-path: jest-tests/package-lock.json
+      - run: npm ci
+      - name: Check the token
+        run: test -n "$MONDAY_TOKEN" || { echo "::error::Add the MONDAY_TOKEN secret in Settings > Secrets and variables > Actions"; exit 1; }
+      # history.csv keeps one row per run, so the summary can compare with the last runs
+      - uses: actions/cache/restore@v4
+        with:
+          path: jest-tests/reports/history.csv
+          key: run-history-${{ github.run_id }}
+          restore-keys: run-history-
+      - name: Run ${{ inputs.suite }} ${{ inputs.runs }} time(s)
+        run: |
+          status=0
+          for run in $(seq 1 "$RUNS"); do
+            echo "::group::Run $run of $RUNS"
+            RUN_ID="$(date -u +%Y-%m-%d-%H-%M-%S)-ci$run" npm run "test:$SUITE" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+      - name: Delete test boards left by a stopped run
+        if: always()
+        run: npm run clean:boards -- --delete
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: jest-tests/reports/history.csv
+          key: run-history-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monday-reports-${{ inputs.suite }}
+          path: |
+            jest-tests/reports/
+            jest-tests/logs/
+          retention-days: 30

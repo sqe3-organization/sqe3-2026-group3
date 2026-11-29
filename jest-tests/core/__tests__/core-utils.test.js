@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { validateSchema } = require('../schema-validator');
-const { uniqueName } = require('../fake-data');
+const { uniqueName, randomId, runStamp } = require('../fake-data');
 const { requestStats } = require('../reporting/log-report');
 const { loadCsv } = require('../../utils/data-loader');
 
@@ -16,6 +16,13 @@ describe('Core utilities', () => {
   test('uniqueName gives a different name each time', () => {
     expect(uniqueName('item')).toMatch(/^AT - item [0-9a-f]{6}$/);
     expect(uniqueName('item')).not.toBe(uniqueName('item'));
+  });
+
+  test('randomId has the length that is asked and runStamp the date and time in UTC', () => {
+    expect(randomId()).toMatch(/^[0-9a-f]{6}$/);
+    expect(randomId(10)).toMatch(/^[0-9a-f]{10}$/);
+    expect(runStamp(new Date('2026-11-29T15:04:59Z'))).toBe('2026-11-29 15:04');
+    expect(runStamp()).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
   });
 
   test('loadCsv reads quoted values with commas', () => {

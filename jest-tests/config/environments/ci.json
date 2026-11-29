@@ -5,6 +5,8 @@
     "timeoutMs": 30000
   },
   "maxResponseTimeMs": 3000,
+  "retries": 2,
+  "retryDelayMs": 3000,
   "delayBetweenTestsMs": 5000,
   "logLevel": "http",
   "consoleLogLevel": "warn"
