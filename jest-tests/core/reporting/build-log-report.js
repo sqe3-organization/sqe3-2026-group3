@@ -6,17 +6,28 @@ const path = require('node:path');
 const { buildLogReport } = require('./log-report');
 const { config } = require('../../utils/env');
 
-const runs = fs.existsSync(config.paths.logs) ? fs.readdirSync(config.paths.logs).sort() : [];
-const runId = process.argv[2] ?? runs.at(-1);
-if (!runId) {
-  process.stderr.write('There are no logs yet. Run the tests first.\n');
-  process.exit(1);
+// returns the report, or null when there are no logs yet
+function rebuild(runId = latestRun()) {
+  if (!runId) return null;
+  return buildLogReport({
+    runId,
+    runDir: path.join(config.paths.logs, runId),
+    reportsDir: config.paths.reports,
+    env: config.env,
+  });
 }
 
-const report = buildLogReport({
-  runId,
-  runDir: path.join(config.paths.logs, runId),
-  reportsDir: config.paths.reports,
-  env: config.env,
-});
-process.stdout.write(`Log report: ${report.file} (${report.logs} log lines)\n`);
+function latestRun() {
+  return fs.existsSync(config.paths.logs) ? fs.readdirSync(config.paths.logs).sort().at(-1) : undefined;
+}
+
+if (require.main === module) {
+  const report = rebuild(process.argv[2]);
+  if (!report) {
+    process.stderr.write('There are no logs yet. Run the tests first.\n');
+    process.exit(1);
+  }
+  process.stdout.write(`Log report: ${report.file} (${report.logs} log lines)\n`);
+}
+
+module.exports = { rebuild, latestRun };
