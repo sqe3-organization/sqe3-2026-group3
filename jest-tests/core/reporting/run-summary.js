@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { stripVTControlCharacters } = require('node:util');
 
+// what Jest says when a test.failing does not fail
+const BUG_FIXED_MESSAGE = 'Failing test passed even though it was supposed to fail';
 const HISTORY_HEADER = 'runId,env,projects,tests,passed,failed,skipped,knownBugs,passRate,durationSec';
 
 // tests/items/create-item.test.js -> items, core/__tests__/logger.test.js -> core, tests/setup.test.js -> setup
@@ -47,8 +49,10 @@ function buildSummary(results, { root, features = {}, env = 'default', runId = '
         knownBugs.push({ area: key, bug: bugIdOf(test.title), name: test.fullName });
       }
       if (test.status === 'failed') {
-        // a test.failing that fails means the bug is not there anymore
-        const message = test.failing ? 'test.failing passed: check if the bug was fixed' : firstLine(test.failureMessages[0]);
+        // a test.failing whose steps passed means the bug is not there anymore;
+        // if it failed for another reason (for example the setup), the real error is shown
+        const bugFixed = test.failing && test.failureMessages.some((m) => m.includes(BUG_FIXED_MESSAGE));
+        const message = bugFixed ? 'test.failing passed: check if the bug was fixed' : firstLine(test.failureMessages[0]);
         failures.push({ area: key, name: test.fullName, message });
       }
     }

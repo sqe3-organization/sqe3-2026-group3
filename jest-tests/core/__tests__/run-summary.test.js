@@ -44,16 +44,23 @@ describe('Run summary', () => {
     expect(summary.failures).toEqual([{ area: 'items', name: 'Suite two', message: 'expected 1' }]);
   });
 
-  test('a test.failing that passes is a known bug, one that fails means the bug may be fixed', () => {
+  test('a test.failing that passes is a known bug, if its steps pass the bug may be fixed, other errors are shown', () => {
     const summary = buildSummary(results([
       file('tests/column-values/b.test.js', [
         testResult('TC-COLVAL-018 [BUG-01]', 'passed', { failing: true }),
-        testResult('TC-COLVAL-019 [BUG-02]', 'failed', { failing: true }),
+        testResult('TC-COLVAL-019 [BUG-02]', 'failed', {
+          failing: true,
+          failureMessages: ['Failing test passed even though it was supposed to fail. Remove `.failing` to remove error.'],
+        }),
+        testResult('Step 7 [BUG-ITEMS-02]', 'failed', { failing: true, failureMessages: ['Error: read ECONNRESET\n at beforeAll'] }),
       ]),
     ]), { root: ROOT, features });
 
     expect(summary.knownBugs).toEqual([{ area: 'column-values', bug: 'BUG-01', name: 'Suite TC-COLVAL-018 [BUG-01]' }]);
-    expect(summary.failures[0].message).toBe('test.failing passed: check if the bug was fixed');
+    expect(summary.failures.map((f) => f.message)).toEqual([
+      'test.failing passed: check if the bug was fixed',
+      'Error: read ECONNRESET',
+    ]);
   });
 
   test('a file that cannot run counts as a failure', () => {
