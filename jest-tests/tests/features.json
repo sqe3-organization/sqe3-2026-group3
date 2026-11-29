@@ -1,0 +1,10 @@
+{
+  "core": { "feature": "Core unit tests", "owner": "Team" },
+  "utils": { "feature": "Utils unit tests", "owner": "Team" },
+  "main": { "feature": "GraphQL client unit tests", "owner": "Team" },
+  "scripts": { "feature": "Scripts unit tests", "owner": "Team" },
+  "setup": { "feature": "Jest setup", "owner": "Gianluca Barreyro" },
+  "smoke": { "feature": "Smoke (critical path)", "owner": "Team" },
+  "column-values": { "feature": "Column values", "owner": "Samuel Achi" },
+  "items": { "feature": "Items", "owner": "Santiago Saavedra" }
+}
