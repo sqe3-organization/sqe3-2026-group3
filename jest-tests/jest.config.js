@@ -8,15 +8,15 @@ const runId = process.env.RUN_ID;
 //   unit       -> core and utils, no token, seconds. Every pull request.
 //   smoke      -> critical path against monday.com, about 1 minute. Every push to main.
 //   regression -> all the tests of each feature (folder = area, file = type). Manual run.
-const project = (displayName, testMatch, testTimeout, extra = {}) => ({ displayName, testMatch, testTimeout, testEnvironment: 'node', ...extra });
+const project = (displayName, testMatch, extra = {}) => ({ displayName, testMatch, testEnvironment: 'node', ...extra });
 
 module.exports = {
   projects: [
-    project('unit', ['<rootDir>/core/**/__tests__/*.test.js', '<rootDir>/utils/__tests__/*.test.js', '<rootDir>/main/__tests__/*.test.js', '<rootDir>/scripts/__tests__/*.test.js', '<rootDir>/tests/setup.test.js'], 10000, {
+    project('unit', ['<rootDir>/core/**/__tests__/*.test.js', '<rootDir>/utils/__tests__/*.test.js', '<rootDir>/main/__tests__/*.test.js', '<rootDir>/scripts/__tests__/*.test.js', '<rootDir>/tests/setup.test.js'], {
       setupFiles: ['<rootDir>/tests/support/unit-env.js'],
     }),
-    project('smoke', ['<rootDir>/tests/smoke/**/*.test.js'], 60000),
-    project('regression', ['<rootDir>/tests/column-values/**/*.test.js', '<rootDir>/tests/items/**/*.test.js'], 60000),
+    project('smoke', ['<rootDir>/tests/smoke/**/*.test.js']),
+    project('regression', ['<rootDir>/tests/column-values/**/*.test.js', '<rootDir>/tests/items/**/*.test.js']),
   ],
   collectCoverageFrom: ['core/**/*.js', 'utils/**/*.js', 'main/**/*.js', '!**/__tests__/**'],
   coverageReporters: ['text', 'text-summary', 'html', 'json-summary'],
@@ -28,6 +28,8 @@ module.exports = {
   },
   // monday.com has a rate limit, so the test files run one after the other
   maxWorkers: 1,
+  // global on purpose: Jest does not read testTimeout inside a project (the default would be 5 s)
+  testTimeout: 60000,
   verbose: true,
   reporters: [
     'default',
