@@ -8,6 +8,7 @@ describe('RequestManager (Singleton)', () => {
   let server;
   let baseUrl;
   let received;
+  const attempts = {};
 
   beforeAll(async () => {
     server = http.createServer((req, res) => {
@@ -15,6 +16,14 @@ describe('RequestManager (Singleton)', () => {
       req.on('data', (chunk) => { body += chunk; });
       req.on('end', () => {
         received = { method: req.method, url: req.url, headers: req.headers, body };
+        attempts[req.url] = (attempts[req.url] ?? 0) + 1;
+        const first = attempts[req.url] === 1;
+        // closes the connection without an answer (ECONNRESET in the client)
+        if (req.url === '/reset-always' || (req.url === '/reset-once' && first)) return req.socket.destroy();
+        if (req.url === '/limited-always' || (req.url === '/limited-once' && first)) {
+          res.writeHead(429, { 'Content-Type': 'application/json', ...(first && { 'Retry-After': '0' }) });
+          return res.end('{"error_message":"Rate limit exceeded"}');
+        }
         if (req.url === '/hang') return; // never answers, for the timeout
         const delay = req.url === '/slow' ? config.maxResponseTimeMs + 50 : 0;
         const status = { '/missing': 404, '/broken': 500 }[req.url] ?? 200;
@@ -150,6 +159,43 @@ describe('RequestManager (Singleton)', () => {
       const error = jest.spyOn(logger, 'error');
       await expect(RequestManager.getInstance().get('http://127.0.0.1:9/me', { name: 'down' })).rejects.toMatchObject({ code: 'ECONNREFUSED' });
       expect(error).toHaveBeenCalledWith(expect.stringContaining('down failed without response: ECONNREFUSED'));
+    });
+  });
+
+  describe('retries (config.retries)', () => {
+    test('a connection reset is tried again and the second answer is returned', async () => {
+      const warn = jest.spyOn(logger, 'warn');
+      const res = await RequestManager.getInstance().get(`${baseUrl}/reset-once`, { name: 'reset' });
+      expect(res.status).toBe(200);
+      expect(attempts['/reset-once']).toBe(2);
+      expect(warn).toHaveBeenCalledWith(`GET reset failed with ECONNRESET, retry 1 of ${config.retries}`);
+    });
+
+    test('when every attempt is reset it throws after the retries', async () => {
+      const error = jest.spyOn(logger, 'error');
+      await expect(RequestManager.getInstance().get(`${baseUrl}/reset-always`, { name: 'reset' })).rejects.toMatchObject({ code: 'ECONNRESET' });
+      expect(attempts['/reset-always']).toBe(config.retries + 1);
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('reset failed without response: ECONNRESET'));
+    });
+
+    test('a 429 waits the Retry-After of the server and tries again', async () => {
+      const warn = jest.spyOn(logger, 'warn');
+      const res = await RequestManager.getInstance().get(`${baseUrl}/limited-once`, { name: 'limited' });
+      expect(res.status).toBe(200);
+      expect(attempts['/limited-once']).toBe(2);
+      expect(warn).toHaveBeenCalledWith(`GET limited returned 429 (rate limit), retry 1 of ${config.retries} in 0 ms`);
+    });
+
+    test('a 429 that does not go away is returned to the test', async () => {
+      const res = await RequestManager.getInstance().get(`${baseUrl}/limited-always`);
+      expect(res.status).toBe(429);
+      expect(attempts['/limited-always']).toBe(config.retries + 1);
+    });
+
+    test('a timeout is not tried again', async () => {
+      attempts['/hang'] = 0;
+      await expect(RequestManager.getInstance().get(`${baseUrl}/hang`)).rejects.toMatchObject({ code: 'ECONNABORTED' });
+      expect(attempts['/hang']).toBe(1);
     });
   });
 });

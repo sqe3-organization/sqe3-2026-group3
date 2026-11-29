@@ -5,6 +5,8 @@
     "timeoutMs": 500
   },
   "maxResponseTimeMs": 100,
+  "retries": 1,
+  "retryDelayMs": 20,
   "delayBetweenTestsMs": 0,
   "logLevel": "debug",
   "consoleLogLevel": "error"
