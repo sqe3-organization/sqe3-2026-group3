@@ -5,6 +5,7 @@ const CREATE_BOARD = 'mutation ($name: String!, $kind: BoardKind!) { create_boar
 const DELETE_BOARD = 'mutation ($board: ID!) { delete_board(board_id: $board) { id } }';
 const CREATE_COLUMN = 'mutation ($board: ID!, $id: String!, $title: String!, $type: ColumnType!, $defaults: JSON) '
   + '{ create_column(board_id: $board, id: $id, title: $title, column_type: $type, defaults: $defaults) { id type } }';
+const LIST_BOARDS = 'query ($limit: Int!, $page: Int!) { boards(limit: $limit, page: $page, order_by: created_at) { id name } }';
 const STATUS_LABELS = 'query ($ids: [ID!]) { boards(ids: $ids) { columns(ids: ["status"]) { settings_str } } }';
 
 const boardsApi = {
@@ -27,6 +28,17 @@ const boardsApi = {
     const res = await graphql(DELETE_BOARD, { board: boardId });
     logger.info(`Board ${boardId} deleted`);
     return res;
+  },
+
+  // all the boards of the account, page by page
+  async list({ limit = 100 } = {}) {
+    const boards = [];
+    for (let page = 1; ; page++) {
+      const res = await graphql(LIST_BOARDS, { limit, page });
+      const found = res.data?.data?.boards ?? [];
+      boards.push(...found);
+      if (found.length < limit) return boards;
+    }
   },
 
   // labels of the status column, for example { 0: 'Working on it', 1: 'Done' }

@@ -16,7 +16,7 @@ function useTestBoard(ctx) {
   beforeAll(async () => {
     expect(config.token).toBeTruthy(); // MONDAY_TOKEN is missing (see .env.example)
     logger.info('[precondition] creating the test board');
-    const name = `${uniqueName('Lab 4 board')} ${runStamp()}`;
+    const name = `${uniqueName('test board')} ${runStamp()}`;
     const { res, id } = await boardsApi.create(name, testBoard.kind);
     expect(res.data.errors).toBeUndefined();
     ctx.boards = { id, name };
