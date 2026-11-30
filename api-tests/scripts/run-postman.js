@@ -1,5 +1,8 @@
 // Runs a Postman collection with Newman. usage: node scripts/run-postman.js fake | monday | items
+import fs from 'node:fs';
 import newman from 'newman';
+
+if (fs.existsSync('.env')) process.loadEnvFile('.env');
 
 const name = process.argv[2] || 'fake';
 const dir = '../postman/exports/';
