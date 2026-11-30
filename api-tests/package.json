@@ -14,7 +14,8 @@
     "test:monday": "mocha test/column-values/no-preconditions.test.js test/column-values/positive.test.js test/column-values/negative.test.js test/column-values/boundary.test.js test/column-values/e2e.test.js",
     "report": "mocha --reporter mochawesome --reporter-options reportDir=reports,reportFilename=mocha-report,charts=true test/poc test/column-values/no-preconditions.test.js test/column-values/positive.test.js test/column-values/negative.test.js test/column-values/boundary.test.js test/column-values/e2e.test.js",
     "postman:fake": "node scripts/run-postman.js fake",
-    "postman:monday": "node scripts/run-postman.js monday"
+    "postman:monday": "node scripts/run-postman.js monday",
+    "postman:items": "node scripts/run-postman.js items"
   },
   "devDependencies": {
     "ajv": "^8.20.0",

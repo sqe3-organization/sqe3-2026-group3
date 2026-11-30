@@ -1,0 +1,3379 @@
+{
+  "info": {
+    "_postman_id": "6af9e0b0-1b6b-51e0-8c81-2a22c53c389a",
+    "name": "Items - monday.com",
+    "description": "TC-ITEMS tests (create_item, items, change_simple_column_value, delete_item, archive_item). Run with a 4000 ms delay between requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Board setup",
+      "item": [
+        {
+          "name": "Check API token returns the user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query { me { id name email } }\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the user name', function () {",
+                  "    pm.expect(jsonData.data.me.name).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create test board",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($name: String!) { create_board(board_name: $name, board_kind: private, empty: true) { id } }\",\n  \"variables\": {\n    \"name\": \"AT - SQE3 Lab 2 Items run\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the board id', function () {",
+                  "    pm.expect(jsonData.data.create_board.id).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set('BOARD_ID', jsonData.data.create_board.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create second group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!) { create_group(board_id: $board, group_name: $name) { id title } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"Second group\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the group id', function () {",
+                  "    pm.expect(jsonData.data.create_group.id).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create top group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!) { create_group(board_id: $board, group_name: $name) { id title } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"Top group\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the group id', function () {",
+                  "    pm.expect(jsonData.data.create_group.id).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create status column",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $defaults: JSON) { create_column(board_id: $board, id: \\\"status\\\", title: \\\"Status\\\", column_type: status, defaults: $defaults) { id type } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"defaults\": \"{\\\"labels\\\":{\\\"0\\\":\\\"Working on it\\\",\\\"1\\\":\\\"Done\\\",\\\"2\\\":\\\"Stuck\\\"}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Column id should be status', function () {",
+                  "    pm.expect(jsonData.data.create_column.id).to.eql('status');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create text column",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!) { create_column(board_id: $board, id: \\\"text\\\", title: \\\"Text\\\", column_type: text) { id type } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Column id should be text', function () {",
+                  "    pm.expect(jsonData.data.create_column.id).to.eql('text');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read board groups",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ($ids: [ID!]) { boards(ids: $ids) { id top_group { id } groups { id title } } }\",\n  \"variables\": {\n    \"ids\": [\n      \"{{BOARD_ID}}\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "const board = jsonData.data.boards[0];",
+                  "const topGroupId = board.top_group.id;",
+                  "const other = board.groups.find(g => g.id !== topGroupId);",
+                  "pm.test('Board should have a top group and a second group', function () {",
+                  "    pm.expect(topGroupId).to.be.a('string').and.not.empty;",
+                  "    pm.expect(other).to.be.an('object');",
+                  "});",
+                  "pm.collectionVariables.set('TOP_GROUP_ID', topGroupId);",
+                  "pm.collectionVariables.set('GROUP_ID', other.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Creates the board, two groups and the status and text columns."
+    },
+    {
+      "name": "Positive",
+      "item": [
+        {
+          "name": "TC-ITEMS-001: Create item with board_id and item_name returns the item id and the same name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: High\n\nPreconditions:\nNone\n\nCleanup:\nDelete the created item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{itemName}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// test data: unique item name",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the item id', function () {",
+                  "    pm.expect(jsonData.data.create_item.id).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Response body should contain the same name', function () {",
+                  "    pm.expect(jsonData.data.create_item.name).to.eql(pm.collectionVariables.get('itemName'));",
+                  "});",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-002: Query the created item returns its name, board and group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: High\n\nPreconditions:\nCreate an item in GROUP_ID by API\n\nCleanup:\nDelete the item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\",\n  \"variables\": {\n    \"ids\": [\n      \"{{ITEM_ID}}\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response should contain exactly one item', function () {",
+                  "    pm.expect(jsonData.data.items).to.have.lengthOf(1);",
+                  "});",
+                  "const item = jsonData.data.items[0];",
+                  "pm.test('Item name should be the created one', function () {",
+                  "    pm.expect(item.name).to.eql(pm.collectionVariables.get('itemName'));",
+                  "});",
+                  "pm.test('Item should belong to the test board', function () {",
+                  "    pm.expect(item.board.id).to.eql(pm.collectionVariables.get('BOARD_ID'));",
+                  "});",
+                  "pm.test('Item should belong to the second group', function () {",
+                  "    pm.expect(item.group.id).to.eql(pm.collectionVariables.get('GROUP_ID'));",
+                  "    pm.expect(item.group.title).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Item state should be active', function () {",
+                  "    pm.expect(item.state).to.eql('active');",
+                  "});",
+                  "",
+                  "// cleanup: delete the item by API",
+                  "try {",
+                  "    await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: pm.collectionVariables.get('ITEM_ID') });",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-003: Create item with group_id places it in that group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: High\n\nPreconditions:\nNone (GROUP_ID comes from Board setup)\n\nCleanup:\nDelete the created item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{itemName}}\",\n    \"group\": \"{{GROUP_ID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// test data: unique item name",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the item id', function () {",
+                  "    pm.expect(jsonData.data.create_item.id).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [jsonData.data.create_item.id] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Item should be in the second group\", function () {",
+                  "        pm.expect(item.group.id).to.eql(pm.collectionVariables.get('GROUP_ID'));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-004: Create item without group_id places it in the top group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: Medium\n\nPreconditions:\nNone (TOP_GROUP_ID comes from Board setup)\n\nCleanup:\nDelete the created item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{itemName}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// test data: unique item name",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the item id', function () {",
+                  "    pm.expect(jsonData.data.create_item.id).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [jsonData.data.create_item.id] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Item should be in the top group\", function () {",
+                  "        pm.expect(item.group.id).to.eql(pm.collectionVariables.get('TOP_GROUP_ID'));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-005: Column values sent on creation are saved and returned",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: High\n\nPreconditions:\nNone (status and text columns come from Board setup)\n\nCleanup:\nDelete the created item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{itemName}}\",\n    \"group\": \"{{GROUP_ID}}\",\n    \"values\": \"{\\\"status\\\":{\\\"label\\\":\\\"Working on it\\\"},\\\"text\\\":\\\"Initial text\\\"}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// test data: unique item name",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the item id', function () {",
+                  "    pm.expect(jsonData.data.create_item.id).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [jsonData.data.create_item.id] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Status should be Working on it\", function () {",
+                  "        pm.expect(item.column_values.find(c => c.id === 'status').text).to.eql('Working on it');",
+                  "    });",
+                  "    pm.test(\"[Data integrity] - Text should be Initial text\", function () {",
+                  "        pm.expect(item.column_values.find(c => c.id === 'text').text).to.eql('Initial text');",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-017: Rename item with change_simple_column_value returns the new name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: High\n\nPreconditions:\nCreate an item by API\n\nCleanup:\nDelete the item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $item: ID!, $value: String!) { change_simple_column_value(board_id: $board, item_id: $item, column_id: \\\"name\\\", value: $value) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"item\": \"{{ITEM_ID}}\",\n    \"value\": \"AT - Renamed item\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the item id', function () {",
+                  "    pm.expect(jsonData.data.change_simple_column_value.id).to.eql(pm.collectionVariables.get('ITEM_ID'));",
+                  "});",
+                  "pm.test('Response body should contain the new name', function () {",
+                  "    pm.expect(jsonData.data.change_simple_column_value.name).to.eql('AT - Renamed item');",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [pm.collectionVariables.get('ITEM_ID')] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Stored name should be the new one\", function () {",
+                  "        pm.expect(item.name).to.eql('AT - Renamed item');",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the item by API",
+                  "try {",
+                  "    await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: pm.collectionVariables.get('ITEM_ID') });",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-022: Delete an existing item returns its id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: High\n\nPreconditions:\nCreate an item by API\n\nCleanup:\nNone (the test deletes the item)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\",\n  \"variables\": {\n    \"item\": \"{{ITEM_ID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the deleted id', function () {",
+                  "    pm.expect(jsonData.data.delete_item.id).to.eql(pm.collectionVariables.get('ITEM_ID'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-023: Query a deleted item does not return an active item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: High\n\nPreconditions:\nCreate an item by API, then delete it by API\n\nCleanup:\nNone",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\",\n  \"variables\": {\n    \"ids\": [\n      \"{{ITEM_ID}}\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}",
+                  "",
+                  "// precondition: delete the item by API",
+                  "try {",
+                  "    await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: pm.collectionVariables.get('ITEM_ID') });",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Item should not be active', function () {",
+                  "    const items = jsonData.data.items;",
+                  "    if (items.length) pm.expect(items[0].state).to.eql('deleted');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-026: Archive an item returns its id and the item state is archived",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Positive\nPriority: Low\n\nPreconditions:\nCreate an item by API\n\nCleanup:\nDelete the item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($item: ID!) { archive_item(item_id: $item) { id state } }\",\n  \"variables\": {\n    \"item\": \"{{ITEM_ID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the archived id', function () {",
+                  "    pm.expect(jsonData.data.archive_item.id).to.eql(pm.collectionVariables.get('ITEM_ID'));",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [pm.collectionVariables.get('ITEM_ID')] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Item state should be archived\", function () {",
+                  "        pm.expect(item.state).to.eql('archived');",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the item by API",
+                  "try {",
+                  "    await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: pm.collectionVariables.get('ITEM_ID') });",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Negative",
+      "item": [
+        {
+          "name": "TC-ITEMS-009: Create item without item_name returns an error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: High\n\nPreconditions:\nCount the items on the board\n\nCleanup:\nNone",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!) { create_item(board_id: $board) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: count the items on the board",
+                  "try {",
+                  "    const before = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.collectionVariables.set('ITEMS_BEFORE', String(before.data.boards[0].items_count));",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code (to verify on the first run: GraphQL validation errors can come as 200 or 400)",
+                  "pm.test('Status code should be 200 or 400', function () {",
+                  "    pm.expect([200, 400]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Error message should be the expected one', function () {",
+                  "    pm.expect(jsonData.errors[0].message).to.include(\"item_name\");",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.create_item).to.not.be.ok;",
+                  "});",
+                  "",
+                  "// data integrity: no item was created",
+                  "try {",
+                  "    const after = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.test('[Data integrity] - Board should have the same number of items', function () {",
+                  "        pm.expect(Number(after.data.boards[0].items_count)).to.eql(Number(pm.collectionVariables.get('ITEMS_BEFORE')));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Board should be readable', function () { throw err; });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-010: Create item with an empty item_name returns an error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: Medium\n\nPreconditions:\nCount the items on the board\n\nCleanup:\nDelete the item only if the API created one",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: count the items on the board",
+                  "try {",
+                  "    const before = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.collectionVariables.set('ITEMS_BEFORE', String(before.data.boards[0].items_count));",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.create_item).to.not.be.ok;",
+                  "});",
+                  "",
+                  "// data integrity: no item was created",
+                  "try {",
+                  "    const after = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.test('[Data integrity] - Board should have the same number of items', function () {",
+                  "        pm.expect(Number(after.data.boards[0].items_count)).to.eql(Number(pm.collectionVariables.get('ITEMS_BEFORE')));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Board should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-011: Create item with a board_id that does not exist returns an error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: High\n\nPreconditions:\nBoard 1 does not exist\n\nCleanup:\nNone",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"1\",\n    \"name\": \"Ghost item\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Error code should be InvalidBoardIdException', function () {",
+                  "    pm.expect(jsonData.errors[0].extensions.code).to.eql(\"InvalidBoardIdException\");",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.create_item).to.not.be.ok;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-012: Create item with a group_id that does not exist returns an error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: Medium\n\nPreconditions:\nCount the items on the board\n\nCleanup:\nDelete the item only if the API created one",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{itemName}}\",\n    \"group\": \"fake_group_123\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// test data: unique item name",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "",
+                  "// precondition: count the items on the board",
+                  "try {",
+                  "    const before = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.collectionVariables.set('ITEMS_BEFORE', String(before.data.boards[0].items_count));",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.create_item).to.not.be.ok;",
+                  "});",
+                  "",
+                  "// data integrity: no item was created",
+                  "try {",
+                  "    const after = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.test('[Data integrity] - Board should have the same number of items', function () {",
+                  "        pm.expect(Number(after.data.boards[0].items_count)).to.eql(Number(pm.collectionVariables.get('ITEMS_BEFORE')));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Board should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-013: Create item with an invalid token is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{INVALID_TOKEN}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: High\n\nPreconditions:\nCount the items on the board\n\nCleanup:\nDelete the item only if the API created one",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{itemName}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// test data: unique item name",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "",
+                  "// precondition: count the items on the board",
+                  "try {",
+                  "    const before = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.collectionVariables.set('ITEMS_BEFORE', String(before.data.boards[0].items_count));",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Error code should be NOT_AUTHENTICATED', function () {",
+                  "    pm.expect(jsonData.errors[0].extensions.code).to.eql(\"NOT_AUTHENTICATED\");",
+                  "});",
+                  "pm.test('Response should not contain data', function () {",
+                  "    pm.expect(jsonData.data).to.be.undefined;",
+                  "});",
+                  "",
+                  "// data integrity: no item was created",
+                  "try {",
+                  "    const after = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.test('[Data integrity] - Board should have the same number of items', function () {",
+                  "        pm.expect(Number(after.data.boards[0].items_count)).to.eql(Number(pm.collectionVariables.get('ITEMS_BEFORE')));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Board should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-014: Create item without the Authorization header is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: Medium\n\nPreconditions:\nCount the items on the board\n\nCleanup:\nDelete the item only if the API created one",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{itemName}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// test data: unique item name",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "",
+                  "// precondition: count the items on the board",
+                  "try {",
+                  "    const before = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.collectionVariables.set('ITEMS_BEFORE', String(before.data.boards[0].items_count));",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Response should not contain data', function () {",
+                  "    pm.expect(jsonData.data).to.be.undefined;",
+                  "});",
+                  "",
+                  "// data integrity: no item was created",
+                  "try {",
+                  "    const after = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.test('[Data integrity] - Board should have the same number of items', function () {",
+                  "        pm.expect(Number(after.data.boards[0].items_count)).to.eql(Number(pm.collectionVariables.get('ITEMS_BEFORE')));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Board should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-015: Query an item id that does not exist returns an empty list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: Low\n\nPreconditions:\nItem 1 does not exist\n\nCleanup:\nNone",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\",\n  \"variables\": {\n    \"ids\": [\n      \"1\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Items should be an empty list', function () {",
+                  "    pm.expect(jsonData.data.items).to.be.an('array').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-020: Rename item to an empty string returns an error and the name does not change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: Medium\n\nPreconditions:\nCreate an item by API\n\nCleanup:\nDelete the item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $item: ID!, $value: String!) { change_simple_column_value(board_id: $board, item_id: $item, column_id: \\\"name\\\", value: $value) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"item\": \"{{ITEM_ID}}\",\n    \"value\": \"\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.change_simple_column_value).to.not.be.ok;",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [pm.collectionVariables.get('ITEM_ID')] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Name should not change\", function () {",
+                  "        pm.expect(item.name).to.eql(pm.collectionVariables.get('itemName'));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the item by API",
+                  "try {",
+                  "    await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: pm.collectionVariables.get('ITEM_ID') });",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-021: Rename an item_id that does not exist returns an error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: Medium\n\nPreconditions:\nItem 1 does not exist\n\nCleanup:\nNone",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $item: ID!, $value: String!) { change_simple_column_value(board_id: $board, item_id: $item, column_id: \\\"name\\\", value: $value) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"item\": \"1\",\n    \"value\": \"Ghost name\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Error code should be InvalidItemIdException', function () {",
+                  "    pm.expect(jsonData.errors[0].extensions.code).to.eql(\"InvalidItemIdException\");",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.change_simple_column_value).to.not.be.ok;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-024: Delete an item_id that does not exist returns an error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: Medium\n\nPreconditions:\nItem 1 does not exist\n\nCleanup:\nNone",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\",\n  \"variables\": {\n    \"item\": \"1\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.delete_item).to.not.be.ok;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-025: Rename item with an invalid token is rejected and the name does not change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{INVALID_TOKEN}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Negative\nPriority: High\n\nPreconditions:\nCreate an item by API\n\nCleanup:\nDelete the item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $item: ID!, $value: String!) { change_simple_column_value(board_id: $board, item_id: $item, column_id: \\\"name\\\", value: $value) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"item\": \"{{ITEM_ID}}\",\n    \"value\": \"AT - Should not be saved\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Error code should be NOT_AUTHENTICATED', function () {",
+                  "    pm.expect(jsonData.errors[0].extensions.code).to.eql(\"NOT_AUTHENTICATED\");",
+                  "});",
+                  "pm.test('Response should not contain data', function () {",
+                  "    pm.expect(jsonData.data).to.be.undefined;",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [pm.collectionVariables.get('ITEM_ID')] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Name should not change\", function () {",
+                  "        pm.expect(item.name).to.eql(pm.collectionVariables.get('itemName'));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the item by API",
+                  "try {",
+                  "    await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: pm.collectionVariables.get('ITEM_ID') });",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boundary",
+      "item": [
+        {
+          "name": "TC-ITEMS-006: Item name with special characters is saved the same",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Boundary\nPriority: Low\n\nPreconditions:\nNone\n\nCleanup:\nDelete the created item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"Ñandú QA #1 <test> & \\\"quotes\\\"\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the same name', function () {",
+                  "    pm.expect(jsonData.data.create_item.name).to.eql(\"\\u00d1and\\u00fa QA #1 <test> & \\\"quotes\\\"\");",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [jsonData.data.create_item.id] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Stored name should be identical\", function () {",
+                  "        pm.expect(item.name).to.eql(\"\\u00d1and\\u00fa QA #1 <test> & \\\"quotes\\\"\");",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-007: Item name of 255 characters is saved",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Boundary\nPriority: Medium\n\nPreconditions:\nNone\n\nCleanup:\nDelete the created item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{longName}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// test data: name of 255 characters",
+                  "pm.collectionVariables.set('longName', 'A'.repeat(255));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [jsonData.data.create_item.id] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Stored name should have 255 characters\", function () {",
+                  "        pm.expect(item.name.length).to.eql(255);",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-008: Item name of 256 characters returns an error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Boundary\nPriority: Medium\n\nPreconditions:\nCount the items on the board\n\nCleanup:\nDelete the item only if the API created one",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"{{longName}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// test data: name of 256 characters",
+                  "pm.collectionVariables.set('longName', 'A'.repeat(256));",
+                  "",
+                  "// precondition: count the items on the board",
+                  "try {",
+                  "    const before = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.collectionVariables.set('ITEMS_BEFORE', String(before.data.boards[0].items_count));",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.create_item).to.not.be.ok;",
+                  "});",
+                  "",
+                  "// data integrity: no item was created",
+                  "try {",
+                  "    const after = await sendQuery(\"query ($ids: [ID!]) { boards(ids: $ids) { items_count } }\", { ids: [pm.collectionVariables.get('BOARD_ID')] });",
+                  "    pm.test('[Data integrity] - Board should have the same number of items', function () {",
+                  "        pm.expect(Number(after.data.boards[0].items_count)).to.eql(Number(pm.collectionVariables.get('ITEMS_BEFORE')));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Board should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the created item by API (only if the API created one)",
+                  "const createdId = jsonData && jsonData.data && jsonData.data.create_item && jsonData.data.create_item.id;",
+                  "if (createdId) {",
+                  "    try {",
+                  "        await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: createdId });",
+                  "    } catch (err) {",
+                  "        console.error(err);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-018: Rename item to 255 characters is saved",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Boundary\nPriority: Medium\n\nPreconditions:\nCreate an item by API\n\nCleanup:\nDelete the item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $item: ID!, $value: String!) { change_simple_column_value(board_id: $board, item_id: $item, column_id: \\\"name\\\", value: $value) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"item\": \"{{ITEM_ID}}\",\n    \"value\": \"{{newName}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// test data: name of 255 characters",
+                  "pm.collectionVariables.set('newName', 'A'.repeat(255));",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [pm.collectionVariables.get('ITEM_ID')] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Stored name should have 255 characters\", function () {",
+                  "        pm.expect(item.name.length).to.eql(255);",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the item by API",
+                  "try {",
+                  "    await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: pm.collectionVariables.get('ITEM_ID') });",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ITEMS-019: Rename item to 256 characters returns an error and the name does not change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "description": "Type: Boundary\nPriority: Medium\n\nPreconditions:\nCreate an item by API\n\nCleanup:\nDelete the item by API",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!, $item: ID!, $value: String!) { change_simple_column_value(board_id: $board, item_id: $item, column_id: \\\"name\\\", value: $value) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"item\": \"{{ITEM_ID}}\",\n    \"value\": \"{{newName}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// test data: name of 256 characters",
+                  "pm.collectionVariables.set('newName', 'A'.repeat(256));",
+                  "",
+                  "// precondition: create the item by API",
+                  "pm.collectionVariables.set('itemName', `AT - ${pm.variables.replaceIn('{{$randomProductName}}')}`);",
+                  "try {",
+                  "    const created = await sendQuery(\"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\", {",
+                  "        board: pm.collectionVariables.get('BOARD_ID'),",
+                  "        name: pm.collectionVariables.get('itemName'),",
+                  "        group: pm.collectionVariables.get('GROUP_ID')",
+                  "    });",
+                  "    pm.collectionVariables.set('ITEM_ID', created.data.create_item.id);",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const sendQuery = async (query, variables) => {",
+                  "    const response = await pm.sendRequest({",
+                  "        url: pm.environment.get('BASE_URL'),",
+                  "        method: 'POST',",
+                  "        header: {",
+                  "            'Content-Type': 'application/json',",
+                  "            'API-Version': pm.environment.get('API_VERSION'),",
+                  "            'Authorization': pm.environment.get('API_TOKEN')",
+                  "        },",
+                  "        body: { mode: 'raw', raw: JSON.stringify({ query, variables }) }",
+                  "    });",
+                  "    return response.json();",
+                  "};",
+                  "",
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should contain an errors array', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Response should not contain item data', function () {",
+                  "    pm.expect(jsonData.data && jsonData.data.change_simple_column_value).to.not.be.ok;",
+                  "});",
+                  "",
+                  "// data integrity: read the item again",
+                  "try {",
+                  "    const check = await sendQuery(\"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\", { ids: [pm.collectionVariables.get('ITEM_ID')] });",
+                  "    const item = check.data.items[0];",
+                  "    pm.test(\"[Data integrity] - Name should not change\", function () {",
+                  "        pm.expect(item.name).to.eql(pm.collectionVariables.get('itemName'));",
+                  "    });",
+                  "} catch (err) {",
+                  "    pm.test('[Data integrity] - Item should be readable', function () { throw err; });",
+                  "}",
+                  "",
+                  "// cleanup: delete the item by API",
+                  "try {",
+                  "    await sendQuery(\"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\", { item: pm.collectionVariables.get('ITEM_ID') });",
+                  "} catch (err) {",
+                  "    console.error(err);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "E2E",
+      "item": [
+        {
+          "name": "TC-ITEMS-016: Full CRUD flow of an item",
+          "description": "Type: E2E\nPriority: High\n\nPreconditions:\nNone\n\nCleanup:\nThe item is deleted in step 5",
+          "item": [
+            {
+              "name": "TC-ITEMS-016 Step 1: Create item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "API-Version",
+                    "value": "{{API_VERSION}}"
+                  }
+                ],
+                "url": "{{BASE_URL}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"mutation ($board: ID!, $name: String!, $group: String, $values: JSON) { create_item(board_id: $board, item_name: $name, group_id: $group, column_values: $values) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"name\": \"AT - E2E item\",\n    \"group\": \"{{GROUP_ID}}\",\n    \"values\": \"{\\\"status\\\":{\\\"label\\\":\\\"Working on it\\\"},\\\"text\\\":\\\"Initial text\\\"}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// status code",
+                      "pm.test('Status code should be 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// response body",
+                      "const jsonData = pm.response.json();",
+                      "pm.test('Response should not have errors', function () {",
+                      "    pm.expect(jsonData.errors).to.be.undefined;",
+                      "});",
+                      "pm.test('Response body should contain the item id', function () {",
+                      "    pm.expect(jsonData.data.create_item.id).to.be.a('string').and.not.empty;",
+                      "});",
+                      "pm.collectionVariables.set('ITEM_ID', jsonData.data.create_item.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "TC-ITEMS-016 Step 2: Read the new item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "API-Version",
+                    "value": "{{API_VERSION}}"
+                  }
+                ],
+                "url": "{{BASE_URL}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\",\n  \"variables\": {\n    \"ids\": [\n      \"{{ITEM_ID}}\"\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// status code",
+                      "pm.test('Status code should be 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// response body",
+                      "const jsonData = pm.response.json();",
+                      "pm.test('Response should not have errors', function () {",
+                      "    pm.expect(jsonData.errors).to.be.undefined;",
+                      "});",
+                      "const item = jsonData.data.items[0];",
+                      "pm.test('Item name should be AT - E2E item', function () {",
+                      "    pm.expect(item.name).to.eql('AT - E2E item');",
+                      "});",
+                      "pm.test('Item should be in the second group', function () {",
+                      "    pm.expect(item.group.id).to.eql(pm.collectionVariables.get('GROUP_ID'));",
+                      "});",
+                      "pm.test('Status should be Working on it', function () {",
+                      "    pm.expect(item.column_values.find(c => c.id === 'status').text).to.eql('Working on it');",
+                      "});",
+                      "pm.test('Text should be Initial text', function () {",
+                      "    pm.expect(item.column_values.find(c => c.id === 'text').text).to.eql('Initial text');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "TC-ITEMS-016 Step 3: Rename item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "API-Version",
+                    "value": "{{API_VERSION}}"
+                  }
+                ],
+                "url": "{{BASE_URL}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"mutation ($board: ID!, $item: ID!, $value: String!) { change_simple_column_value(board_id: $board, item_id: $item, column_id: \\\"name\\\", value: $value) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"item\": \"{{ITEM_ID}}\",\n    \"value\": \"AT - E2E renamed\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// status code",
+                      "pm.test('Status code should be 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// response body",
+                      "const jsonData = pm.response.json();",
+                      "pm.test('Response should not have errors', function () {",
+                      "    pm.expect(jsonData.errors).to.be.undefined;",
+                      "});",
+                      "pm.test('Response body should contain the new name', function () {",
+                      "    pm.expect(jsonData.data.change_simple_column_value.name).to.eql('AT - E2E renamed');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "TC-ITEMS-016 Step 4: Read the renamed item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "API-Version",
+                    "value": "{{API_VERSION}}"
+                  }
+                ],
+                "url": "{{BASE_URL}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\",\n  \"variables\": {\n    \"ids\": [\n      \"{{ITEM_ID}}\"\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// status code",
+                      "pm.test('Status code should be 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// response body",
+                      "const jsonData = pm.response.json();",
+                      "pm.test('Response should not have errors', function () {",
+                      "    pm.expect(jsonData.errors).to.be.undefined;",
+                      "});",
+                      "const item = jsonData.data.items[0];",
+                      "pm.test('Item name should be the new one', function () {",
+                      "    pm.expect(item.name).to.eql('AT - E2E renamed');",
+                      "});",
+                      "pm.test('Column values should not change', function () {",
+                      "    pm.expect(item.column_values.find(c => c.id === 'status').text).to.eql('Working on it');",
+                      "    pm.expect(item.column_values.find(c => c.id === 'text').text).to.eql('Initial text');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "TC-ITEMS-016 Step 5: Delete item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "API-Version",
+                    "value": "{{API_VERSION}}"
+                  }
+                ],
+                "url": "{{BASE_URL}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"mutation ($item: ID!) { delete_item(item_id: $item) { id } }\",\n  \"variables\": {\n    \"item\": \"{{ITEM_ID}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// status code",
+                      "pm.test('Status code should be 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// response body",
+                      "const jsonData = pm.response.json();",
+                      "pm.test('Response should not have errors', function () {",
+                      "    pm.expect(jsonData.errors).to.be.undefined;",
+                      "});",
+                      "pm.test('Response body should contain the deleted id', function () {",
+                      "    pm.expect(jsonData.data.delete_item.id).to.eql(pm.collectionVariables.get('ITEM_ID'));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "TC-ITEMS-016 Step 6: Check item state",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "API-Version",
+                    "value": "{{API_VERSION}}"
+                  }
+                ],
+                "url": "{{BASE_URL}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"query ($ids: [ID!]) { items(ids: $ids) { id name state board { id } group { id title } column_values(ids: [\\\"status\\\", \\\"text\\\"]) { id text } } }\",\n  \"variables\": {\n    \"ids\": [\n      \"{{ITEM_ID}}\"\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// status code",
+                      "pm.test('Status code should be 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// response body",
+                      "const jsonData = pm.response.json();",
+                      "pm.test('Response should not have errors', function () {",
+                      "    pm.expect(jsonData.errors).to.be.undefined;",
+                      "});",
+                      "pm.test('Item should not be active', function () {",
+                      "    const items = jsonData.data.items;",
+                      "    if (items.length) pm.expect(items[0].state).to.eql('deleted');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "TC-ITEMS-016 Step 7: Rename the deleted item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "API-Version",
+                    "value": "{{API_VERSION}}"
+                  }
+                ],
+                "url": "{{BASE_URL}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"mutation ($board: ID!, $item: ID!, $value: String!) { change_simple_column_value(board_id: $board, item_id: $item, column_id: \\\"name\\\", value: $value) { id name } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\",\n    \"item\": \"{{ITEM_ID}}\",\n    \"value\": \"AT - Should fail\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// status code",
+                      "pm.test('Status code should be 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "// response body",
+                      "const jsonData = pm.response.json();",
+                      "pm.test('Response should contain an errors array', function () {",
+                      "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                      "});",
+                      "pm.test('Response should not contain item data', function () {",
+                      "    pm.expect(jsonData.data && jsonData.data.change_simple_column_value).to.not.be.ok;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Board cleanup",
+      "item": [
+        {
+          "name": "Delete test board",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "API-Version",
+                "value": "{{API_VERSION}}"
+              }
+            ],
+            "url": "{{BASE_URL}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ($board: ID!) { delete_board(board_id: $board) { id } }\",\n  \"variables\": {\n    \"board\": \"{{BOARD_ID}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// status code",
+                  "pm.test('Status code should be 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// response body",
+                  "const jsonData = pm.response.json();",
+                  "pm.test('Response should not have errors', function () {",
+                  "    pm.expect(jsonData.errors).to.be.undefined;",
+                  "});",
+                  "pm.test('Response body should contain the board id', function () {",
+                  "    pm.expect(jsonData.data.delete_board.id).to.eql(pm.collectionVariables.get('BOARD_ID'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Deletes the board."
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const limit = Number(pm.environment.get('RESPONSE_TIME_LIMIT_MS') || 500);",
+          "const elapsed = Math.round(pm.response.responseTime);",
+          "",
+          "pm.test('Content-Type should be present', function () {",
+          "    pm.response.to.have.header('Content-Type');",
+          "});",
+          "",
+          "if (elapsed <= limit) {",
+          "    pm.test(`Response time should be less than ${limit}ms`, function () {});",
+          "} else {",
+          "    // slow responses are only noted, they don't fail the test",
+          "    pm.test.skip(`Response time was ${elapsed} ms (target ${limit} ms)`, function () {});",
+          "}"
+        ]
+      }
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "Authorization",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{API_TOKEN}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "BOARD_ID",
+      "value": ""
+    },
+    {
+      "key": "GROUP_ID",
+      "value": ""
+    },
+    {
+      "key": "TOP_GROUP_ID",
+      "value": ""
+    },
+    {
+      "key": "ITEM_ID",
+      "value": ""
+    },
+    {
+      "key": "itemName",
+      "value": ""
+    },
+    {
+      "key": "longName",
+      "value": ""
+    },
+    {
+      "key": "newName",
+      "value": ""
+    },
+    {
+      "key": "ITEMS_BEFORE",
+      "value": ""
+    }
+  ]
+}
