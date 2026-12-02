@@ -24,7 +24,14 @@ export class RequestManager {
   }
 
   private static emptyStats(): RequestStats {
-    return { total: 0, failedHttp: 0, graphqlErrors: 0, totalMs: 0, byOperation: {} };
+    return {
+      total: 0,
+      failedHttp: 0,
+      graphqlErrors: 0,
+      networkErrors: 0,
+      totalMs: 0,
+      byOperation: {}
+    };
   }
 
   private tokenFor(role: AuthRole): string | undefined {
@@ -68,9 +75,28 @@ export class RequestManager {
   ): Promise<GqlResult> {
     const { auth = 'valid', operation = 'graphql' } = options;
     const start = Date.now();
-    this.log.debug(`-> ${operation}`, { auth, variables });
+    this.log.debug(`-> ${operation}`, { auth });
+    const client = this.getClient(auth);
+    let res;
 
-    const res = await this.getClient(auth).post('', { query, variables });
+    try {
+      res = await client.post('', { query, variables });
+    } catch (error) {
+      const ms = Date.now() - start;
+      this.stats.total += 1;
+      this.stats.totalMs += ms;
+      this.stats.networkErrors += 1;
+      this.stats.byOperation[operation] = (this.stats.byOperation[operation] ?? 0) + 1;
+      this.log.error(`falló ${operation} antes de recibir respuesta`, {
+        event: 'request_error',
+        operation,
+        auth,
+        ms,
+        code: error && typeof error === 'object' && 'code' in error ? String(error.code) : 'UNKNOWN'
+      });
+      throw error;
+    }
+
     const result: GqlResult = {
       status: res.status,
       headers: res.headers,

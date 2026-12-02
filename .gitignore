@@ -3,5 +3,7 @@ dist/
 .env
 reports/
 logs/
+coverage/
 *.log
 *.jsonl
+/docs

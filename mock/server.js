@@ -1,13 +1,9 @@
-// Servidor GraphQL falso SOLO para comprobar que el marco funciona (instalación, configuración,
-// hooks y reportes) sin gastar el límite de monday.com. NO reemplaza la ejecución contra la API real.
-// Uso:  npm run mock   (puerto 4000, token: mock-token)
 const http = require('http');
 
 const VALID_TOKEN = process.env.MOCK_TOKEN || 'mock-token';
 const PORT = Number(process.env.MOCK_PORT || 4000);
 const KINDS = ['public', 'private', 'share'];
 const boards = new Map();
-// MOCK_DENY simula las operaciones que la cuenta real rechaza con 403 (ej: MOCK_DENY=update_board,private_board)
 const DENY = (process.env.MOCK_DENY || '').split(',').filter(Boolean);
 const forbidden = (path) => ({
   errors: [

@@ -8,6 +8,12 @@ const { generateLogReport } = require('../src/reporting/logReport');
 const log = Logger.for('TestRunner');
 const API_DIR = `${path.sep}tests${path.sep}boards${path.sep}`;
 const isApiTest = (file) => typeof file === 'string' && file.includes(API_DIR);
+const moduleFromPath = (file) => {
+  if (typeof file !== 'string') return 'unclassified';
+  if (file.includes(`${path.sep}tests${path.sep}boards${path.sep}`)) return 'boards-api';
+  if (file.includes(`${path.sep}tests${path.sep}unit${path.sep}`)) return 'framework-unit';
+  return 'other';
+};
 
 class LogReporter {
   constructor() {
@@ -28,15 +34,23 @@ class LogReporter {
   onTestCaseResult(test, result) {
     if (!isApiTest(test.path)) return;
     const name = result.fullName || result.title;
+    const status = ['pending', 'todo', 'disabled'].includes(result.status)
+      ? 'skipped'
+      : result.status;
     Logger.setTestScope(testIdFromName(name));
-    const meta = { event: 'test_end', result: result.status, ms: result.duration ?? 0 };
-    if (result.status === 'failed') {
+    const meta = {
+      event: 'test_end',
+      result: status,
+      ms: result.duration ?? 0,
+      module: moduleFromPath(test.path)
+    };
+    if (status === 'failed') {
       log.error(`falló: ${name}`, {
         ...meta,
         failure: (result.failureMessages[0] || '').split('\n')[0]
       });
     } else {
-      log.info(`${result.status}: ${name}`, meta);
+      log.info(`${status}: ${name}`, meta);
     }
     Logger.setTestScope(undefined);
   }

@@ -19,6 +19,7 @@ export interface LogEntry {
 
 export interface TestSummary {
   testId: string;
+  module: string;
   result: 'passed' | 'failed' | 'skipped' | 'unknown';
   durationMs?: number;
   requests: number;
@@ -33,6 +34,13 @@ export interface LogSummary {
   byLevel: Record<string, number>;
   byComponent: Record<string, number>;
   tests: TestSummary[];
+  modules: Array<{
+    module: string;
+    total: number;
+    passed: number;
+    failed: number;
+    skipped: number;
+  }>;
   requests: {
     total: number;
     avgMs: number;
@@ -73,7 +81,15 @@ export function summarize(entries: LogEntry[], generatedAt = new Date().toISOStr
   const testOf = (id: string): TestSummary => {
     let t = tests.get(id);
     if (!t) {
-      t = { testId: id, result: 'unknown', requests: 0, requestMs: 0, warnings: 0, errors: 0 };
+      t = {
+        testId: id,
+        module: 'unclassified',
+        result: 'unknown',
+        requests: 0,
+        requestMs: 0,
+        warnings: 0,
+        errors: 0
+      };
       tests.set(id, t);
     }
     return t;
@@ -91,6 +107,7 @@ export function summarize(entries: LogEntry[], generatedAt = new Date().toISOStr
       if (e.event === 'test_end' && e.result) {
         t.result = e.result;
         t.durationMs = typeof e.ms === 'number' ? e.ms : undefined;
+        if (typeof e.module === 'string') t.module = e.module;
       }
     }
 
@@ -113,12 +130,28 @@ export function summarize(entries: LogEntry[], generatedAt = new Date().toISOStr
   }
 
   const totalMs = requestList.reduce((sum, r) => sum + r.ms, 0);
+  const moduleCounts = new Map<string, LogSummary['modules'][number]>();
+  for (const test of tests.values()) {
+    const module = moduleCounts.get(test.module) ?? {
+      module: test.module,
+      total: 0,
+      passed: 0,
+      failed: 0,
+      skipped: 0
+    };
+    module.total += 1;
+    if (test.result === 'passed' || test.result === 'failed' || test.result === 'skipped') {
+      module[test.result] += 1;
+    }
+    moduleCounts.set(test.module, module);
+  }
   return {
     generatedAt,
     totalEntries: entries.length,
     byLevel,
     byComponent,
     tests: [...tests.values()].sort((a, b) => a.testId.localeCompare(b.testId)),
+    modules: [...moduleCounts.values()].sort((a, b) => a.module.localeCompare(b.module)),
     requests: {
       total: requestList.length,
       avgMs: requestList.length ? Math.round(totalMs / requestList.length) : 0,
@@ -171,7 +204,15 @@ export function renderMarkdown(s: LogSummary): string {
     '| --- | --- | ---: | ---: | ---: | ---: |',
     ...s.tests.map(
       (t) =>
-        `| ${t.testId} | ${t.result} | ${t.durationMs ?? '-'} | ${t.requests} | ${t.warnings} | ${t.errors} |`
+        `| ${t.testId} (${t.module}) | ${t.result} | ${t.durationMs ?? '-'} | ${t.requests} | ${t.warnings} | ${t.errors} |`
+    ),
+    '',
+    '## Estado por módulo',
+    '',
+    '| Módulo | Total | Exitosas | Fallidas | Omitidas |',
+    '| --- | ---: | ---: | ---: | ---: |',
+    ...s.modules.map(
+      (m) => `| ${m.module} | ${m.total} | ${m.passed} | ${m.failed} | ${m.skipped} |`
     ),
     '',
     '## Peticiones por operación',
@@ -217,7 +258,9 @@ th,td{border:1px solid #d0d7de;padding:.4rem .6rem;text-align:left;font-size:.9r
 <div class="card"><b>${s.byLevel.warn ?? 0}</b>advertencias</div>
 <div class="card"><b>${s.byLevel.error ?? 0}</b>errores</div></div>
 <h2>Pruebas</h2><table><tr><th>Prueba</th><th>Resultado</th><th>Duración (ms)</th><th>Peticiones</th><th>Warn</th><th>Error</th></tr>
-${rows(s.tests.map((t) => [esc(t.testId), badge(t.result), String(t.durationMs ?? '-'), String(t.requests), String(t.warnings), String(t.errors)]))}</table>
+${rows(s.tests.map((t) => [esc(`${t.testId} (${t.module})`), badge(t.result), String(t.durationMs ?? '-'), String(t.requests), String(t.warnings), String(t.errors)]))}</table>
+<h2>Estado por módulo</h2><table><tr><th>Módulo</th><th>Total</th><th>Exitosas</th><th>Fallidas</th><th>Omitidas</th></tr>
+${rows(s.modules.map((m) => [esc(m.module), String(m.total), String(m.passed), String(m.failed), String(m.skipped)]))}</table>
 <h2>Peticiones por operación</h2><table><tr><th>Operación</th><th>Cantidad</th><th>Promedio (ms)</th><th>Máximo (ms)</th></tr>
 ${rows(Object.entries(s.requests.byOperation).map(([op, v]) => [esc(op), String(v.count), String(v.avgMs), String(v.maxMs)]))}</table>
 <h2>Las 5 peticiones más lentas</h2><table><tr><th>Prueba</th><th>Operación</th><th>ms</th></tr>

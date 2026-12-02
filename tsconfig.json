@@ -11,5 +11,5 @@
     "types": ["jest", "node"],
     "outDir": "dist"
   },
-  "include": ["src", "tests", "poc", "scripts"]
+  "include": ["src", "tests", "poc", "scripts", "features"]
 }

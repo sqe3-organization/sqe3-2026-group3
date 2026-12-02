@@ -29,6 +29,18 @@ module.exports = {
     'default',
     ['jest-junit', { outputDirectory: 'reports', outputName: 'junit.xml' }],
     ['jest-html-reporters', { publicPath: 'reports', filename: 'report.html', openReport: false }],
+    '<rootDir>/reporters/JsonReporter.js',
     '<rootDir>/reporters/LogReporter.js'
-  ]
+  ],
+  collectCoverageFrom: [
+    'src/config/**/*.ts',
+    'src/core/**/*.ts',
+    'src/logger/**/*.ts',
+    'src/reporting/**/*.ts'
+  ],
+  coverageThreshold: {
+    global: { statements: 80, functions: 80, lines: 80 },
+    './src/core/**/*.ts': { branches: 80, statements: 80, functions: 80, lines: 80 },
+    './src/config/**/*.ts': { branches: 80, statements: 80, functions: 80, lines: 80 }
+  }
 };

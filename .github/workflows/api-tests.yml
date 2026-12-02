@@ -1,14 +1,19 @@
 name: monday-api-tests
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   schedule:
-    - cron: '0 6 * * *' # corrida completa cada noche
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  # Calidad estática + pruebas del propio marco (sin token, sin gastar el límite de la API).
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -21,12 +26,24 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
-      - run: npm run test:unit
+      - run: npm run test:unit:coverage
+      - run: npm run datasets:validate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-reports
+          path: |
+            reports/
+            coverage/
+          if-no-files-found: warn
 
-  # Suite completa contra el servidor mock: valida hooks, logger y reportes sin usar monday.com.
-  mock:
+  mock-integration:
     needs: quality
     runs-on: ubuntu-latest
+    env:
+      TEST_ENV: mock
+      API_TOKEN: mock-token
+      DELAY_MS: '0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,21 +51,35 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Levantar el mock y ejecutar la suite
+      - name: Start mock API
         run: |
-          node mock/server.js &
-          sleep 2
-          npm run test:mock
+          node mock/server.js > /tmp/monday-mock.log 2>&1 &
+          echo $! > /tmp/monday-mock.pid
+          for attempt in $(seq 1 20); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4000)
+            if [ "$status" = "401" ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/monday-mock.log
+          exit 1
+      - name: Run smoke, regression, and BDD
+        run: |
+          npm run test:integration
+          npm run test:bdd
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mock-reports
+          name: mock-test-reports
           path: |
             reports/
             logs/
+            coverage/
+          if-no-files-found: warn
 
-  smoke:
-    if: github.event_name == 'pull_request'
+  monday-api:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: quality
     runs-on: ubuntu-latest
     steps:
@@ -58,33 +89,16 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run test:smoke
+      - name: Run regression against monday.com
+        run: npm run test:api
         env:
           TEST_ENV: qa
           API_TOKEN: ${{ secrets.MONDAY_TOKEN }}
-
-  full:
-    if: github.event_name != 'pull_request'
-    needs: quality
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npm run test:api
-        env:
-          TEST_ENV: qa
-          API_TOKEN: ${{ secrets.MONDAY_TOKEN }}
-          # Ajusta según los permisos de la cuenta (ver docs/01, sección Configuración)
-          CAP_PRIVATE_BOARDS: 'true'
-          CAP_UPDATE_BOARD: 'true'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-reports
+          name: monday-api-reports
           path: |
             reports/
             logs/
+          if-no-files-found: warn

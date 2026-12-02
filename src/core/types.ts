@@ -38,6 +38,7 @@ export interface RequestStats {
   total: number;
   failedHttp: number;
   graphqlErrors: number;
+  networkErrors: number;
   totalMs: number;
   byOperation: Record<string, number>;
 }

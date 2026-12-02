@@ -6,14 +6,18 @@
   "scripts": {
     "test": "jest --runInBand",
     "test:unit": "jest --selectProjects unit",
+    "test:unit:coverage": "jest --selectProjects unit --coverage",
     "test:api": "jest --selectProjects api --runInBand",
+    "test:integration": "npm run test:smoke && npm run test:regression",
     "test:smoke": "jest tests/boards/auth.test.ts --runInBand",
+    "test:regression": "jest --selectProjects api --runInBand --testPathIgnorePatterns=tests/boards/auth.test.ts",
     "test:create": "jest tests/boards/create.test.ts --runInBand",
     "test:read": "jest tests/boards/read.test.ts --runInBand",
     "test:update": "jest tests/boards/update-archive.test.ts --runInBand",
     "test:e2e": "jest tests/boards/e2e.test.ts --runInBand",
     "test:dataset": "jest tests/boards/create-dataset.test.ts --runInBand",
     "test:mock": "cross-env TEST_ENV=mock API_TOKEN=mock-token BASE_URL=http://localhost:4000 DELAY_MS=0 jest --runInBand",
+    "test:bdd": "cross-env TEST_ENV=mock API_TOKEN=mock-token DELAY_MS=0 cucumber-js --require-module ts-node/register --require 'features/steps/**/*.ts' 'features/**/*.feature'",
     "report:logs": "ts-node scripts/generate-log-report.ts",
     "datasets:validate": "ts-node scripts/validate-datasets.ts",
     "typecheck": "tsc --noEmit",
@@ -32,6 +36,7 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@cucumber/cucumber": "^11.3.0",
     "@eslint/js": "^9.39.5",
     "@types/jest": "^29.5.14",
     "@types/node": "^20.19.43",

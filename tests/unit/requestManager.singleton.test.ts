@@ -99,9 +99,29 @@ describe('RequestManager (patrón Singleton)', () => {
     expect(stats.total).toBe(2);
     expect(stats.failedHttp).toBe(1);
     expect(stats.graphqlErrors).toBe(1);
+    expect(stats.networkErrors).toBe(0);
     expect(stats.byOperation).toEqual({ me: 2 });
     manager.resetStats();
     expect(manager.getStats().total).toBe(0);
+  });
+
+  it('registra errores de transporte y propaga el error original', async () => {
+    const restore = withEnv({ BASE_URL: 'http://127.0.0.1:1' });
+    const manager = RequestManager.getInstance();
+    try {
+      await expect(
+        manager.send('query { me { id } }', {}, { operation: 'me' })
+      ).rejects.toMatchObject({
+        code: 'ECONNREFUSED'
+      });
+      expect(manager.getStats()).toMatchObject({
+        total: 1,
+        networkErrors: 1,
+        byOperation: { me: 1 }
+      });
+    } finally {
+      restore();
+    }
   });
 
   it('pedir el rol "restricted" sin RESTRICTED_TOKEN lanza un error claro', async () => {

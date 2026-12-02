@@ -21,6 +21,7 @@ const SAMPLE = [
     message: 'falló: TC-1',
     event: 'test_end',
     result: 'failed',
+    module: 'boards-api',
     ms: 900
   }),
   line({
@@ -71,18 +72,42 @@ describe('Reporte de logs', () => {
     const t1 = summary.tests.find((t) => t.testId === 'TC-1');
     expect(t1).toMatchObject({
       result: 'failed',
+      module: 'boards-api',
       requests: 2,
       warnings: 1,
       errors: 1,
       durationMs: 900
     });
     expect(summary.tests.find((t) => t.testId === 'TC-2')?.result).toBe('passed');
+    expect(summary.modules).toEqual([
+      { module: 'boards-api', total: 1, passed: 0, failed: 1, skipped: 0 },
+      { module: 'unclassified', total: 1, passed: 1, failed: 0, skipped: 0 }
+    ]);
     expect(summary.slowest[0]).toMatchObject({ operation: 'update_board', ms: 700 });
     expect(summary.problems).toHaveLength(2);
   });
 
+  it('agrupa los casos omitidos como skipped por módulo', () => {
+    const skipped = line({
+      timestamp: '2026-01-01T00:00:05.000Z',
+      level: 'info',
+      testId: 'TC-3',
+      message: 'skipped: TC-3',
+      event: 'test_end',
+      result: 'skipped',
+      module: 'boards-api'
+    });
+    const result = summarize(parseLog(`${SAMPLE}\n${skipped}`));
+    expect(result.modules.find((m) => m.module === 'boards-api')).toMatchObject({
+      total: 2,
+      passed: 0,
+      failed: 1,
+      skipped: 1
+    });
+  });
+
   it('renderMarkdown y renderHtml incluyen las pruebas y escapan HTML', () => {
-    expect(renderMarkdown(summary)).toContain('| TC-1 | failed | 900 | 2 | 1 | 1 |');
+    expect(renderMarkdown(summary)).toContain('| TC-1 (boards-api) | failed | 900 | 2 | 1 | 1 |');
     const html = renderHtml(
       summarize(
         parseLog(
