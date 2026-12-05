@@ -26,6 +26,10 @@ npm run test:regression     # all the feature tests (about 11 minutes because of
 | `npm run lint` / `npm run lint:fix` | ESLint. `lint:fix` only fixes format, never logic |
 | `npm run report:logs [runId]` | Builds the log report again from `logs/` |
 | `npm run clean:boards [-- --delete]` | Lists (or deletes) the test boards that a stopped run left behind |
+| `npm run test:smoke:fail-fast` / `test:fail-fast` | Stops at the first failed test (section 13) |
+| `npm run test:parallel [-- --testPathPatterns ...]` | Regression with 3 workers (section 14) |
+| `npm run schema:pull` | Downloads the GraphQL schema of monday.com to `main/resources/graphql/` (section 12) |
+| `npm run schema:check` | Compares the live schema with the saved one, fails on a breaking change of a measured operation |
 
 Choose another environment with `TEST_ENV`, for example `TEST_ENV=ci npm test`.
 The environment is a JSON file in `config/environments/`, so a new environment is a new file, not a new `if` or `switch` in the code.
@@ -70,15 +74,16 @@ A test never calls axios. The flow of one request is:
 ```
 jest-tests/
   config/environments/   default.json, ci.json, unit.json (no secrets)
-  core/                  request-manager, logger, schema-validator, fake-data, reporting/, __tests__/
-  main/api/              graphql-client, boards-api, groups-api, items-api, column-values-api, users-api
-  main/resources/        schemas/ (JSON schema), data/test-board.json (data used by any test)
-  tests/column-values/   no-preconditions, positive, negative, boundary, e2e
+  core/                  request-manager, logger, schema-validator, graphql-schema, api-coverage, fake-data, reporting/, __tests__/
+  main/api/              graphql-client, api-schema, boards-api, groups-api, items-api, column-values-api, users-api
+  main/resources/        graphql/ (schema of monday.com), schemas/ (JSON schema), data/test-board.json
+  tests/column-values/   no-preconditions, positive, negative, boundary, e2e, e2e-flows
+  tests/api-coverage-model.json   operations measured by the API coverage
   tests/items/           create-item, read-item, update-item, delete-item, item-crud-e2e
   tests/data/            datasets of the tests (JSON and CSV)
   tests/smoke/           critical-path (SMOKE-01 to 05)
-  tests/support/         context, hooks, assertions, data-driven, unit-env
-  scripts/               clean-test-boards
+  tests/support/         context, hooks, assertions, soft-assertions, data-driven, fail-fast-environment, unit-env
+  scripts/               clean-test-boards, graphql-schema
   utils/                 env, data-loader, wait, run-id
   docs/                  this file and the diagrams
 ```
@@ -148,6 +153,7 @@ Each run writes in `reports/` (same run id as the logs):
 | `history.csv` | `core/reporting/summary-reporter.js` | One row per run, to compare runs in a row |
 | `log-report-<run id>.html` | `core/reporting/log-reporter.js` | Debug: logs and response times |
 | `coverage/` | Jest (`--coverage`) | Code coverage of core, utils and main |
+| `api-coverage-<run id>.md` / `.json` | `core/reporting/api-coverage-reporter.js` | API coverage of the run (section 11) |
 
 In GitHub Actions the summary is also written in the page of the job.
 A `test.failing` (known bug) that fails is shown in two ways: if Jest says that its steps passed, the summary says
@@ -196,14 +202,26 @@ fails if a change leaves the core without tests.
 
 | Job | Trigger | Steps |
 |---|---|---|
-| `quality` | Pull request and push | `npm ci`, lint, unit tests with coverage, reports as artifact |
-| `smoke` | Push to main | Smoke against monday.com with the `MONDAY_TOKEN` secret |
-| `monday` | Manual (`Run workflow`) | Suite (regression, smoke, column-values or items) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
+| `quality` | Pull request and push | `npm ci`, lint, unit tests with coverage, `schema:check`, reports as artifact |
+| `smoke` | Push to main, and Monday to Friday 12:00 UTC (08:00 Bolivia) | Smoke with fail fast against monday.com with the `MONDAY_TOKEN` secret |
+| `monday` | Manual (`Run workflow`), and Mondays 13:00 UTC (09:00 Bolivia) | Suite (regression by default, smoke, column-values or items) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
+
+The schedule (`on.schedule`) only runs on the default branch, so it starts after the merge to main.
 
 `testTimeout` (60 s) is in the global part of `jest.config.js`: Jest does not read it inside a project, and there the default is 5 s.
 
 The jobs that use the token share the concurrency group `monday-api`, so two runs never hit the rate limit at the same time.
 The run history (`history.csv`) is kept between runs with the cache of GitHub Actions.
+
+## 8.3 E2E flows (Lab 6)
+
+`tests/column-values/e2e-flows.test.js` has three flows that use several operations in the order a user would:
+
+| Id | Flow | Operations |
+|---|---|---|
+| TC-COLVAL-021 | Create the item with values (new label), find it by status, change one column (JSON), change two columns (plain string), read the whole item with soft assertions, find it by two columns, clear, delete | create_item, items_page_by_column_values, change_column_value, change_simple_column_value, change_multiple_column_values, items, delete_item |
+| TC-COLVAL-022 | Three items in the top group in a given position, search by status page by page with the cursor, read newest first, change one and search again | create_item (group, before_at, after_at), items_page_by_column_values (limit, cursor), items (limit, page, newest_first) |
+| TC-COLVAL-023 | One wrong request to every column API, then the item still has its initial values | create_item, change_column_value, change_simple_column_value, items_page_by_column_values |
 
 ## 9. Code conventions (ESLint)
 
@@ -219,3 +237,75 @@ Files use kebab-case (`column-values-api.js`), tests end in `.test.js` and the t
 4. Write the tests in `tests/<feature>/` and the datasets in `tests/data/<feature>/`.
 5. Add the folder and its owner to `tests/features.json` and to the `regression` project of `jest.config.js`.
 6. `npm run lint`, `npm run test:unit` and `npm run test:smoke` before the pull request.
+
+## 11. API coverage
+
+Every call of `graphql()` is recorded in `reports/api-coverage/<run id>/<pid>.jsonl` (operation, arguments with a value,
+fields asked, outcome, schema errors, test file). When the run ends, `core/reporting/api-coverage-reporter.js` writes
+`reports/api-coverage-<run id>.md` and `.json` (and the GitHub job summary).
+
+The criteria come from *Test Coverage Criteria for RESTful Web APIs* (Martin-Lopez, Segura and Ruiz-Cortes, 2019),
+adapted to GraphQL, where every query or mutation is an endpoint:
+
+| Criterion | Element | Universe (from the GraphQL schema) |
+|---|---|---|
+| Operations | query or mutation called at least once | operations of `tests/api-coverage-model.json` |
+| Parameters | argument used at least once | every argument of those operations |
+| Parameter values | each value of a Boolean or enum argument | `true`/`false` and the values of the enum |
+| Outcomes | `ok` and `error` of each operation | 2 per operation |
+| Response fields | field of the returned type asked in a call that worked | fields of the type (Item has 19) |
+
+Total = covered elements / all elements. The report also lists what is missing, so the next test is easy to choose.
+The universe is not counted by hand: it is read from the schema of monday.com, so it changes when the API changes.
+To measure another feature, add its operations to `tests/api-coverage-model.json`.
+
+## 12. Schema verification
+
+monday.com publishes its GraphQL schema (SDL) at `https://api.monday.com/v2/get_schema?format=sdl&version=<API-Version>`, without a token.
+
+1. `npm run schema:pull` saves it in `main/resources/graphql/monday-schema.graphql` (it is in Git, so a change of the API is a visible diff).
+2. `core/graphql-schema.js` reads it with the `graphql` library and, for each query that the framework sends, builds the JSON schema of the
+   response: only the fields of the selection, their types (ID and String -> string, Int -> integer, enums -> enum), the non null fields
+   as `required`, `additionalProperties: false`, and `{ errors }` when it fails.
+3. `main/api/graphql-client.js` validates every response with Ajv and adds `res.schemaErrors`. It also validates the query against the
+   schema before sending it and writes a `warn` log when it does not match (the negative tests send wrong queries on purpose).
+4. `expectCommon()` (`tests/support/assertions.js`) checks `res.schemaErrors` is empty, so every test that uses it checks the schema
+   without writing one by hand. The hand written schemas of `main/resources/schemas` stay for business rules (an id made of digits).
+5. `npm run schema:check` (CI job `quality`) compares the live schema with the saved one with `findBreakingChanges` of graphql
+   and fails only when a measured operation or its type has a breaking change.
+
+## 13. Fail fast and soft assertions
+
+**Fail fast.** `npm run test:smoke:fail-fast` / `npm run test:fail-fast` use `jest.fail-fast.config.js`:
+`bail: 1` (Jest starts no other test file after a file with a failure) plus `tests/support/fail-fast-environment.js`,
+a test environment that, after the first failed test or hook, skips the next tests and the next `describe` blocks of that file
+(their `beforeAll` does not create boards). `afterAll` and `afterEach` still run, so the data is cleaned.
+A `test.failing` (known bug) does not stop the run. The CI smoke job uses it, because smoke is a build verification test.
+
+**Soft assertions.** Jest only has hard assertions. `tests/support/soft-assertions.js` gives `softly(check => ...)`:
+every `check(label, fn)` runs, the failures are logged with `[soft]` and the test fails once at the end with all of them.
+Used in TC-COLVAL-021 step 5 to check all the fields of the item. Not used for preconditions or ids needed by the next steps.
+
+## 14. Parallel execution
+
+`npm run test:parallel` runs the regression with 3 Jest workers (one test file per worker). Each file creates its own board
+(unique name) and context, the logs are one file per worker and the API coverage one file per process, so the files do not share data.
+
+Results of `tests/column-values` (85 tests, 6 files) on 2026-12-05:
+
+| Run | Time | Result | Retries (429 / budget) |
+|---|---|---|---|
+| Sequential (`maxWorkers: 1`) | 529 s | 85 passed | 0 / 0 |
+| 3 workers, before the budget retry | 288 s | 33 failed | 49 / not retried |
+| 6 workers, before the budget retry | 292 s | 32 failed | 64 / not retried |
+| 3 workers, with the budget retry | 402 s | 85 passed | 38 / 16 |
+
+What we learned:
+- There are no data collisions: every file has its own board and context. Inside one file the tests share `ctx.items`,
+  so `test.concurrent` must not be used there (and the E2E steps depend on the step before).
+- The limit is monday.com: all the workers use the same token and the same complexity budget per minute. When it is used up,
+  monday.com answers **200** with the error `COMPLEXITY_BUDGET_EXHAUSTED` and `retry_in_seconds`, which the request manager did not retry.
+  `graphql-client.js` now waits that time and sends the request again (`retries` of the environment).
+- A failed `afterAll` (budget error in `delete_board`) leaves boards behind: `npm run clean:boards -- --delete` removes them.
+- More than 3 workers does not help: 6 workers took the same time as 3, because the budget is the bottleneck.
+- CI keeps `maxWorkers: 1` and the `monday-api` concurrency group. Parallel is for local runs or for a second token.

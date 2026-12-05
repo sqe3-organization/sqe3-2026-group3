@@ -1,0 +1,15 @@
+{
+  "column-values": {
+    "owner": "Samuel Achi",
+    "description": "Operations of monday.com that write or read column values (developer.monday.com > Column values)",
+    "operations": [
+      { "kind": "mutation", "name": "change_multiple_column_values" },
+      { "kind": "mutation", "name": "change_column_value" },
+      { "kind": "mutation", "name": "change_simple_column_value" },
+      { "kind": "mutation", "name": "create_item" },
+      { "kind": "query", "name": "items" },
+      { "kind": "query", "name": "items_page_by_column_values" }
+    ],
+    "outcomes": ["ok", "error"]
+  }
+}
