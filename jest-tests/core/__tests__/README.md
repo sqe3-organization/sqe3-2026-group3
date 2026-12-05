@@ -12,7 +12,10 @@ They run in the `unit` project (`npm run test:unit`, `npm run test:coverage`) wi
 | `run-summary.test.js` | Summary by area and owner, known bugs, history of the runs |
 | `core-utils.test.js` | Schema validator, fake data, CSV loader (Lab 4) |
 | `../../utils/__tests__/*.test.js` | env, data loader, wait and run id |
-| `../../main/__tests__/graphql-client.test.js` | Body, token and operation name sent to the request manager |
+| `../../main/__tests__/graphql-client.test.js` | Body, token and operation name sent to the request manager, retry on `COMPLEXITY_BUDGET_EXHAUSTED`, query errors |
+| `graphql-schema.test.js` | JSON schema built from a GraphQL schema and a query, query validation, arguments and fields (Lab 6) |
+| `api-coverage.test.js` | Calls recorded per run, outcome of a call, the five coverage criteria and the report (Lab 6) |
+| `../../tests/support/__tests__/*.test.js` | Soft assertions and the fail fast environment (Lab 6) |
 
 ## Prompt used with GenAI (Lab 5)
 
