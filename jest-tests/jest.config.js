@@ -8,11 +8,14 @@ const runId = process.env.RUN_ID;
 //   unit       -> core and utils, no token, seconds. Every pull request.
 //   smoke      -> critical path against monday.com, about 1 minute. Every push to main.
 //   regression -> all the tests of each feature (folder = area, file = type). Manual run.
-const project = (displayName, testMatch, extra = {}) => ({ displayName, testMatch, testEnvironment: 'node', ...extra });
+// the environment is node plus fail fast, which is only on with jest.fail-fast.config.js or FAIL_FAST=true
+const project = (displayName, testMatch, extra = {}) => ({
+  displayName, testMatch, testEnvironment: '<rootDir>/tests/support/fail-fast-environment.js', ...extra,
+});
 
 module.exports = {
   projects: [
-    project('unit', ['<rootDir>/core/**/__tests__/*.test.js', '<rootDir>/utils/__tests__/*.test.js', '<rootDir>/main/__tests__/*.test.js', '<rootDir>/scripts/__tests__/*.test.js', '<rootDir>/tests/setup.test.js'], {
+    project('unit', ['<rootDir>/core/**/__tests__/*.test.js', '<rootDir>/utils/__tests__/*.test.js', '<rootDir>/main/__tests__/*.test.js', '<rootDir>/scripts/__tests__/*.test.js', '<rootDir>/tests/support/__tests__/*.test.js', '<rootDir>/tests/setup.test.js'], {
       setupFiles: ['<rootDir>/tests/support/unit-env.js'],
     }),
     project('smoke', ['<rootDir>/tests/smoke/**/*.test.js']),
@@ -44,5 +47,6 @@ module.exports = {
     ['jest-junit', { outputDirectory: './reports', outputName: `junit-${runId}.xml`, addFileAttribute: 'true' }],
     '<rootDir>/core/reporting/summary-reporter.js',
     '<rootDir>/core/reporting/log-reporter.js',
+    '<rootDir>/core/reporting/api-coverage-reporter.js',
   ],
 };
