@@ -69,14 +69,19 @@ describe('Items - Positive', () => {
     });
 
     test('TC-ITEMS-022: Delete an existing item returns its id', async () => {
-      const res = await itemsApi.delete(ctx.items.id);
+      const { id } = ctx.items;
+      const res = await itemsApi.delete(id);
+      if (res.data?.data?.delete_item) ctx.items = {};
       expectOk(res);
-      expect(res.data.data.delete_item.id).toBe(ctx.items.id);
+      expect(res.data.data.delete_item.id).toBe(id);
     });
 
     test('TC-ITEMS-023: Query a deleted item does not return an active item', async () => {
-      expectOk(await itemsApi.delete(ctx.items.id));
-      await expectItemGone(ctx.items.id);
+      const { id } = ctx.items;
+      const res = await itemsApi.delete(id);
+      if (res.data?.data?.delete_item) ctx.items = {};
+      expectOk(res);
+      await expectItemGone(id);
     });
 
     test('TC-ITEMS-026: Archive an item returns its id and the item state is archived', async () => {

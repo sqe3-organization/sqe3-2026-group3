@@ -14,17 +14,23 @@ const DELETE_ITEM = 'mutation ($item: ID!) { delete_item(item_id: $item) { id } 
 const READ_ITEM = 'query ($ids: [ID!]) { items(ids: $ids) { id state column_values(ids: ["status", "date4", "text"]) { id text value } } }';
 const ITEM_STATE = 'query ($ids: [ID!]) { items(ids: $ids) { id state } }';
 
+const MAX_NAME_IN_LOG = 40;
+const nameForLog = (name) => (name.length > MAX_NAME_IN_LOG ? `${name.slice(0, MAX_NAME_IN_LOG)}... (${name.length} characters)` : name);
+const errorOf = (res) => res.data?.errors?.[0]?.extensions?.code ?? res.data?.errors?.[0]?.message ?? `HTTP ${res.status}`;
+
 const itemsApi = {
   async create(boardId, name, values = {}, { groupId, token } = {}) {
     const res = await graphql(CREATE_ITEM, { board: boardId, name, group: groupId, values: JSON.stringify(values) }, { token });
     const id = res.data?.data?.create_item?.id;
-    logger.info(`Item "${name}" created with id ${id} on board ${boardId}`);
+    if (id) logger.info(`Item "${nameForLog(name)}" created with id ${id} on board ${boardId}`);
+    else logger.info(`Item "${nameForLog(name)}" was not created on board ${boardId}: ${errorOf(res)}`);
     return { res, id };
   },
 
   async delete(itemId) {
     const res = await graphql(DELETE_ITEM, { item: itemId });
-    logger.info(`Item ${itemId} deleted`);
+    if (res.data?.data?.delete_item?.id) logger.info(`Item ${itemId} deleted`);
+    else logger.info(`Item ${itemId} was not deleted: ${errorOf(res)}`);
     return res;
   },
 
@@ -33,14 +39,19 @@ const itemsApi = {
     return graphql(CREATE_ITEM_NO_NAME, { board: boardId });
   },
 
-  rename(boardId, itemId, value, { token } = {}) {
-    logger.info(`Renaming item ${itemId} to a name of ${value.length} characters`);
-    return graphql(RENAME_ITEM, { board: boardId, item: itemId, value }, { token });
+  async rename(boardId, itemId, value, { token } = {}) {
+    const res = await graphql(RENAME_ITEM, { board: boardId, item: itemId, value }, { token });
+    const renamed = res.data?.data?.change_simple_column_value;
+    if (renamed && !res.data.errors) logger.info(`Item ${itemId} renamed to "${nameForLog(value)}", monday.com answered "${nameForLog(renamed.name)}"`);
+    else logger.info(`Item ${itemId} was not renamed to "${nameForLog(value)}": ${errorOf(res)}`);
+    return res;
   },
 
-  archive(itemId) {
-    logger.info(`Archiving item ${itemId}`);
-    return graphql(ARCHIVE_ITEM, { item: itemId });
+  async archive(itemId) {
+    const res = await graphql(ARCHIVE_ITEM, { item: itemId });
+    if (res.data?.data?.archive_item?.id) logger.info(`Item ${itemId} archived`);
+    else logger.info(`Item ${itemId} was not archived: ${errorOf(res)}`);
+    return res;
   },
 
   async details(itemId) {

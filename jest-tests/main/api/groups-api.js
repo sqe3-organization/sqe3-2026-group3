@@ -8,7 +8,8 @@ const groupsApi = {
   async create(boardId, name) {
     const res = await graphql(CREATE_GROUP, { board: boardId, name });
     const id = res.data?.data?.create_group?.id;
-    logger.info(`Group "${name}" created with id ${id} on board ${boardId}`);
+    if (id) logger.info(`Group "${name}" created with id ${id} on board ${boardId}`);
+    else logger.info(`Group "${name}" was not created on board ${boardId}: ${res.data?.errors?.[0]?.message ?? `HTTP ${res.status}`}`);
     return { res, id };
   },
 
