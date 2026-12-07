@@ -1,4 +1,6 @@
 // Fail fast environment: after the first real failure the next tests and describe blocks are skipped.
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const FailFastEnvironment = require('../fail-fast-environment');
 
 const makeEnv = (options = {}) => new FailFastEnvironment(
@@ -40,4 +42,34 @@ describe('FailFastEnvironment', () => {
     await env.handleTestEvent({ name: 'hook_failure', hook: { type: 'beforeAll' } });
     expect(env.failedTest).toBe('beforeAll hook');
   });
+
+  test('a failed beforeAll keeps the tests of its block as failed and skips the next blocks', async () => {
+    const env = makeEnv({ failFast: true });
+    const root = { name: 'ROOT' };
+    const failed = { name: 'board setup', parent: root };
+    await env.handleTestEvent({ name: 'hook_failure', hook: { type: 'beforeAll' }, describeBlock: failed });
+    const inside = testEvent({ parent: failed });
+    const nested = { mode: undefined, parent: failed };
+    const nextBlock = { mode: undefined, parent: root };
+    const outside = testEvent({ parent: nextBlock });
+    await env.handleTestEvent({ name: 'test_start', test: inside });
+    await env.handleTestEvent({ name: 'run_describe_start', describeBlock: nested });
+    await env.handleTestEvent({ name: 'run_describe_start', describeBlock: nextBlock });
+    await env.handleTestEvent({ name: 'test_start', test: outside });
+    expect([inside.mode, nested.mode, nextBlock.mode, outside.mode]).toEqual([undefined, undefined, 'skip', 'skip']);
+  });
+
+  test('a run where the beforeAll fails ends with exit code 1 (an expired token must not leave CI green)', () => {
+    const config = {
+      rootDir: path.join(__dirname, 'fixtures'),
+      testMatch: ['**/hook-fails.fixture.js'],
+      testEnvironment: path.join(__dirname, '..', 'fail-fast-environment.js'),
+      testEnvironmentOptions: { failFast: true },
+      bail: 1,
+    };
+    const jest = require.resolve('jest/bin/jest');
+    const run = spawnSync(process.execPath, [jest, '--config', JSON.stringify(config), '--ci'], { encoding: 'utf8' });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toMatch(/Tests:\s+2 failed, 1 skipped, 3 total/);
+  }, 60000);
 });
