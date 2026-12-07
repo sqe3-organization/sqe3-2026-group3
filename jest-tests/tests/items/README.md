@@ -93,3 +93,23 @@ What the flows showed about the API:
 - `clear_item_updates` of an item that does not exist answers `DOWNSTREAM_SERVICE_ERROR`, not `InvalidItemIdException` like the other operations.
 
 Not covered: the `linked_items` field (it needs a connect boards column and a second board linked to the item) and `move_item_to_board(subitems_columns_mapping)` (it needs subitems).
+
+## Fail fast and soft assertions (Lab 6)
+
+```bash
+npm run test:items:fail-fast
+```
+
+It uses `jest.fail-fast.config.js` of the framework: `bail: 1` plus the fail fast environment, so after the first failed test the rest of the Items tests are skipped. It is useful before a long regression, when the first failure (an expired token, monday.com down) makes the other results useless.
+
+Soft assertions (`tests/support/soft-assertions.js`) are used where several fields of one response are checked and none depends on the other: step 5 of TC-ITEMS-027 (groups, status, text, state, board and url of the original item and its two copies) and step 4 of TC-ITEMS-029 (board, group, columns and state of the moved item, and the empty source board). Every failed check is in the log with `[soft]` and the test fails once with all of them. Preconditions and ids needed by the next step keep hard assertions.
+
+Run with an invalid token on 2026-12-06 (`set MONDAY_TOKEN=invalid_token_123`):
+
+| Command | Result | Time | Exit code |
+|---|---|---|---|
+| `npm run test:items` | 5 suites failed, 54 tests failed | 4.2 s | 1 |
+| `npm run test:items:fail-fast` | 5 suites skipped, 54 tests skipped | 3.9 s | **0** |
+| `npm run test:smoke:fail-fast` | skipped | - | **0** |
+
+Defect found in the fail fast environment: when a `beforeAll` hook fails (the board cannot be created), `fail-fast-environment.js` marks every test of the file as `skip` instead of letting Jest report them as failed. No test fails, so `bail` does not stop the run and the exit code is 0. The CI `smoke` job uses fail fast, so an expired `MONDAY_TOKEN` would give a green run. Suggested fix for the framework: after a `hook_failure` of `beforeAll`, let the tests of that describe fail (only skip the next describe blocks), and add a unit test that checks the exit code of a run whose `beforeAll` fails.
