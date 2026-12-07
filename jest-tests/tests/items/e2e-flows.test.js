@@ -128,10 +128,10 @@ describe('TC-ITEMS-028: Items created before and after another item are listed p
     expect(idsOf(page2.items)).toEqual([ctx.items.a]);
   });
 
-  test('Step 5: Without newest_first the items come in the order of the board: B, A, C', async () => {
+  test('Step 5: Without newest_first the items come sorted by id', async () => {
     const { res, items } = await itemsApi.list({ ids: all(), newestFirst: false });
     expectCommon(res);
-    expect(idsOf(items)).toEqual([ctx.items.b, ctx.items.a, ctx.items.c]);
+    expect(idsOf(items)).toEqual([...all()].sort((a, b) => Number(a) - Number(b)));
   });
 
   test('Step 6: Archive C, then exclude_nonactive hides it and the full list shows it archived', async () => {

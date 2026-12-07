@@ -83,12 +83,12 @@ The end-to-end flows that raised the coverage:
 | Id | Flow | Operations and arguments |
 |---|---|---|
 | TC-ITEMS-027 | Create an item with a new status label, duplicate it without and with updates, move one copy to the second group, read the three items with soft assertions, delete them | create_item (create_labels_if_missing: true), duplicate_item (with_updates: false / true), move_item_to_group, items, delete_item |
-| TC-ITEMS-028 | Create A, then B before A and C after A, rename A and B, list them two per page newest first, list them in the order of the board, archive C and filter it with exclude_nonactive | create_item (position_relative_method, relative_to), change_simple_column_value (create_labels_if_missing), items (limit, page, newest_first, exclude_nonactive), archive_item |
+| TC-ITEMS-028 | Create A, then B before A and C after A, rename A and B, list them two per page newest first, list them without newest_first (sorted by id), archive C and filter it with exclude_nonactive | create_item (position_relative_method, relative_to), change_simple_column_value (create_labels_if_missing), items (limit, page, newest_first, exclude_nonactive), archive_item |
 | TC-ITEMS-029 | Create an item with values, clear its updates, move it to another board mapping its columns, read it and check the source board is empty | clear_item_updates, move_item_to_board (columns_mapping), items |
 | TC-ITEMS-030 | One request with an item that does not exist to every operation, and `items` with an invalid token | error outcome of every operation |
 
 What the flows showed about the API:
-- Without `newest_first`, `items` returns the items in the order of the board (B, A, C), so `before_at` and `after_at` work.
+- With `newest_first: true`, `items` returns the newest item first (C, B, A). Without it, the items come sorted by id, not by creation time nor by position in the board: the ids are not created in order (in one run C, created last, got the smallest id). The first version of step 5 expected the order of the board and passed only because the ids were in that order by chance; the parallel run showed it.
 - `items` with `page: 0` is accepted without an error.
 - `clear_item_updates` of an item that does not exist answers `DOWNSTREAM_SERVICE_ERROR`, not `InvalidItemIdException` like the other operations.
 
@@ -113,3 +113,27 @@ Run with an invalid token on 2026-12-06 (`set MONDAY_TOKEN=invalid_token_123`):
 | `npm run test:smoke:fail-fast` | skipped | - | **0** |
 
 Defect found in the fail fast environment: when a `beforeAll` hook fails (the board cannot be created), `fail-fast-environment.js` marks every test of the file as `skip` instead of letting Jest report them as failed. No test fails, so `bail` does not stop the run and the exit code is 0. The CI `smoke` job uses fail fast, so an expired `MONDAY_TOKEN` would give a green run. Suggested fix for the framework: after a `hook_failure` of `beforeAll`, let the tests of that describe fail (only skip the next describe blocks), and add a unit test that checks the exit code of a run whose `beforeAll` fails.
+
+## Parallel execution (Lab 6)
+
+```bash
+npm run test:parallel -- --testPathPatterns tests/items
+```
+
+`test:parallel` runs the regression with 3 Jest workers, one test file per worker. Each Items file creates its own board, groups and context, so two files never touch the same item.
+
+Runs of 2026-12-06 (54 tests, 5 files):
+
+| Run | Time | Result | Budget or 429 retries | Boards left |
+|---|---|---|---|---|
+| Sequential (`npm run test:items`, 1 worker) | 309.7 s | 54 passed | 0 | 0 |
+| 3 workers, first run | 131.3 s | 53 passed, 1 failed (TC-ITEMS-028 step 5) | 0 | 0 |
+| 3 workers, after fixing step 5 | 129.7 s | 54 passed | 0 | 0 |
+
+What we saw:
+- 58% less time. The longest file (`e2e-flows.test.js`, about 130 s) is now the time of the whole run, so more than 3 workers would not help: the other four files finish while it runs.
+- No data collisions: every file has its own board and the steps that share items stay in one `describe`, which runs in order inside its worker.
+- No `COMPLEXITY_BUDGET_EXHAUSTED` and no 429. The Items requests are cheap and `delayBetweenTestsMs` (4 s) still applies inside each worker. Column values, with heavier queries, needed the budget retry of the GraphQL client (see `docs/FRAMEWORK.md`, section 14).
+- The failure of the first run was not caused by the parallel run. It showed a wrong assumption of step 5 (order of `items` without `newest_first`), fixed in this branch.
+- The log of the run has one file per worker (`logs/<run id>/worker-<n>.log`), so the lines of the three workers do not mix. Worker 1 ran 2 files, workers 2 and 3 ran the rest.
+- CI keeps one worker, because the token is shared with the other jobs of the `monday-api` concurrency group.
