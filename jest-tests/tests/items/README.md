@@ -7,15 +7,18 @@ cd jest-tests
 npm run test:items
 ```
 
-| File | Tests |
-|---|---|
-| `create-item.test.js` | TC-ITEMS-001, 003 to 014 |
-| `read-item.test.js` | TC-ITEMS-002, 015 |
-| `update-item.test.js` | TC-ITEMS-017 to 021, 025 |
-| `delete-item.test.js` | TC-ITEMS-022 to 024, 026 |
-| `item-crud-e2e.test.js` | TC-ITEMS-016 |
+One file per type of test, the same as `tests/column-values`:
 
-Name limits (007, 008, 010, 018, 019, 020) are rows of `../data/items/name-limits.json`.
+| File | Type | Tests |
+|---|---|---|
+| `positive.test.js` | Positive | TC-ITEMS-001 to 005, 017, 022, 023, 026 |
+| `negative.test.js` | Negative | TC-ITEMS-009 to 015, 020, 021, 024, 025 |
+| `boundary.test.js` | Boundary | TC-ITEMS-006, 007, 008, 018, 019 |
+| `e2e.test.js` | E2E | TC-ITEMS-016 |
+
+By moment of execution, the Items tests are part of the `regression` project. The critical path of an item (create, update, read and delete) is also in `tests/smoke`.
+
+The name limits (007, 008, 010, 018, 019, 020) are rows of `../data/items/name-limits.json`. The `type` field says which file runs each row, and the shared steps are in `../support/items-steps.js`.
 
 Known defects, written with `test.failing`, so they pass while monday.com has the bug and fail when it is fixed:
 

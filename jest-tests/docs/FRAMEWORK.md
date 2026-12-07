@@ -45,7 +45,7 @@ The tests are organized in two ways:
 | Area (folder) | Owner | Positive | Negative | Boundary | E2E | No preconditions |
 |---|---|---|---|---|---|---|
 | `tests/column-values` | Samuel Achi | positive.test.js | negative.test.js | boundary.test.js | e2e.test.js | no-preconditions.test.js |
-| `tests/items` | Santiago Saavedra | create, read, update, delete (positive cases) | same files (negative cases) | name-limits dataset | item-crud-e2e.test.js | - |
+| `tests/items` | Santiago Saavedra | positive.test.js | negative.test.js | boundary.test.js | e2e.test.js | - |
 
 | Project | What | When | Time | Token |
 |---|---|---|---|---|
@@ -79,7 +79,7 @@ jest-tests/
   main/resources/        graphql/ (schema of monday.com), schemas/ (JSON schema), data/test-board.json
   tests/column-values/   no-preconditions, positive, negative, boundary, e2e, e2e-flows
   tests/api-coverage-model.json   operations measured by the API coverage
-  tests/items/           create-item, read-item, update-item, delete-item, item-crud-e2e
+  tests/items/           positive, negative, boundary, e2e
   tests/data/            datasets of the tests (JSON and CSV)
   tests/smoke/           critical-path (SMOKE-01 to 05)
   tests/support/         context, hooks, assertions, soft-assertions, data-driven, fail-fast-environment, unit-env
@@ -185,7 +185,7 @@ Rows with `knownBug` run with `test.failing`: they pass while the defect exists 
 | `invalid-values.json` | negative.test.js | Extra negative cases (GenAI) |
 | `text-values.json` | boundary.test.js | Text values (GenAI) |
 | `dates.csv` | boundary.test.js | Dates and times (GenAI) |
-| `items/name-limits.json` | create-item and update-item | TC-ITEMS-007, 008, 010, 018, 019 and 020 |
+| `items/name-limits.json` | items/negative.test.js and items/boundary.test.js (by `type`) | TC-ITEMS-007, 008, 010, 018, 019 and 020 |
 
 To add a case, add a row. The test code does not change.
 
