@@ -106,4 +106,4 @@ Expected failures in Postman and Newman. In Jest they run with `test.failing`, s
 
 ## Video
 
-Run of the Postman tests and the automation framework: _link pending_
+https://jalauniv-my.sharepoint.com/:v:/g/personal/santiago_saavedra0125_jala_edu/IQA-6r-syiPuQbRz0c7CAUODAdjgxB15qzne-aGUs-twYtc?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=gUfu77
