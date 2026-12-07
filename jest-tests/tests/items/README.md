@@ -15,6 +15,7 @@ One file per type of test, the same as `tests/column-values`:
 | `negative.test.js` | Negative | TC-ITEMS-009 to 015, 020, 021, 024, 025 |
 | `boundary.test.js` | Boundary | TC-ITEMS-006, 007, 008, 018, 019 |
 | `e2e.test.js` | E2E | TC-ITEMS-016 |
+| `e2e-flows.test.js` | E2E | TC-ITEMS-027 to 030 (Lab 6, API coverage) |
 
 By moment of execution, the Items tests are part of the `regression` project. The critical path of an item (create, update, read and delete) is also in `tests/smoke`.
 
@@ -61,3 +62,34 @@ Answer with the two test files only.
 ```
 
 Procedure: run the answer with `--coverage` on the two files, check that every test fails when the code it checks is changed on purpose, add the cases for the branches that were not covered (error without a code, board without groups) and run `npm run lint`.
+
+## API coverage (Lab 6)
+
+The Items operations are in `tests/api-coverage-model.json` (key `items`): `items`, `create_item`, `change_simple_column_value`, `duplicate_item`, `move_item_to_group`, `move_item_to_board`, `clear_item_updates`, `archive_item` and `delete_item`. The universe of each criterion (arguments, Boolean and enum values, outcomes and fields of `Item`) is read from the GraphQL schema of monday.com, and every run of `npm run test:items` writes `reports/api-coverage-<run id>.md`.
+
+| Criterion | Before (Lab 5 tests) | After (with `e2e-flows.test.js`) |
+|---|---|---|
+| Operations | 5 / 9 (55.6%) | 9 / 9 (100%) |
+| Parameters (arguments) | 11 / 30 (36.7%) | 29 / 30 (96.7%) |
+| Parameter values (Boolean / enum) | 0 / 12 (0%) | 12 / 12 (100%) |
+| Outcomes (ok / error) | 8 / 18 (44.4%) | 18 / 18 (100%) |
+| Response fields | 13 / 171 (7.6%) | 162 / 171 (94.7%) |
+| **Total** | **37 / 240 (15.4%)** | **230 / 240 (95.8%)** |
+
+Runs of 2026-12-06: before `2026-12-06-19-48-03` (32 tests), after `2026-12-06-19-59-05` (54 tests, all passed).
+
+The end-to-end flows that raised the coverage:
+
+| Id | Flow | Operations and arguments |
+|---|---|---|
+| TC-ITEMS-027 | Create an item with a new status label, duplicate it without and with updates, move one copy to the second group, read the three items with soft assertions, delete them | create_item (create_labels_if_missing: true), duplicate_item (with_updates: false / true), move_item_to_group, items, delete_item |
+| TC-ITEMS-028 | Create A, then B before A and C after A, rename A and B, list them two per page newest first, list them in the order of the board, archive C and filter it with exclude_nonactive | create_item (position_relative_method, relative_to), change_simple_column_value (create_labels_if_missing), items (limit, page, newest_first, exclude_nonactive), archive_item |
+| TC-ITEMS-029 | Create an item with values, clear its updates, move it to another board mapping its columns, read it and check the source board is empty | clear_item_updates, move_item_to_board (columns_mapping), items |
+| TC-ITEMS-030 | One request with an item that does not exist to every operation, and `items` with an invalid token | error outcome of every operation |
+
+What the flows showed about the API:
+- Without `newest_first`, `items` returns the items in the order of the board (B, A, C), so `before_at` and `after_at` work.
+- `items` with `page: 0` is accepted without an error.
+- `clear_item_updates` of an item that does not exist answers `DOWNSTREAM_SERVICE_ERROR`, not `InvalidItemIdException` like the other operations.
+
+Not covered: the `linked_items` field (it needs a connect boards column and a second board linked to the item) and `move_item_to_board(subitems_columns_mapping)` (it needs subitems).

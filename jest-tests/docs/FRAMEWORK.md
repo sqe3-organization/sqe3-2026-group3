@@ -79,7 +79,7 @@ jest-tests/
   main/resources/        graphql/ (schema of monday.com), schemas/ (JSON schema), data/test-board.json
   tests/column-values/   no-preconditions, positive, negative, boundary, e2e, e2e-flows
   tests/api-coverage-model.json   operations measured by the API coverage
-  tests/items/           positive, negative, boundary, e2e
+  tests/items/           positive, negative, boundary, e2e, e2e-flows
   tests/data/            datasets of the tests (JSON and CSV)
   tests/smoke/           critical-path (SMOKE-01 to 05)
   tests/support/         context, hooks, assertions, soft-assertions, data-driven, fail-fast-environment, unit-env
@@ -222,6 +222,7 @@ The run history (`history.csv`) is kept between runs with the cache of GitHub Ac
 | TC-COLVAL-021 | Create the item with values (new label), find it by status, change one column (JSON), change two columns (plain string), read the whole item with soft assertions, find it by two columns, clear, delete | create_item, items_page_by_column_values, change_column_value, change_simple_column_value, change_multiple_column_values, items, delete_item |
 | TC-COLVAL-022 | Three items in the top group in a given position, search by status page by page with the cursor, read newest first, change one and search again | create_item (group, before_at, after_at), items_page_by_column_values (limit, cursor), items (limit, page, newest_first) |
 | TC-COLVAL-023 | One wrong request to every column API, then the item still has its initial values | create_item, change_column_value, change_simple_column_value, items_page_by_column_values |
+| TC-ITEMS-027 to 030 | Items: duplicate, move to a group and to another board, position before and after another item, pages, archive and filter, one error per operation (see `tests/items/README.md`) | items, create_item, change_simple_column_value, duplicate_item, move_item_to_group, move_item_to_board, clear_item_updates, archive_item, delete_item |
 
 ## 9. Code conventions (ESLint)
 
