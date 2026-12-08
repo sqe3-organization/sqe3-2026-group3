@@ -1,8 +1,8 @@
 [
-  { "id": "TC-ITEMS-007", "title": "Item name of 255 characters is saved", "action": "create", "char": "A", "length": 255, "valid": true },
-  { "id": "TC-ITEMS-008", "title": "Item name of 256 characters returns an error", "action": "create", "char": "A", "length": 256, "valid": false },
-  { "id": "TC-ITEMS-010", "title": "Create item with an empty item_name returns an error", "action": "create", "char": "A", "length": 0, "valid": false },
-  { "id": "TC-ITEMS-018", "title": "Rename item to 255 characters is saved", "action": "rename", "char": "A", "length": 255, "valid": true },
-  { "id": "TC-ITEMS-019", "title": "Rename item to 256 characters returns an error and the name does not change", "action": "rename", "char": "A", "length": 256, "valid": false, "knownBug": "BUG-ITEMS-03" },
-  { "id": "TC-ITEMS-020", "title": "Rename item to an empty string returns an error and the name does not change", "action": "rename", "char": "A", "length": 0, "valid": false }
+  { "id": "TC-ITEMS-007", "title": "Item name of 255 characters is saved", "type": "Boundary", "action": "create", "char": "A", "length": 255, "valid": true },
+  { "id": "TC-ITEMS-008", "title": "Item name of 256 characters returns an error", "type": "Boundary", "action": "create", "char": "A", "length": 256, "valid": false },
+  { "id": "TC-ITEMS-010", "title": "Create item with an empty item_name returns an error", "type": "Negative", "action": "create", "char": "A", "length": 0, "valid": false },
+  { "id": "TC-ITEMS-018", "title": "Rename item to 255 characters is saved", "type": "Boundary", "action": "rename", "char": "A", "length": 255, "valid": true },
+  { "id": "TC-ITEMS-019", "title": "Rename item to 256 characters returns an error and the name does not change", "type": "Boundary", "action": "rename", "char": "A", "length": 256, "valid": false, "knownBug": "BUG-ITEMS-03" },
+  { "id": "TC-ITEMS-020", "title": "Rename item to an empty string returns an error and the name does not change", "type": "Negative", "action": "rename", "char": "A", "length": 0, "valid": false }
 ]

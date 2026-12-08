@@ -18,6 +18,7 @@
     "test:coverage": "jest --selectProjects unit --coverage",
     "test:fail-fast": "jest -c jest.fail-fast.config.js",
     "test:smoke:fail-fast": "jest -c jest.fail-fast.config.js --selectProjects smoke",
+    "test:items:fail-fast": "jest -c jest.fail-fast.config.js --selectProjects regression --testPathPatterns tests/items",
     "test:parallel": "jest --selectProjects regression --maxWorkers=3",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

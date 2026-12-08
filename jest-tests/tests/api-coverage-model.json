@@ -3,13 +3,80 @@
     "owner": "Samuel Achi",
     "description": "Operations of monday.com that write or read column values (developer.monday.com > Column values)",
     "operations": [
-      { "kind": "mutation", "name": "change_multiple_column_values" },
-      { "kind": "mutation", "name": "change_column_value" },
-      { "kind": "mutation", "name": "change_simple_column_value" },
-      { "kind": "mutation", "name": "create_item" },
-      { "kind": "query", "name": "items" },
-      { "kind": "query", "name": "items_page_by_column_values" }
+      {
+        "kind": "mutation",
+        "name": "change_multiple_column_values"
+      },
+      {
+        "kind": "mutation",
+        "name": "change_column_value"
+      },
+      {
+        "kind": "mutation",
+        "name": "change_simple_column_value"
+      },
+      {
+        "kind": "mutation",
+        "name": "create_item"
+      },
+      {
+        "kind": "query",
+        "name": "items"
+      },
+      {
+        "kind": "query",
+        "name": "items_page_by_column_values"
+      }
     ],
-    "outcomes": ["ok", "error"]
+    "outcomes": [
+      "ok",
+      "error"
+    ]
+  },
+  "items": {
+    "owner": "Santiago Saavedra",
+    "description": "Operations of monday.com that create, read, rename, move, duplicate, archive and delete items (developer.monday.com > Items)",
+    "operations": [
+      {
+        "kind": "query",
+        "name": "items"
+      },
+      {
+        "kind": "mutation",
+        "name": "create_item"
+      },
+      {
+        "kind": "mutation",
+        "name": "change_simple_column_value"
+      },
+      {
+        "kind": "mutation",
+        "name": "duplicate_item"
+      },
+      {
+        "kind": "mutation",
+        "name": "move_item_to_group"
+      },
+      {
+        "kind": "mutation",
+        "name": "move_item_to_board"
+      },
+      {
+        "kind": "mutation",
+        "name": "clear_item_updates"
+      },
+      {
+        "kind": "mutation",
+        "name": "archive_item"
+      },
+      {
+        "kind": "mutation",
+        "name": "delete_item"
+      }
+    ],
+    "outcomes": [
+      "ok",
+      "error"
+    ]
   }
 }
