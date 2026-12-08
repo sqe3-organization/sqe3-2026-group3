@@ -1,6 +1,7 @@
 const http = require('http');
 
 const VALID_TOKEN = process.env.MOCK_TOKEN || 'mock-token';
+const RESTRICTED_TOKEN = process.env.MOCK_RESTRICTED_TOKEN;
 const PORT = Number(process.env.MOCK_PORT || 4000);
 const KINDS = ['public', 'private', 'share'];
 const boards = new Map();
@@ -89,13 +90,18 @@ http
     let raw = '';
     req.on('data', (chunk) => (raw += chunk));
     req.on('end', () => {
-      if (req.headers.authorization !== VALID_TOKEN) {
+      const authorization = req.headers.authorization;
+      const restricted = Boolean(RESTRICTED_TOKEN) && authorization === RESTRICTED_TOKEN;
+      if (authorization !== VALID_TOKEN && !restricted) {
         return send(res, 401, {
           errors: [{ message: 'Not authenticated', extensions: { code: 'NOT_AUTHENTICATED' } }]
         });
       }
       try {
         const { query = '', variables = {} } = JSON.parse(raw || '{}');
+        if (restricted && query.includes('create_board')) {
+          return send(res, 200, forbidden('create_board'));
+        }
         send(res, 200, handle(query, variables));
       } catch {
         send(res, 400, { errors: [{ message: 'JSON inválido' }] });

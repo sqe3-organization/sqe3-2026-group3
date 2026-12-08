@@ -42,6 +42,7 @@ describe('Boards: authorization', () => {
     await tracker.cleanup();
 
     expect(result.body.errors).toBeDefined();
+    expect(result.body.errors?.[0].extensions?.code).toBe('UserUnauthorizedException');
     expect(result.body.data?.create_board ?? null).toBeNull();
   });
 });

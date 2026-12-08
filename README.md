@@ -55,7 +55,6 @@ comportamientos usados por este conjunto; **no** constituye evidencia de que mon
 ```text
 config/environments/  configuración qa y mock (sin secretos)
 data/datasets/        datasets JSON/CSV validados con Ajv
-docs/                 arquitectura, ejecución, cobertura, CI y evaluación
 features/             escenarios Gherkin y step definitions de Cucumber
 mock/                 servidor local para pruebas aisladas de monday.com
 reporters/            reportes JSON de Jest y de logs
@@ -86,25 +85,30 @@ npm run datasets:validate    # valida datasets antes de usarlos
 
 ### Integración local y BDD
 
-En una terminal inicia el mock y déjalo activo:
+`test:integration` configura `TEST_ENV=mock`, inicia el mock local y lo detiene al terminar; no
+necesita credenciales reales ni otra terminal:
+
+```bash
+npm run test:integration
+```
+
+Para ejecutar suites individuales o BDD, inicia el mock en una terminal:
 
 ```bash
 npm run mock
 ```
 
-En otra terminal:
+Y en otra terminal:
 
 ```bash
-npm run test:smoke            # smoke de autenticación; apuntará al ambiente configurado
+npm run test:smoke            # smoke de autenticación
 npm run test:regression       # regresión de Boards, excluye el archivo smoke
-npm run test:integration      # smoke + regresión contra el ambiente configurado
 npm run test:bdd              # ejecuta los .feature con Cucumber contra mock
 npm run test:mock             # suite Jest completa contra mock (incluye pruebas unitarias)
 ```
 
-Para evitar tráfico a la API real, configura `TEST_ENV=mock` al ejecutar smoke/regresión
-(`npm run test:integration` hereda el ambiente). `test:bdd` configura `mock` por sí mismo, pero
-requiere que el servidor esté iniciado. Las pruebas QA necesitan `.env` con `API_TOKEN`; no se
+`test:smoke`, `test:regression`, `test:bdd` y `test:mock` se ejecutan individualmente contra el
+mock que debe iniciarse con `npm run mock`. Las pruebas QA necesitan `.env` con `API_TOKEN`; no se
 ejecutan automáticamente contra monday.com durante esta validación local.
 
 Smoke son las verificaciones críticas de identidad/autenticación. Regression contiene los casos
@@ -151,7 +155,8 @@ del mock y de una cuenta real deben interpretarse por separado. Ver [docs/ci-cd.
 
 - `Falta API_TOKEN`: añade un token de pruebas al `.env` solo para QA real; mock no requiere token
   real.
-- `ECONNREFUSED localhost:4000`: inicia `npm run mock` en otra terminal.
+- `ECONNREFUSED localhost:4000`: inicia `npm run mock` para las suites individuales;
+  `npm run test:integration` lo inicia automáticamente.
 - Respuestas 403 en private/update: refleja los permisos de la cuenta. Ajusta las capacidades
   `CAP_PRIVATE_BOARDS`/`CAP_UPDATE_BOARD`; no desactives la prueba para ocultar el resultado.
 - Error de tipo/ambiente: revisa `TEST_ENV`, el JSON correspondiente y ejecuta `npm run typecheck`.
