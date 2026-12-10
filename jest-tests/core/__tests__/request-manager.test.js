@@ -192,6 +192,12 @@ describe('RequestManager (Singleton)', () => {
       expect(attempts['/limited-always']).toBe(config.retries + 1);
     });
 
+    test('with retries 0 a 429 is returned at once (performance tests)', async () => {
+      attempts['/limited-always'] = 0;
+      const res = await RequestManager.getInstance().get(`${baseUrl}/limited-always`, { retries: 0 });
+      expect([res.status, attempts['/limited-always']]).toEqual([429, 1]);
+    });
+
     test('a timeout is not tried again', async () => {
       attempts['/hang'] = 0;
       await expect(RequestManager.getInstance().get(`${baseUrl}/hang`)).rejects.toMatchObject({ code: 'ECONNABORTED' });

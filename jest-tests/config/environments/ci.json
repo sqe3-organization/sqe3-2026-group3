@@ -9,5 +9,6 @@
   "retryDelayMs": 3000,
   "delayBetweenTestsMs": 5000,
   "logLevel": "http",
-  "consoleLogLevel": "warn"
+  "consoleLogLevel": "warn",
+  "performance": { "requests": 30, "concurrency": 3, "p95Ms": 3000, "errorRatePct": 0 }
 }

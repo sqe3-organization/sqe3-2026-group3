@@ -9,5 +9,6 @@
   "retryDelayMs": 2000,
   "delayBetweenTestsMs": 4000,
   "logLevel": "debug",
-  "consoleLogLevel": "info"
+  "consoleLogLevel": "info",
+  "performance": { "requests": 30, "concurrency": 3, "p95Ms": 2500, "errorRatePct": 0 }
 }
