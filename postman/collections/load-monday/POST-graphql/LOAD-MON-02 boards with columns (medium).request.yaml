@@ -1,0 +1,13 @@
+$kind: http-request
+method: POST
+url: '{{BASE_URL}}'
+order: 2000
+headers:
+- key: Content-Type
+  value: application/json
+- key: API-Version
+  value: '{{API_VERSION}}'
+body:
+  type: json
+  content: |-
+    {"query": "{ boards(limit: 25) { id name state board_kind columns { id title type settings_str } groups { id title } } }"}

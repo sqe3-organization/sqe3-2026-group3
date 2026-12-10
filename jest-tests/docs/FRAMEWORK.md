@@ -30,6 +30,7 @@ npm run test:regression     # all the feature tests (about 11 minutes because of
 | `npm run test:parallel [-- --testPathPatterns ...]` | Regression with 3 workers (section 14) |
 | `npm run schema:pull` | Downloads the GraphQL schema of monday.com to `main/resources/graphql/` (section 12) |
 | `npm run schema:check` | Compares the live schema with the saved one, fails on a breaking change of a measured operation |
+| `npm run test:performance` | Read queries sent many times at once, p95 and error rate against limits (section 15) |
 
 Choose another environment with `TEST_ENV`, for example `TEST_ENV=ci npm test`.
 The environment is a JSON file in `config/environments/`, so a new environment is a new file, not a new `if` or `switch` in the code.
@@ -204,9 +205,22 @@ fails if a change leaves the core without tests.
 |---|---|---|
 | `quality` | Pull request and push | `npm ci`, lint, unit tests with coverage, `schema:check`, reports as artifact |
 | `smoke` | Push to main, and Monday to Friday 12:00 UTC (08:00 Bolivia) | Smoke with fail fast against monday.com with the `MONDAY_TOKEN` secret |
-| `monday` | Manual (`Run workflow`), and Mondays 13:00 UTC (09:00 Bolivia) | Suite (regression by default, smoke, column-values or items) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
+| `monday` | Manual (`Run workflow`), Mondays 13:00 UTC (09:00 Bolivia) regression, Wednesdays 13:00 UTC (09:00 Bolivia) performance | Suite (regression by default, smoke, column-values, items or performance) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
 
 The schedule (`on.schedule`) only runs on the default branch, so it starts after the merge to main.
+
+Continuous testing, in short:
+
+| When | What runs | Reports (artifact of the job) |
+|---|---|---|
+| Every pull request | lint, unit tests with coverage, schema check | `unit-reports`: HTML, JUnit, coverage |
+| Every push to main | the same, then smoke with fail fast | `smoke-reports`: HTML, JUnit, summary, log report, logs |
+| Monday to Friday 08:00 (Bolivia) | smoke with fail fast | `smoke-reports` |
+| Monday 09:00 (Bolivia) | full regression | `monday-reports-regression`: HTML, JUnit, summary, history, API coverage, log report, logs |
+| Wednesday 09:00 (Bolivia) | performance (read queries) | `monday-reports-performance`: the same plus `performance-<run id>.md` |
+| Any time (`Run workflow`) | the suite you pick, 1 to 3 times | `monday-reports-<suite>` |
+
+A failed job sends the usual GitHub email to whoever started the run (or to the last one who changed the schedule).
 
 `testTimeout` (60 s) is in the global part of `jest.config.js`: Jest does not read it inside a project, and there the default is 5 s.
 
@@ -310,3 +324,50 @@ What we learned:
 - A failed `afterAll` (budget error in `delete_board`) leaves boards behind: `npm run clean:boards -- --delete` removes them.
 - More than 3 workers does not help: 6 workers took the same time as 3, because the budget is the bottleneck.
 - CI keeps `maxWorkers: 1` and the `monday-api` concurrency group. Parallel is for local runs or for a second token.
+
+## 15. Performance tests (Lab 7)
+
+Jest is not a load tool (no virtual users, no ramp up), but a small load can be made with what we have:
+`core/performance.js` sends N requests with C of them in flight and returns avg, p50, p90, p95, p99, max, rps and the error rate.
+
+- `main/api/performance-api.js` has three read queries (small `me`, medium `boards`, large `__schema`).
+  They go through the RequestManager with `retries: 0`, so a 429 or `COMPLEXITY_BUDGET_EXHAUSTED` is counted, not hidden.
+- `tests/performance/read-queries.test.js` runs each query and checks `config.performance` (`p95Ms`, `errorRatePct`).
+  It writes `reports/performance-<runId>.md` with one row per query.
+- It has its own config (`jest.performance.config.js`), so `npm test` does not send this load to monday.com.
+
+```bash
+npm run test:performance                                      # 30 requests, 3 at a time (config.performance)
+PERF_REQUESTS=60 PERF_CONCURRENCY=10 npm run test:performance # another load
+```
+
+Only queries, never mutations: monday.com is a shared service with a rate limit, and a load of writes would fill the account.
+For bigger loads (ramp up, spike, many virtual users) we use `postman performance run` with the collections in
+`postman/collections/load-*` (see `postman/local-app/README.md`).
+
+The end to end flow under load is in Postman, `postman/collections/column-values/Performance`: Setup creates its own board
+with the status, date4 and text columns, each virtual user of Load repeats create a task, move it to Done (three columns in one request),
+read the values back and delete it, and Teardown deletes the board. The steps are in the description of the folder.
+A 429 fails the status and errors tests, so the Failure % of the run is the share of requests that monday.com throttled.
+
+## 16. When a test fails (debugging)
+
+1. **Read the failure.** The console and `test-report-<run id>.html` show the test, the step and the expected and received values.
+   With soft assertions every wrong field is listed, not only the first one.
+2. **Is it a known bug?** If the test is a `test.failing` (BUG-01, BUG-02, BUG-03, BUG-ITEMS-*) and it now fails,
+   monday.com may have fixed the bug: check the summary (`check if the bug was fixed`) and move the row out of `knownBug`.
+3. **Is it the environment?** Look at the error before blaming the code:
+   - `401` / `Not Authenticated`: the token in `.env` or in the `MONDAY_TOKEN` secret is wrong or expired.
+   - `UserUnauthorizedException` (403): the account cannot write any more (for example an expired trial). `useTestBoard` stops with this message.
+   - `429` / `COMPLEXITY_BUDGET_EXHAUSTED`: rate limit. The RequestManager already retried; wait a minute or raise `delayBetweenTestsMs`.
+   - Timeout or `ECONNRESET`: network. Run again; if it passes, it was not the test.
+4. **Follow the requests.** Open `log-report-<run id>.html` (or `logs/<run id>/worker-<n>.log`) and filter by the test name:
+   every request has its operation, status and time (`http`), and with `LOG_LEVEL=debug` also the body sent and received.
+5. **Run only that test** to repeat it fast: `npx jest --selectProjects regression -t "TC-COLVAL-004"`.
+   Add `--runInBand` so the logs are in order, and `LOG_LEVEL=debug` to see the bodies.
+6. **Reproduce it outside the framework.** Send the same query from the Postman collection (`postman/collections/column-values`)
+   or the monday.com API playground. If Postman gets the same answer, it is the API (open a defect); if not, it is our code or data.
+7. **Fix and check.** Fix the test, the data (dataset row) or the core, run `npm run lint` and `npm run test:unit`,
+   then the feature (`npm run test:column-values`). Boards left by a stopped run: `npm run clean:boards -- --delete`.
+8. **Write it down.** A defect of the API goes to the defect report with the request, the response and the steps;
+   the test stays as `test.failing` with the bug id until it is fixed.

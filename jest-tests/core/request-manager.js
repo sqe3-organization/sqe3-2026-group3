@@ -44,19 +44,20 @@ class RequestManager {
 
   // name: short text for the logs, for example the GraphQL operation
   // Network errors and 429 (rate limit) are tried again config.retries times, the rest is returned as it is.
-  async send({ method = 'post', url = '', data, headers = {}, name = url }) {
+  // retries: 0 sends the request only once (performance tests want to see the 429, not hide it)
+  async send({ method = 'post', url = '', data, headers = {}, name = url, retries = config.retries }) {
     const verb = method.toUpperCase();
     logger.debug(`--> ${verb} ${name} body: ${short(data)}`);
     let response;
     let start;
     for (let attempt = 1; ; attempt++) {
-      const canRetry = attempt <= config.retries;
+      const canRetry = attempt <= retries;
       start = Date.now();
       try {
         response = await this.client.request({ method, url, data, headers });
       } catch (error) {
         if (canRetry && RETRY_CODES.has(error.code)) {
-          logger.warn(`${verb} ${name} failed with ${error.code}, retry ${attempt} of ${config.retries}`);
+          logger.warn(`${verb} ${name} failed with ${error.code}, retry ${attempt} of ${retries}`);
           await wait(config.retryDelayMs * attempt);
           continue;
         }
@@ -66,7 +67,7 @@ class RequestManager {
       if (response.status === 429 && canRetry) {
         const retryAfter = Number(response.headers['retry-after']) * 1000;
         const delay = retryAfter >= 0 ? Math.min(retryAfter, MAX_RETRY_AFTER_MS) : config.retryDelayMs * attempt;
-        logger.warn(`${verb} ${name} returned 429 (rate limit), retry ${attempt} of ${config.retries} in ${delay} ms`);
+        logger.warn(`${verb} ${name} returned 429 (rate limit), retry ${attempt} of ${retries} in ${delay} ms`);
         await wait(delay);
         continue;
       }

@@ -1,0 +1,20 @@
+$kind: collection
+name: Load - monday.com (read only)
+description: |-
+  Lab 7 load tests against the monday.com GraphQL API. Only queries (no mutations), so the load does not
+  create or change anything. Use the monday.com environment with API_TOKEN.
+auth:
+  type: apikey
+  credentials:
+  - key: key
+    value: Authorization
+  - key: value
+    value: '{{API_TOKEN}}'
+  - key: in
+    value: header
+scripts:
+- type: http:afterResponse
+  code: |-
+    pm.test('Status code is 200', () => pm.response.to.have.status(200));
+    pm.test('No GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);
+  language: text/javascript

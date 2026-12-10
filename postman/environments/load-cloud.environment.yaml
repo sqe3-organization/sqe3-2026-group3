@@ -1,0 +1,7 @@
+name: Load - DummyJSON cloud
+values:
+- key: BASE_URL
+  value: https://dummyjson.com
+  enabled: true
+  type: default
+  description: DummyJSON in the cloud

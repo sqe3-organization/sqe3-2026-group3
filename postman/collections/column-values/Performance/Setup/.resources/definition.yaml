@@ -1,0 +1,5 @@
+$kind: collection
+name: 'Setup'
+order: 1000
+description: |-
+  Run once with the Functional runner before the load.

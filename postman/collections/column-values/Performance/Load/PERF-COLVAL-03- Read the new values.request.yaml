@@ -1,0 +1,53 @@
+$kind: http-request
+name: 'PERF-COLVAL-03: Read the new values'
+description: |-
+  Type: Performance
+  Step 3 of the flow. Reads the task and checks that the three columns keep the values of step 2 under load.
+method: POST
+url: '{{BASE_URL}}'
+order: 3000
+headers:
+- key: Content-Type
+  value: application/json
+- key: API-Version
+  value: '{{API_VERSION}}'
+body:
+  type: json
+  content: |-
+    {
+      "query": "query ($item: ID!) { items(ids: [$item]) { id column_values(ids: [\"status\", \"date4\", \"text\"]) { id text } } }",
+      "variables": {
+        "item": "{{perfColvalItemId}}"
+      }
+    }
+scripts:
+- type: beforeRequest
+  code: |-
+    if (!pm.environment.get('PERF_COLVAL_BOARD_ID')) {
+        throw new Error('PERF_COLVAL_BOARD_ID is empty: run the Performance > Setup folder first');
+    }
+    if (!pm.variables.get('perfColvalItemId')) {
+        throw new Error('perfColvalItemId is empty: the create request of this iteration failed');
+    }
+  language: text/javascript
+- type: afterResponse
+  code: |-
+    pm.test('Status code should be 200', function () {
+        pm.response.to.have.status(200);
+    });
+
+    const jsonData = pm.response.json();
+    pm.test('Response should not have errors', function () {
+        pm.expect(jsonData.errors, JSON.stringify(jsonData.errors)).to.be.undefined;
+        pm.expect(jsonData.error_code, jsonData.error_message).to.be.undefined;
+    });
+    if (jsonData.data) {
+        pm.test('The three columns should have the new values', function () {
+            const values = {};
+            jsonData.data.items[0].column_values.forEach((c) => { values[c.id] = c.text; });
+            pm.expect(values.status).to.eql('Done');
+            pm.expect(values.date4).to.eql('2026-12-10');
+            pm.expect(values.text).to.eql('Closed by the load');
+        });
+    }
+  language: text/javascript

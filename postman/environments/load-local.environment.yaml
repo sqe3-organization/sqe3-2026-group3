@@ -1,0 +1,7 @@
+name: Load - local app
+values:
+- key: BASE_URL
+  value: http://localhost:3000
+  enabled: true
+  type: default
+  description: postman/local-app (node server.js)

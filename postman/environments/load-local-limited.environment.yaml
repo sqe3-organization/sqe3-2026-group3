@@ -1,0 +1,7 @@
+name: Load - local app with rate limit
+values:
+- key: BASE_URL
+  value: http://localhost:3001
+  enabled: true
+  type: default
+  description: postman/local-app started with RATE_LIMIT=20 PORT=3001

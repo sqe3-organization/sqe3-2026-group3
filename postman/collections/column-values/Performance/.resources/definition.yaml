@@ -1,0 +1,20 @@
+$kind: collection
+name: 'Performance'
+order: 7000
+description: |-
+  Performance tests of column values, with a real end to end flow: a task is created, moved to Done with a due date and a note, checked and deleted. It uses its own board, so it does not touch the boards of the other folders.
+
+  Performance runs do not read Postman Vault secrets. If your API_TOKEN is a {{vault:...}} reference, create a JSON file outside the repository with [{ "API_TOKEN": "YOUR_TOKEN" }] and pick it in Iteration data > Select from computer, with VU data mapping: Randomized.
+
+  How to run them (Postman desktop app, environment "monday.com" with your API_TOKEN):
+  1. Run the Setup folder with the normal Collection Runner (Functional). It creates the board "AT - Column values performance" with the status, date4 and text columns, and saves PERF_COLVAL_BOARD_ID in the environment.
+  2. Run the Load folder with Run type: Performance. Each virtual user repeats the flow: create a task, update its three columns, read them back and delete the task.
+  3. Run the Teardown folder (Functional). It deletes the board, with every task left by the load, and clears the variable.
+
+  Suggested loads (the monday.com trial accounts allow about 1,000 requests and 1,000,000 complexity points per minute, so the heavier loads are expected to get 429):
+  - Fixed, 1 virtual user, 1 min (baseline)
+  - Fixed, 5 virtual users, 2 min
+  - Ramp up, 1 to 10 virtual users, 2 min
+  - Spike, base 2 and peak 20 virtual users, 2 min
+
+  A 429 response (COMPLEXITY_BUDGET_EXHAUSTED or Rate Limit Exceeded) fails the status and errors tests, so the Failure % of a run shows how many requests monday.com throttled.

@@ -20,6 +20,7 @@
     "test:smoke:fail-fast": "jest -c jest.fail-fast.config.js --selectProjects smoke",
     "test:items:fail-fast": "jest -c jest.fail-fast.config.js --selectProjects regression --testPathPatterns tests/items",
     "test:parallel": "jest --selectProjects regression --maxWorkers=3",
+    "test:performance": "jest -c jest.performance.config.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "report:logs": "node core/reporting/build-log-report.js",
