@@ -2,12 +2,13 @@ name: jest-tests
 
 # quality    -> every pull request and push: lint + unit tests with coverage + GraphQL schema check (no token)
 # smoke      -> every push to main and Monday to Friday at 08:00 (Bolivia): critical path, fail fast
-# monday     -> manual, and every Monday at 09:00 (Bolivia): regression, smoke or one feature
+# monday     -> manual, every Monday at 09:00 (Bolivia) regression and every Wednesday at 09:00 (Bolivia) performance
 # GitHub only runs the schedule on the default branch (main), in UTC.
 on:
   schedule:
     - cron: '0 12 * * 1-5' # smoke
     - cron: '0 13 * * 1'   # regression
+    - cron: '0 13 * * 3'   # performance
   pull_request:
     paths: ['jest-tests/**', '.github/workflows/jest-tests.yml']
   push:
@@ -18,7 +19,7 @@ on:
       suite:
         description: Tests to run against monday.com
         type: choice
-        options: [regression, smoke, column-values, items]
+        options: [regression, smoke, column-values, items, performance]
         default: regression
       runs:
         description: Runs in a row (to check that the results are stable)
@@ -37,8 +38,8 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: jest-tests/.nvmrc
           cache: npm
@@ -48,7 +49,7 @@ jobs:
       - run: npm run test:coverage
       # the live schema of monday.com against the saved one: fails if a measured operation has a breaking change
       - run: npm run schema:check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: unit-reports
@@ -64,8 +65,8 @@ jobs:
     env:
       MONDAY_TOKEN: ${{ secrets.MONDAY_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: jest-tests/.nvmrc
           cache: npm
@@ -75,7 +76,7 @@ jobs:
         run: test -n "$MONDAY_TOKEN" || { echo "::error::Add the MONDAY_TOKEN secret in Settings > Secrets and variables > Actions"; exit 1; }
       # build verification: stop at the first failure (jest.fail-fast.config.js)
       - run: npm run test:smoke:fail-fast
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: smoke-reports
@@ -85,18 +86,18 @@ jobs:
           retention-days: 30
 
   monday:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 13 * * 1'
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 13 * * 1' || github.event.schedule == '0 13 * * 3'
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 90
     concurrency: { group: monday-api, cancel-in-progress: false }
     env:
       MONDAY_TOKEN: ${{ secrets.MONDAY_TOKEN }}
-      SUITE: ${{ inputs.suite || 'regression' }}
+      SUITE: ${{ inputs.suite || (github.event.schedule == '0 13 * * 3' && 'performance') || 'regression' }}
       RUNS: ${{ inputs.runs || '1' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: jest-tests/.nvmrc
           cache: npm
@@ -105,12 +106,12 @@ jobs:
       - name: Check the token
         run: test -n "$MONDAY_TOKEN" || { echo "::error::Add the MONDAY_TOKEN secret in Settings > Secrets and variables > Actions"; exit 1; }
       # history.csv keeps one row per run, so the summary can compare with the last runs
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         with:
           path: jest-tests/reports/history.csv
           key: run-history-${{ github.run_id }}
           restore-keys: run-history-
-      - name: Run ${{ inputs.suite || 'regression' }} ${{ inputs.runs || '1' }} time(s)
+      - name: Run ${{ env.SUITE }} ${{ env.RUNS }} time(s)
         run: |
           status=0
           for run in $(seq 1 "$RUNS"); do
@@ -122,15 +123,15 @@ jobs:
       - name: Delete test boards left by a stopped run
         if: always()
         run: npm run clean:boards -- --delete
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v5
         if: always()
         with:
           path: jest-tests/reports/history.csv
           key: run-history-${{ github.run_id }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: monday-reports-${{ inputs.suite || 'regression' }}
+          name: monday-reports-${{ env.SUITE }}
           path: |
             jest-tests/reports/
             jest-tests/logs/
