@@ -1,0 +1,5 @@
+$kind: collection
+name: 'Setup'
+order: 1000
+description: |-
+  Run once with the normal Collection Runner before the Load folder.

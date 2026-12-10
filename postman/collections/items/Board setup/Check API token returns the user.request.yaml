@@ -1,10 +1,6 @@
 $kind: http-request
 method: POST
 url: "{{BASE_URL}}"
-auth:
-  type: inherit
-  credentials:
-    id: collection-9E3B77544DD24e61f5a6bbA9-apikey
 order: 1000
 headers:
   Content-Type: application/json
