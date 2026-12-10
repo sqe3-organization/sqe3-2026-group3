@@ -22,6 +22,11 @@ function useTestBoard(ctx) {
     ctx.boards = { id, name };
     for (const column of testBoard.columns) {
       const created = await boardsApi.addColumn(id, column);
+      // the account can read but not write (for example the trial or the plan ended): say it clearly
+      if (created.data.errors?.[0]?.extensions?.code === 'UserUnauthorizedException') {
+        throw new Error('monday.com does not let this account create columns (UserUnauthorizedException). '
+          + 'Check the plan of the account and the permissions of MONDAY_TOKEN.');
+      }
       expect(created.data.errors).toBeUndefined();
     }
   }, SETUP_TIMEOUT);
