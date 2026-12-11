@@ -1,0 +1,46 @@
+$kind: http-request
+name: 'Delete performance board'
+description: |-
+  Deletes the performance board, with every task left by the load, and clears PERF_COLVAL_BOARD_ID.
+method: POST
+url: '{{BASE_URL}}'
+order: 1000
+headers:
+- key: Content-Type
+  value: application/json
+- key: API-Version
+  value: '{{API_VERSION}}'
+body:
+  type: json
+  content: |-
+    {
+      "query": "mutation ($board: ID!) { delete_board(board_id: $board) { id } }",
+      "variables": {
+        "board": "{{PERF_COLVAL_BOARD_ID}}"
+      }
+    }
+scripts:
+- type: beforeRequest
+  code: |-
+    if (!pm.environment.get('PERF_COLVAL_BOARD_ID')) {
+        throw new Error('PERF_COLVAL_BOARD_ID is empty: run the Performance > Setup folder first');
+    }
+  language: text/javascript
+- type: afterResponse
+  code: |-
+    pm.test('Status code should be 200', function () {
+        pm.response.to.have.status(200);
+    });
+
+    const jsonData = pm.response.json();
+    pm.test('Response should not have errors', function () {
+        pm.expect(jsonData.errors, JSON.stringify(jsonData.errors)).to.be.undefined;
+        pm.expect(jsonData.error_code, jsonData.error_message).to.be.undefined;
+    });
+    if (jsonData.data) {
+        pm.test('Response body should contain the board id', function () {
+            pm.expect(jsonData.data.delete_board.id).to.eql(pm.environment.get('PERF_COLVAL_BOARD_ID'));
+        });
+        pm.environment.unset('PERF_COLVAL_BOARD_ID');
+    }
+  language: text/javascript

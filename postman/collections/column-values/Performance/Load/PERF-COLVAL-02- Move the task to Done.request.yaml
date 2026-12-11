@@ -1,0 +1,51 @@
+$kind: http-request
+name: 'PERF-COLVAL-02: Move the task to Done'
+description: |-
+  Type: Performance
+  Step 2 of the flow. Updates status, date and text in one request, like a user closing the task.
+method: POST
+url: '{{BASE_URL}}'
+order: 2000
+headers:
+- key: Content-Type
+  value: application/json
+- key: API-Version
+  value: '{{API_VERSION}}'
+body:
+  type: json
+  content: |-
+    {
+      "query": "mutation ($board: ID!, $item: ID!, $values: JSON!) { change_multiple_column_values(board_id: $board, item_id: $item, column_values: $values) { id } }",
+      "variables": {
+        "board": "{{PERF_COLVAL_BOARD_ID}}",
+        "item": "{{perfColvalItemId}}",
+        "values": "{\"status\":{\"label\":\"Done\"},\"date4\":{\"date\":\"2026-12-10\"},\"text\":\"Closed by the load\"}"
+      }
+    }
+scripts:
+- type: beforeRequest
+  code: |-
+    if (!pm.environment.get('PERF_COLVAL_BOARD_ID')) {
+        throw new Error('PERF_COLVAL_BOARD_ID is empty: run the Performance > Setup folder first');
+    }
+    if (!pm.variables.get('perfColvalItemId')) {
+        throw new Error('perfColvalItemId is empty: the create request of this iteration failed');
+    }
+  language: text/javascript
+- type: afterResponse
+  code: |-
+    pm.test('Status code should be 200', function () {
+        pm.response.to.have.status(200);
+    });
+
+    const jsonData = pm.response.json();
+    pm.test('Response should not have errors', function () {
+        pm.expect(jsonData.errors, JSON.stringify(jsonData.errors)).to.be.undefined;
+        pm.expect(jsonData.error_code, jsonData.error_message).to.be.undefined;
+    });
+    if (jsonData.data) {
+        pm.test('Response body should contain the same item id', function () {
+            pm.expect(jsonData.data.change_multiple_column_values.id).to.eql(pm.variables.get('perfColvalItemId'));
+        });
+    }
+  language: text/javascript

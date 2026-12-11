@@ -1,0 +1,13 @@
+$kind: collection
+name: Load - products (cloud and local)
+description: |-
+  Lab 7 load tests. The same three requests run against DummyJSON in the cloud and against the local copy
+  (postman/local-app). BASE_URL decides which one. Only GET requests, so the load does not change data.
+variables:
+- key: BASE_URL
+  value: https://dummyjson.com
+scripts:
+- type: http:afterResponse
+  code: |-
+    pm.test('Status code is 200', () => pm.response.to.have.status(200));
+  language: text/javascript

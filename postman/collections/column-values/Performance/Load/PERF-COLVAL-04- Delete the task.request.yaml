@@ -1,0 +1,49 @@
+$kind: http-request
+name: 'PERF-COLVAL-04: Delete the task'
+description: |-
+  Type: Performance
+  Step 4 of the flow. Deletes the task, so the board does not grow during the load.
+method: POST
+url: '{{BASE_URL}}'
+order: 4000
+headers:
+- key: Content-Type
+  value: application/json
+- key: API-Version
+  value: '{{API_VERSION}}'
+body:
+  type: json
+  content: |-
+    {
+      "query": "mutation ($item: ID!) { delete_item(item_id: $item) { id } }",
+      "variables": {
+        "item": "{{perfColvalItemId}}"
+      }
+    }
+scripts:
+- type: beforeRequest
+  code: |-
+    if (!pm.environment.get('PERF_COLVAL_BOARD_ID')) {
+        throw new Error('PERF_COLVAL_BOARD_ID is empty: run the Performance > Setup folder first');
+    }
+    if (!pm.variables.get('perfColvalItemId')) {
+        throw new Error('perfColvalItemId is empty: the create request of this iteration failed');
+    }
+  language: text/javascript
+- type: afterResponse
+  code: |-
+    pm.test('Status code should be 200', function () {
+        pm.response.to.have.status(200);
+    });
+
+    const jsonData = pm.response.json();
+    pm.test('Response should not have errors', function () {
+        pm.expect(jsonData.errors, JSON.stringify(jsonData.errors)).to.be.undefined;
+        pm.expect(jsonData.error_code, jsonData.error_message).to.be.undefined;
+    });
+    if (jsonData.data) {
+        pm.test('Response body should contain the deleted item id', function () {
+            pm.expect(jsonData.data.delete_item.id).to.eql(pm.variables.get('perfColvalItemId'));
+        });
+    }
+  language: text/javascript

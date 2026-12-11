@@ -1,0 +1,13 @@
+$kind: http-request
+method: POST
+url: '{{BASE_URL}}'
+order: 3000
+headers:
+- key: Content-Type
+  value: application/json
+- key: API-Version
+  value: '{{API_VERSION}}'
+body:
+  type: json
+  content: |-
+    {"query": "{ __schema { types { name kind description fields { name description } } } }"}

@@ -1,0 +1,5 @@
+$kind: collection
+name: 'Load'
+order: 2000
+description: |-
+  Run with Run type: Performance. Each virtual user repeats the four requests in order until the test ends.

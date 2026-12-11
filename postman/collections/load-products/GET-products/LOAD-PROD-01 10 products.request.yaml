@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{BASE_URL}}/products?limit=10'
+order: 1000
+scripts:
+- type: afterResponse
+  code: |-
+    const body = pm.response.json();
+    pm.test('Body has the requested products', () => {
+        pm.expect(body.products).to.have.lengthOf(10);
+    });
+  language: text/javascript
