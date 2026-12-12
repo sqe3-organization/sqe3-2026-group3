@@ -1,0 +1,47 @@
+$kind: http-request
+name: 'Create the item read by the load'
+description: |-
+  Creates the item that PERF-ITEMS-01 reads and saves its id in the environment (PERF_SEED_ITEM_ID).
+method: POST
+url: '{{BASE_URL}}'
+order: 2000
+headers:
+- key: Content-Type
+  value: application/json
+- key: API-Version
+  value: '{{API_VERSION}}'
+body:
+  type: json
+  content: |-
+    {
+      "query": "mutation ($board: ID!, $name: String!) { create_item(board_id: $board, item_name: $name) { id name } }",
+      "variables": {
+        "board": "{{PERF_BOARD_ID}}",
+        "name": "AT - Performance read item"
+      }
+    }
+scripts:
+- type: beforeRequest
+  code: |-
+    if (!pm.environment.get('PERF_BOARD_ID')) {
+        throw new Error('PERF_BOARD_ID is empty: run Create performance board first');
+    }
+  language: text/javascript
+- type: afterResponse
+  code: |-
+    pm.test('Status code should be 200', function () {
+        pm.response.to.have.status(200);
+    });
+
+    const jsonData = pm.response.json();
+    pm.test('Response should not have errors', function () {
+        pm.expect(jsonData.errors, JSON.stringify(jsonData.errors)).to.be.undefined;
+        pm.expect(jsonData.error_code, jsonData.error_message).to.be.undefined;
+    });
+    if (jsonData.data) {
+        pm.test('Response body should contain the item id', function () {
+            pm.expect(jsonData.data.create_item.id).to.be.a('string').and.not.empty;
+        });
+        pm.environment.set('PERF_SEED_ITEM_ID', jsonData.data.create_item.id);
+    }
+  language: text/javascript

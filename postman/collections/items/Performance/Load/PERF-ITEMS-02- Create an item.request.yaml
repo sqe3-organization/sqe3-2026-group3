@@ -1,0 +1,52 @@
+$kind: http-request
+name: 'PERF-ITEMS-02: Create an item'
+description: |-
+  Type: Performance
+  Creates an item on the performance board and keeps its id for the next requests.
+method: POST
+url: '{{BASE_URL}}'
+order: 2000
+headers:
+- key: Content-Type
+  value: application/json
+- key: API-Version
+  value: '{{API_VERSION}}'
+body:
+  type: json
+  content: |-
+    {
+      "query": "mutation ($board: ID!, $name: String!) { create_item(board_id: $board, item_name: $name) { id name } }",
+      "variables": {
+        "board": "{{PERF_BOARD_ID}}",
+        "name": "{{perfItemName}}"
+      }
+    }
+scripts:
+- type: beforeRequest
+  code: |-
+    if (!pm.environment.get('PERF_BOARD_ID')) {
+        throw new Error('PERF_BOARD_ID is empty: run the Performance > Setup folder first');
+    }
+
+    pm.variables.set('perfItemId', '');
+    pm.variables.set('perfItemName', `AT - Load ${pm.variables.replaceIn('{{$randomProductName}}')}`);
+  language: text/javascript
+- type: afterResponse
+  code: |-
+    pm.test('Status code should be 200', function () {
+        pm.response.to.have.status(200);
+    });
+
+    const jsonData = pm.response.json();
+    pm.test('Response should not have errors', function () {
+        pm.expect(jsonData.errors, JSON.stringify(jsonData.errors)).to.be.undefined;
+        pm.expect(jsonData.error_code, jsonData.error_message).to.be.undefined;
+    });
+    if (jsonData.data) {
+        pm.test('Response body should contain the item id and the same name', function () {
+            pm.expect(jsonData.data.create_item.id).to.be.a('string').and.not.empty;
+            pm.expect(jsonData.data.create_item.name).to.eql(pm.variables.get('perfItemName'));
+        });
+        pm.variables.set('perfItemId', jsonData.data.create_item.id);
+    }
+  language: text/javascript
