@@ -137,3 +137,64 @@ What we saw:
 - The failure of the first run was not caused by the parallel run. It showed a wrong assumption of step 5 (order of `items` without `newest_first`), fixed in this branch.
 - The log of the run has one file per worker (`logs/<run id>/worker-<n>.log`), so the lines of the three workers do not mix. Worker 1 ran 2 files, workers 2 and 3 ran the rest.
 - CI keeps one worker, because the token is shared with the other jobs of the `monday-api` concurrency group.
+
+## Performance (Lab 7)
+
+### What the tools can do
+
+- **Postman.** The desktop app has a Performance run type (Collection Runner): virtual users with the profiles fixed, ramp up,
+  spike and peak, a data file per virtual user, and a live chart of throughput, response time and errors. The Postman CLI does
+  the same from a terminal with `postman performance run <collection or folder>`, on the local machine or on Postman Cloud,
+  with `--pass-if "less_than(p95, 500)"` thresholds and `--output ndjson` for CI. Limits found with the Items collection: a local
+  folder does not inherit the auth of its collection, `--setup-collection` and `--teardown-collection` only take cloud ids, and
+  performance runs do not read the Postman Vault. Results: `docs/items/lab7-load-results-2026-12-12.md`.
+- **Jest.** It is a test runner, not a load tool: no virtual users, no ramp up, no live chart. What it does have is async code,
+  so a test can keep several requests in flight, and the framework already has `core/performance.js` (concurrency limit,
+  avg, p50, p90, p95, p99, rps, error rate and thresholds) and a RequestManager that can send with `retries: 0`.
+- **Other tools** (k6, Artillery, autocannon) generate real load and ramp profiles, but they would be a second stack with their
+  own scripts and reports, and monday.com already stops the load at 5 virtual users with the trial account.
+
+### Proposal, implemented
+
+Keep functional and performance tests in the same framework: Jest measures the Items reads under a small, repeatable load
+in every run, and the Postman CLI is used for the big loads (ramp up, spike) and for the write flow.
+
+- `main/api/items-performance-api.js` has three reads of growing size: `itemById` (id, name, state), `itemDetails` (every field
+  and column value of one item) and `boardItemsPage` (one page of 25 items of the board, with every field). They are sent once,
+  with `retries: 0`, so a 429 or `COMPLEXITY_BUDGET_EXHAUSTED` is counted and not hidden by the retries of the framework.
+- `tests/performance/items-queries.test.js` creates a board with 20 items (the board is deleted at the end), runs each read
+  `PERF_REQUESTS` times with `PERF_CONCURRENCY` in flight, checks `config.performance` (p95 and error rate) and writes
+  `reports/performance-items-<run id>.md` with the average size of the answer next to the times.
+- It runs with the performance config, so `npm test` and the regression never send this load. The weekly performance job of CI
+  (`npm run test:performance`, Wednesdays) runs it with the read queries of the framework.
+- `main/__tests__/items-performance-api.test.js` checks the queries, the token, `retries: 0`, the GraphQL errors and the size
+  without monday.com (unit project, 100% of the file).
+
+```bash
+npm run test:performance:items                                        # 30 requests per read, 3 at a time
+set PERF_REQUESTS=60& set PERF_CONCURRENCY=10& npm run test:performance:items   # another load (Windows cmd)
+```
+
+Run `2026-12-12-02-33-31` (30 requests per read, 3 at a time, board with 20 items):
+
+| Read | Avg size (bytes) | rps | avg ms | p50 ms | p95 ms | max ms | errors |
+|---|---|---|---|---|---|---|---|
+| itemById | 156 | 16.0 | 180 | 175 | 223 | 243 | 0% |
+| itemDetails | 827 | 12.1 | 241 | 230 | 311 | 341 | 0% |
+| boardItemsPage | 14929 | 3.9 | 769 | 727 | 1026 | 1146 | 0% |
+
+The time grows with the data that monday.com has to read and send: 5 times the size from `itemById` to `itemDetails` adds 60 ms,
+and the page of 25 full items (almost 100 times the size) takes 4 times as long. The three reads pass the limits of
+`config.performance` (p95 under 2500 ms, 0% errors).
+
+Run `2026-12-12-02-35-12` with `PERF_REQUESTS=60` and `PERF_CONCURRENCY=10`:
+
+| Read | rps | avg ms | p95 ms | errors |
+|---|---|---|---|---|
+| itemById | 49.5 | 178 | 215 | 0% |
+| itemDetails | 38.0 | 246 | 330 | 0% |
+| boardItemsPage | 13.2 | 728 | 890 | 0% |
+
+With 10 requests in flight the throughput goes up about 3 times and the response time stays the same, and there is no 429:
+each read lasts a few seconds and only reads, so it does not reach the budget of the minute. The 429 of the Postman runs comes
+from sustained load: 5 or more virtual users sending the read, create, rename and delete flow without pause for a minute or more.
