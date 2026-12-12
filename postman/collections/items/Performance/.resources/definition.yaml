@@ -18,3 +18,11 @@ description: |-
   - Spike, base 2 and peak 20 virtual users, 2 min
 
   A 429 response (COMPLEXITY_BUDGET_EXHAUSTED or Rate Limit Exceeded) fails the status and errors tests, so the Failure % of a run shows how many requests monday.com throttled.
+
+  With the Postman CLI (from the repository root, Windows cmd; TOKEN_FILE is the JSON file with the token, outside the repository):
+  1. postman collection run postman/collections/items -i Setup -e postman/environments/monday.environment.yaml -d TOKEN_FILE
+     The CLI does not save the environment, so copy the PERF_BOARD_ID and PERF_SEED_ITEM_ID that Setup prints to a copy of the environment that is not committed.
+  2. postman performance run postman/collections/items/Performance/Load -e ENV_COPY --data-file TOKEN_FILE --load-profile fixed --peak-vu 5 --duration 2 --output ndjson
+     (--setup-collection and --teardown-collection only take cloud collection ids, so Setup and Teardown run apart.)
+  3. postman collection run postman/collections/items -i Teardown -e ENV_COPY -d TOKEN_FILE
+  The results of 2026-12-12 are in docs/items/lab7-load-results-2026-12-12.md.

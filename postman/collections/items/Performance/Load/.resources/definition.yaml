@@ -3,3 +3,11 @@ name: 'Load'
 order: 2000
 description: |-
   Run with Run type: Performance. Each virtual user repeats the four requests in order until the test ends.
+
+  The folder has its own API key auth (the same as the collection), so the Postman CLI can run it alone with postman performance run postman/collections/items/Performance/Load.
+auth:
+  type: apikey
+  credentials:
+    key: Authorization
+    value: '{{API_TOKEN}}'
+    in: header
