@@ -1,7 +1,7 @@
 const path = require('node:path');
 const { itemsApi } = require('../../main/api/items-api');
 const { loadDataset } = require('../../utils/data-loader');
-const { expectOk, expectCreated, expectGqlError, expectItem, expectItemCount } = require('./items-assertions');
+const { expectRenamed, expectCreated, expectGqlError, expectItem, expectItemCount } = require('./items-assertions');
 
 const NAME_LIMITS = path.join(__dirname, '..', 'data', 'items', 'name-limits.json');
 
@@ -30,7 +30,7 @@ function renameTo(ctx) {
     const { item } = await itemsApi.details(ctx.items.id);
     const res = await itemsApi.rename(ctx.boards.id, ctx.items.id, value);
     if (valid) {
-      expectOk(res);
+      expectRenamed(res, ctx.items.id);
       await expectItem(ctx.items.id, { name: value });
     } else {
       expectGqlError(res, 'change_simple_column_value');

@@ -4,7 +4,9 @@ const { uniqueName } = require('../../core/fake-data');
 const { expectSchema } = require('../support/assertions');
 const { createContext } = require('../support/context');
 const { useTestBoard, useTestGroups, useTestItem, useDelay } = require('../support/hooks');
-const { expectOk, expectCreated, expectItem, expectItemGone } = require('../support/items-assertions');
+const {
+  expectOk, expectCreated, expectRenamed, expectDeleted, expectArchived, expectItem, expectItemGone,
+} = require('../support/items-assertions');
 
 const ctx = createContext();
 
@@ -63,8 +65,7 @@ describe('Items - Positive', () => {
 
     test('TC-ITEMS-017: Rename item with change_simple_column_value returns the new name', async () => {
       const res = await itemsApi.rename(ctx.boards.id, ctx.items.id, 'AT - Renamed item');
-      expectOk(res);
-      expect(res.data.data.change_simple_column_value).toEqual({ id: ctx.items.id, name: 'AT - Renamed item' });
+      expectRenamed(res, ctx.items.id, 'AT - Renamed item');
       await expectItem(ctx.items.id, { name: 'AT - Renamed item' });
     });
 
@@ -72,22 +73,20 @@ describe('Items - Positive', () => {
       const { id } = ctx.items;
       const res = await itemsApi.delete(id);
       if (res.data?.data?.delete_item) ctx.items = {};
-      expectOk(res);
-      expect(res.data.data.delete_item.id).toBe(id);
+      expectDeleted(res, id);
     });
 
     test('TC-ITEMS-023: Query a deleted item does not return an active item', async () => {
       const { id } = ctx.items;
       const res = await itemsApi.delete(id);
       if (res.data?.data?.delete_item) ctx.items = {};
-      expectOk(res);
+      expectDeleted(res, id);
       await expectItemGone(id);
     });
 
     test('TC-ITEMS-026: Archive an item returns its id and the item state is archived', async () => {
       const res = await itemsApi.archive(ctx.items.id);
-      expectOk(res);
-      expect(res.data.data.archive_item.id).toBe(ctx.items.id);
+      expectArchived(res, ctx.items.id);
       await expectItem(ctx.items.id, { state: 'archived' });
     });
   });

@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": ["data"],
+  "not": { "required": ["errors"] },
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": ["change_simple_column_value"],
+      "properties": {
+        "change_simple_column_value": {
+          "type": "object",
+          "required": ["id", "name"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[0-9]+$" },
+            "name": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

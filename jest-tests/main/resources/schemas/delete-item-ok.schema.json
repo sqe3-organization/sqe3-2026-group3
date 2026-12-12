@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": ["data"],
+  "not": { "required": ["errors"] },
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": ["delete_item"],
+      "properties": {
+        "delete_item": {
+          "type": "object",
+          "required": ["id"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[0-9]+$" }
+          }
+        }
+      }
+    }
+  }
+}

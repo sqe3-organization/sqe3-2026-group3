@@ -17,7 +17,9 @@ One file per type of test, the same as `tests/column-values`:
 | `e2e.test.js` | E2E | TC-ITEMS-016 |
 | `e2e-flows.test.js` | E2E | TC-ITEMS-027 to 030 (Lab 6, API coverage) |
 
-By moment of execution, the Items tests are part of the `regression` project. The critical path of an item (create, update, read and delete) is also in `tests/smoke`.
+By moment of execution, the Items tests are part of the `regression` project. CI runs them every Thursday at 09:00 (Bolivia),
+in the job `monday` of `.github/workflows/jest-tests.yml` with the suite `items`, and they can also be started by hand from
+Actions > jest-tests > Run workflow > suite `items`. The critical path of an item (create, update, read and delete) is also in `tests/smoke`.
 
 The name limits (007, 008, 010, 018, 019, 020) are rows of `../data/items/name-limits.json`. The `type` field says which file runs each row, and the shared steps are in `../support/items-steps.js`.
 
@@ -28,6 +30,29 @@ Known defects, written with `test.failing`, so they pass while monday.com has th
 | BUG-ITEMS-01 | TC-ITEMS-006 | `<test>` is removed from the item name |
 | BUG-ITEMS-02 | TC-ITEMS-016 step 7 | Renaming a deleted item returns data instead of an error |
 | BUG-ITEMS-03 | TC-ITEMS-019 | A 256 character name is ignored without an error |
+
+## Schemas
+
+Every Items response is checked twice:
+
+1. `expectCommon()` checks the JSON schema that the framework builds from the GraphQL schema of monday.com for the query
+   that was sent (types, nulls, no extra fields), as every other feature does.
+2. A JSON schema of Items, in `main/resources/schemas`, checks the business rules of each operation: ids made of digits,
+   a name that is not empty, a known state and no `errors` next to the data.
+
+| Schema | Operation | Used in |
+|---|---|---|
+| `createItemOk` | `create_item` | `expectCreated()`: TC-ITEMS-001, 003, 004, 005, 006, 007, 016 step 1 |
+| `renameItemOk` | `change_simple_column_value` (name) | `expectRenamed()`: TC-ITEMS-017, 018, 016 step 3 |
+| `deleteItemOk` | `delete_item` | `expectDeleted()`: TC-ITEMS-022, 023, 016 step 5 |
+| `archiveItemOk` | `archive_item` | `expectArchived()`: TC-ITEMS-026 |
+| `itemsList` | `items` query | `expectItemList()`: TC-ITEMS-015 |
+| `itemDetails` | `items` query with board, group and columns | `expectItem()`: every read after a change |
+| `errorResponse` | any rejected operation | `expectGqlError()` and `expectRejected()`: the negative tests |
+
+`tests/support/__tests__/items-schemas.test.js` checks that each schema accepts a good answer and rejects a wrong one
+(an id with letters, an empty name, an unknown state, an extra field or `errors` next to the data). It is part of the `unit` project.
+With the new schemas, `npm run test:items` passed with 54 tests on 2026-12-12 (run `2026-12-12-02-27-19`).
 
 ## Unit tests of the Items business layer (Lab 5)
 
