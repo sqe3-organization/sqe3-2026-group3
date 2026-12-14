@@ -1,0 +1,5 @@
+$kind: collection
+name: 'Teardown'
+order: 3000
+description: |-
+  Run once with the normal Collection Runner after the Load folder.
