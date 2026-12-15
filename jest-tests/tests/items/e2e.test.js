@@ -2,7 +2,7 @@ const { itemsApi } = require('../../main/api/items-api');
 const { columnValuesApi } = require('../../main/api/column-values-api');
 const { createContext } = require('../support/context');
 const { useTestBoard, useTestGroups, useDelay } = require('../support/hooks');
-const { expectOk, expectCreated, expectGqlError, expectItem, expectItemGone } = require('../support/items-assertions');
+const { expectCreated, expectRenamed, expectDeleted, expectGqlError, expectItem, expectItemGone } = require('../support/items-assertions');
 
 const ctx = createContext();
 const NAME = 'AT - E2E item';
@@ -26,8 +26,7 @@ describe('TC-ITEMS-016: Full CRUD flow of an item', () => {
 
   test('Step 3: Rename item', async () => {
     const res = await itemsApi.rename(ctx.boards.id, ctx.items.id, RENAMED);
-    expectOk(res);
-    expect(res.data.data.change_simple_column_value.name).toBe(RENAMED);
+    expectRenamed(res, ctx.items.id, RENAMED);
   });
 
   test('Step 4: Read the renamed item', async () => {
@@ -36,8 +35,7 @@ describe('TC-ITEMS-016: Full CRUD flow of an item', () => {
 
   test('Step 5: Delete item', async () => {
     const res = await itemsApi.delete(ctx.items.id);
-    expectOk(res);
-    expect(res.data.data.delete_item.id).toBe(ctx.items.id);
+    expectDeleted(res, ctx.items.id);
   });
 
   test('Step 6: Check item state', async () => {

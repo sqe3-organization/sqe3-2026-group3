@@ -14,6 +14,32 @@ function expectCreated(res, name) {
   return res.data.data.create_item.id;
 }
 
+function expectRenamed(res, itemId, name) {
+  expectOk(res);
+  expectSchema('renameItemOk', res.data);
+  expect(res.data.data.change_simple_column_value.id).toBe(String(itemId));
+  if (name !== undefined) expect(res.data.data.change_simple_column_value.name).toBe(name);
+}
+
+function expectDeleted(res, itemId) {
+  expectOk(res);
+  expectSchema('deleteItemOk', res.data);
+  expect(res.data.data.delete_item.id).toBe(String(itemId));
+}
+
+function expectArchived(res, itemId) {
+  expectOk(res);
+  expectSchema('archiveItemOk', res.data);
+  expect(res.data.data.archive_item.id).toBe(String(itemId));
+}
+
+function expectItemList(res, length) {
+  expectOk(res);
+  expectSchema('itemsList', res.data);
+  if (length !== undefined) expect(res.data.data.items).toHaveLength(length);
+  return res.data.data.items;
+}
+
 function expectGqlError(res, field, { message, code, statuses = [200] } = {}) {
   expectCommon(res);
   expect(statuses).toContain(res.status);
@@ -61,4 +87,17 @@ async function expectItemGone(itemId) {
   expect(res.data.data.items[0]?.state ?? 'deleted').toBe('deleted');
 }
 
-module.exports = { expectOk, expectCreated, expectGqlError, expectRejected, expectItem, expectItemCount, expectItemGone, columnText };
+module.exports = {
+  expectOk,
+  expectCreated,
+  expectRenamed,
+  expectDeleted,
+  expectArchived,
+  expectItemList,
+  expectGqlError,
+  expectRejected,
+  expectItem,
+  expectItemCount,
+  expectItemGone,
+  columnText,
+};

@@ -3,12 +3,14 @@ name: jest-tests
 # quality    -> every pull request and push: lint + unit tests with coverage + GraphQL schema check (no token)
 # smoke      -> every push to main and Monday to Friday at 08:00 (Bolivia): critical path, fail fast
 # monday     -> manual, every Monday at 09:00 (Bolivia) regression and every Wednesday at 09:00 (Bolivia) performance
+#               and every Thursday at 09:00 (Bolivia) the Items feature (tests/items)
 # GitHub only runs the schedule on the default branch (main), in UTC.
 on:
   schedule:
     - cron: '0 12 * * 1-5' # smoke
     - cron: '0 13 * * 1'   # regression
     - cron: '0 13 * * 3'   # performance
+    - cron: '0 13 * * 4'   # items
   pull_request:
     paths: ['jest-tests/**', '.github/workflows/jest-tests.yml']
   push:
@@ -86,14 +88,18 @@ jobs:
           retention-days: 30
 
   monday:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 13 * * 1' || github.event.schedule == '0 13 * * 3'
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event.schedule == '0 13 * * 1'
+      || github.event.schedule == '0 13 * * 3' || github.event.schedule == '0 13 * * 4'
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 90
     concurrency: { group: monday-api, cancel-in-progress: false }
     env:
       MONDAY_TOKEN: ${{ secrets.MONDAY_TOKEN }}
-      SUITE: ${{ inputs.suite || (github.event.schedule == '0 13 * * 3' && 'performance') || 'regression' }}
+      SUITE: >-
+        ${{ inputs.suite || (github.event.schedule == '0 13 * * 3' && 'performance')
+        || (github.event.schedule == '0 13 * * 4' && 'items') || 'regression' }}
       RUNS: ${{ inputs.runs || '1' }}
     steps:
       - uses: actions/checkout@v5

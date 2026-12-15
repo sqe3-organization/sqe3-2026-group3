@@ -205,7 +205,7 @@ fails if a change leaves the core without tests.
 |---|---|---|
 | `quality` | Pull request and push | `npm ci`, lint, unit tests with coverage, `schema:check`, reports as artifact |
 | `smoke` | Push to main, and Monday to Friday 12:00 UTC (08:00 Bolivia) | Smoke with fail fast against monday.com with the `MONDAY_TOKEN` secret |
-| `monday` | Manual (`Run workflow`), Mondays 13:00 UTC (09:00 Bolivia) regression, Wednesdays 13:00 UTC (09:00 Bolivia) performance | Suite (regression by default, smoke, column-values, items or performance) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
+| `monday` | Manual (`Run workflow`), Mondays 13:00 UTC (09:00 Bolivia) regression, Wednesdays 13:00 UTC (09:00 Bolivia) performance, Thursdays 13:00 UTC (09:00 Bolivia) items | Suite (regression by default, smoke, column-values, items or performance) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
 
 The schedule (`on.schedule`) only runs on the default branch, so it starts after the merge to main.
 
@@ -218,6 +218,7 @@ Continuous testing, in short:
 | Monday to Friday 08:00 (Bolivia) | smoke with fail fast | `smoke-reports` |
 | Monday 09:00 (Bolivia) | full regression | `monday-reports-regression`: HTML, JUnit, summary, history, API coverage, log report, logs |
 | Wednesday 09:00 (Bolivia) | performance (read queries) | `monday-reports-performance`: the same plus `performance-<run id>.md` |
+| Thursday 09:00 (Bolivia) | Items feature (`tests/items`) | `monday-reports-items`: HTML, JUnit, summary, history, API coverage of Items, log report, logs |
 | Any time (`Run workflow`) | the suite you pick, 1 to 3 times | `monday-reports-<suite>` |
 
 A failed job sends the usual GitHub email to whoever started the run (or to the last one who changed the schedule).
@@ -286,6 +287,8 @@ monday.com publishes its GraphQL schema (SDL) at `https://api.monday.com/v2/get_
    schema before sending it and writes a `warn` log when it does not match (the negative tests send wrong queries on purpose).
 4. `expectCommon()` (`tests/support/assertions.js`) checks `res.schemaErrors` is empty, so every test that uses it checks the schema
    without writing one by hand. The hand written schemas of `main/resources/schemas` stay for business rules (an id made of digits).
+   Items has its own: `createItemOk`, `renameItemOk`, `deleteItemOk`, `archiveItemOk`, `itemsList` and `itemDetails`
+   (see `tests/items/README.md`, section Schemas).
 5. `npm run schema:check` (CI job `quality`) compares the live schema with the saved one with `findBreakingChanges` of graphql
    and fails only when a measured operation or its type has a breaking change.
 

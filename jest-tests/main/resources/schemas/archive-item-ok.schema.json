@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": ["data"],
+  "not": { "required": ["errors"] },
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": ["archive_item"],
+      "properties": {
+        "archive_item": {
+          "type": "object",
+          "required": ["id", "state"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "pattern": "^[0-9]+$" },
+            "state": { "enum": ["active", "archived", "deleted"] }
+          }
+        }
+      }
+    }
+  }
+}

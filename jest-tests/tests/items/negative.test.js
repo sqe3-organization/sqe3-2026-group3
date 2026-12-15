@@ -2,7 +2,7 @@ const { itemsApi } = require('../../main/api/items-api');
 const { uniqueName } = require('../../core/fake-data');
 const { createContext } = require('../support/context');
 const { useTestBoard, useTestItem, useDelay } = require('../support/hooks');
-const { expectOk, expectGqlError, expectRejected, expectItem, expectItemCount } = require('../support/items-assertions');
+const { expectItemList, expectGqlError, expectRejected, expectItem, expectItemCount } = require('../support/items-assertions');
 const { nameLimitRows, createWithName, renameTo } = require('../support/items-steps');
 const { eachRow } = require('../support/data-driven');
 
@@ -52,8 +52,7 @@ describe('Items - Negative', () => {
 
     test('TC-ITEMS-015: Query an item id that does not exist returns an empty list', async () => {
       const res = await itemsApi.read('1');
-      expectOk(res);
-      expect(res.data.data.items).toEqual([]);
+      expect(expectItemList(res)).toEqual([]);
     });
   });
 
