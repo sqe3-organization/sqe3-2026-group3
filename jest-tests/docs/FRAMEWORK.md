@@ -335,6 +335,10 @@ Jest is not a load tool (no virtual users, no ramp up), but a small load can be 
 - `tests/performance/read-queries.test.js` runs each query and checks `config.performance` (`p95Ms`, `errorRatePct`).
   It writes `reports/performance-<runId>.md` with one row per query.
 - It has its own config (`jest.performance.config.js`), so `npm test` does not send this load to monday.com.
+- Items has its own file, `tests/performance/items-queries.test.js` with `main/api/items-performance-api.js`: it creates a board
+  with 20 items and measures three reads of growing size (`itemById`, `itemDetails`, `boardItemsPage`), with the average size of the
+  answer next to the times in `reports/performance-items-<runId>.md`. `npm run test:performance:items` runs only that file
+  (see `tests/items/README.md`, section Performance).
 
 ```bash
 npm run test:performance                                      # 30 requests, 3 at a time (config.performance)

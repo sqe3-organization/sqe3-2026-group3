@@ -21,6 +21,7 @@
     "test:items:fail-fast": "jest -c jest.fail-fast.config.js --selectProjects regression --testPathPatterns tests/items",
     "test:parallel": "jest --selectProjects regression --maxWorkers=3",
     "test:performance": "jest -c jest.performance.config.js",
+    "test:performance:items": "jest -c jest.performance.config.js --testPathPatterns tests/performance/items",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "report:logs": "node core/reporting/build-log-report.js",
