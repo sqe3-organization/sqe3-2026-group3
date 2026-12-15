@@ -1,0 +1,20 @@
+config:
+  target: '{{ $env.BASE_URL }}'
+  http:
+    timeout: 10
+  phases:
+    - duration: 10
+      arrivalCount: 50
+      name: 'Carga alta'
+  defaults:
+    headers:
+     Authorization: mock-token
+     Content-Type: application/json
+
+scenarios:
+  - name: Consultar identidad
+    flow:
+      - post:
+          url: "/"
+          json:
+            query: 'query Me { me { id name email } }'

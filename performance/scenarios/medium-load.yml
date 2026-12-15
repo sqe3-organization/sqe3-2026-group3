@@ -1,0 +1,22 @@
+config:
+  target: '{{ $env.BASE_URL }}'
+  http:
+    timeout: 10
+  phases:
+    - duration: 10
+      arrivalCount: 25
+      name: 'Carga media'
+  headers:
+    Authorization: mock-token
+    Content-Type: application/json
+
+scenarios:
+  - name: Consultar identidad
+    flow:
+      - post:
+          url: /
+          headers:
+            Authorization: mock-token
+            Content-Type: application/json
+          json:
+            query: 'query Me { me { id name email } }'
