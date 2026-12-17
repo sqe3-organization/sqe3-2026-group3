@@ -1,11 +1,11 @@
 # Datasets of column values
 
-| File | Origin | Used by |
-|---|---|---|
+| File                  | Origin                                                      | Used by          |
+| --------------------- | ----------------------------------------------------------- | ---------------- |
 | `negative-cases.json` | TC-COLVAL-009 to 016 from Lab 3, moved out of the test code | negative.test.js |
-| `invalid-values.json` | GenAI, then checked against monday.com | negative.test.js |
-| `text-values.json` | GenAI, then checked against monday.com | boundary.test.js |
-| `dates.csv` | GenAI, then checked against monday.com | boundary.test.js |
+| `invalid-values.json` | GenAI, then checked against monday.com                      | negative.test.js |
+| `text-values.json`    | GenAI, then checked against monday.com                      | boundary.test.js |
+| `dates.csv`           | GenAI, then checked against monday.com                      | boundary.test.js |
 
 Fields: `id`, `title`, the data of the case and the expected result.
 A row with `knownBug` runs with `test.failing` (see `tests/support/data-driven.js`).

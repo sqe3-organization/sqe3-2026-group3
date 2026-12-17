@@ -11,9 +11,11 @@ class LogReporter {
       runDir: path.join(config.paths.logs, runId),
       reportsDir: config.paths.reports,
       env: config.env,
-      testResults: results.testResults,
+      testResults: results.testResults
     });
-    process.stdout.write(`\nLog report: ${report.file} (${report.logs} log lines, ${report.tests} tests)\n`);
+    process.stdout.write(
+      `\nLog report: ${report.file} (${report.logs} log lines, ${report.tests} tests)\n`
+    );
   }
 }
 

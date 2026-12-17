@@ -50,7 +50,7 @@ export async function readItem(itemId) {
     date: date.date ?? null,
     time: date.time ?? null,
     text: cols.text.text,
-    raw: cols,
+    raw: cols
   };
 }
 

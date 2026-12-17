@@ -19,19 +19,34 @@ function loadWithTempPaths(modulePath) {
 
 const writeRunLog = (paths, runId = RUN_ID) => {
   fs.mkdirSync(path.join(paths.logs, runId), { recursive: true });
-  const line = { timestamp: '2026-11-29 10:00:00.000', level: 'http', message: 'POST me -> 200 (40 ms)', meta: { duration: 40 } };
+  const line = {
+    timestamp: '2026-11-29 10:00:00.000',
+    level: 'http',
+    message: 'POST me -> 200 (40 ms)',
+    meta: { duration: 40 }
+  };
   fs.writeFileSync(path.join(paths.logs, runId, 'worker-1.log'), `${JSON.stringify(line)}\n`);
 };
 
 const jestResults = (root) => ({
   startTime: Date.now() - 2000,
   numRuntimeErrorTestSuites: 0,
-  testResults: [{
-    testFilePath: path.join(root, 'tests', 'items', 'read-item.test.js'),
-    displayName: { name: 'regression' },
-    perfStats: { start: 0, end: 1500 },
-    testResults: [{ title: 'TC-ITEMS-002', fullName: 'Items TC-ITEMS-002', status: 'passed', failureMessages: [], duration: 900 }],
-  }],
+  testResults: [
+    {
+      testFilePath: path.join(root, 'tests', 'items', 'read-item.test.js'),
+      displayName: { name: 'regression' },
+      perfStats: { start: 0, end: 1500 },
+      testResults: [
+        {
+          title: 'TC-ITEMS-002',
+          fullName: 'Items TC-ITEMS-002',
+          status: 'passed',
+          failureMessages: [],
+          duration: 900
+        }
+      ]
+    }
+  ]
 });
 
 describe('Reporters', () => {
@@ -68,9 +83,13 @@ describe('Reporters', () => {
     new SummaryReporter().onRunComplete([], jestResults(paths.root));
 
     const markdown = fs.readFileSync(path.join(paths.reports, `summary-${RUN_ID}.md`), 'utf8');
-    expect(markdown).toContain('| Items | Santiago Saavedra | regression | 1 | 1 | 0 | 0 | 0 | 2 s |');
+    expect(markdown).toContain(
+      '| Items | Santiago Saavedra | regression | 1 | 1 | 0 | 0 | 0 | 2 s |'
+    );
     expect(fs.readFileSync(jobSummary, 'utf8')).toBe(markdown);
-    expect(fs.readFileSync(path.join(paths.reports, 'history.csv'), 'utf8').trim().split('\n')).toHaveLength(2);
+    expect(
+      fs.readFileSync(path.join(paths.reports, 'history.csv'), 'utf8').trim().split('\n')
+    ).toHaveLength(2);
   });
 
   test('SummaryReporter does not write a job summary outside GitHub Actions', () => {
@@ -82,7 +101,10 @@ describe('Reporters', () => {
   });
 
   test('report:logs rebuilds the report of the last run, or of the run that is given', () => {
-    const { loaded: { rebuild, latestRun }, paths } = loadWithTempPaths('../reporting/build-log-report');
+    const {
+      loaded: { rebuild, latestRun },
+      paths
+    } = loadWithTempPaths('../reporting/build-log-report');
     writeRunLog(paths, '2026-11-28-10-00-00');
     writeRunLog(paths, '2026-11-29-10-00-00');
 
@@ -92,7 +114,9 @@ describe('Reporters', () => {
   });
 
   test('report:logs without logs returns null', () => {
-    const { loaded: { rebuild, latestRun } } = loadWithTempPaths('../reporting/build-log-report');
+    const {
+      loaded: { rebuild, latestRun }
+    } = loadWithTempPaths('../reporting/build-log-report');
     expect(latestRun()).toBeUndefined();
     expect(rebuild()).toBeNull();
   });

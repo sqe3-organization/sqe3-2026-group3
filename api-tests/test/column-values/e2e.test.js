@@ -1,10 +1,20 @@
 import { expect } from 'chai';
 import { gql } from '../../src/client.js';
 import { ctx } from '../../src/board-hooks.js';
-import { commonChecks, expectChanged, expectGqlError, expectItem, readItem } from '../../src/checks.js';
+import {
+  commonChecks,
+  expectChanged,
+  expectGqlError,
+  expectItem,
+  readItem
+} from '../../src/checks.js';
 import { CHANGE, CREATE_ITEM, DELETE_ITEM, ITEM_STATE } from '../../src/queries.js';
 
-const VALUES = JSON.stringify({ status: { label: 'Done' }, date4: { date: '2026-11-15' }, text: 'E2E text' });
+const VALUES = JSON.stringify({
+  status: { label: 'Done' },
+  date4: { date: '2026-11-15' },
+  text: 'E2E text'
+});
 const CLEAR = JSON.stringify({ status: null, date4: null, text: null });
 
 // the steps share the item id, so they run in order inside one suite
@@ -13,7 +23,11 @@ describe('TC-COLVAL-020: Full flow of column values on a new item', function () 
   let itemId;
 
   it('Step 1: Create item', async function () {
-    const res = await gql(CREATE_ITEM, { board: ctx.boardId, name: 'AT - COLVAL E2E', values: '{}' });
+    const res = await gql(CREATE_ITEM, {
+      board: ctx.boardId,
+      name: 'AT - COLVAL E2E',
+      values: '{}'
+    });
     commonChecks(res);
     expect(res.data.errors).to.be.undefined;
     itemId = res.data.data.create_item.id;
@@ -53,6 +67,8 @@ describe('TC-COLVAL-020: Full flow of column values on a new item', function () 
   });
 
   it('Step 8: Update the deleted item', async function () {
-    expectGqlError(await gql(CHANGE, { board: ctx.boardId, item: itemId, values: VALUES }), { message: 'inactive items' });
+    expectGqlError(await gql(CHANGE, { board: ctx.boardId, item: itemId, values: VALUES }), {
+      message: 'inactive items'
+    });
   });
 });

@@ -4,10 +4,12 @@ const base = require('./jest.config');
 
 module.exports = {
   ...base,
-  projects: [{
-    displayName: 'performance',
-    testMatch: ['<rootDir>/tests/performance/**/*.test.js'],
-    testEnvironment: '<rootDir>/tests/support/fail-fast-environment.js',
-  }],
-  testTimeout: 300000,
+  projects: [
+    {
+      displayName: 'performance',
+      testMatch: ['<rootDir>/tests/performance/**/*.test.js'],
+      testEnvironment: '<rootDir>/tests/support/fail-fast-environment.js'
+    }
+  ],
+  testTimeout: 300000
 };

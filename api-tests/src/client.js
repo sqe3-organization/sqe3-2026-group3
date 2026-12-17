@@ -8,7 +8,7 @@ const monday = axios.create({
   baseURL: config.baseUrl,
   headers: { 'Content-Type': 'application/json', 'API-Version': config.apiVersion },
   validateStatus: () => true,
-  timeout: 30000,
+  timeout: 30000
 });
 
 // save how long each request took

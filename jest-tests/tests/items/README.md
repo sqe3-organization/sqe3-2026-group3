@@ -9,13 +9,13 @@ npm run test:items
 
 One file per type of test, the same as `tests/column-values`:
 
-| File | Type | Tests |
-|---|---|---|
-| `positive.test.js` | Positive | TC-ITEMS-001 to 005, 017, 022, 023, 026 |
-| `negative.test.js` | Negative | TC-ITEMS-009 to 015, 020, 021, 024, 025 |
-| `boundary.test.js` | Boundary | TC-ITEMS-006, 007, 008, 018, 019 |
-| `e2e.test.js` | E2E | TC-ITEMS-016 |
-| `e2e-flows.test.js` | E2E | TC-ITEMS-027 to 030 (Lab 6, API coverage) |
+| File                | Type     | Tests                                     |
+| ------------------- | -------- | ----------------------------------------- |
+| `positive.test.js`  | Positive | TC-ITEMS-001 to 005, 017, 022, 023, 026   |
+| `negative.test.js`  | Negative | TC-ITEMS-009 to 015, 020, 021, 024, 025   |
+| `boundary.test.js`  | Boundary | TC-ITEMS-006, 007, 008, 018, 019          |
+| `e2e.test.js`       | E2E      | TC-ITEMS-016                              |
+| `e2e-flows.test.js` | E2E      | TC-ITEMS-027 to 030 (Lab 6, API coverage) |
 
 By moment of execution, the Items tests are part of the `regression` project. The critical path of an item (create, update, read and delete) is also in `tests/smoke`.
 
@@ -23,11 +23,11 @@ The name limits (007, 008, 010, 018, 019, 020) are rows of `../data/items/name-l
 
 Known defects, written with `test.failing`, so they pass while monday.com has the bug and fail when it is fixed:
 
-| Id | Test | Behavior |
-|---|---|---|
-| BUG-ITEMS-01 | TC-ITEMS-006 | `<test>` is removed from the item name |
+| Id           | Test                | Behavior                                                 |
+| ------------ | ------------------- | -------------------------------------------------------- |
+| BUG-ITEMS-01 | TC-ITEMS-006        | `<test>` is removed from the item name                   |
 | BUG-ITEMS-02 | TC-ITEMS-016 step 7 | Renaming a deleted item returns data instead of an error |
-| BUG-ITEMS-03 | TC-ITEMS-019 | A 256 character name is ignored without an error |
+| BUG-ITEMS-03 | TC-ITEMS-019        | A 256 character name is ignored without an error         |
 
 ## Unit tests of the Items business layer (Lab 5)
 
@@ -67,27 +67,28 @@ Procedure: run the answer with `--coverage` on the two files, check that every t
 
 The Items operations are in `tests/api-coverage-model.json` (key `items`): `items`, `create_item`, `change_simple_column_value`, `duplicate_item`, `move_item_to_group`, `move_item_to_board`, `clear_item_updates`, `archive_item` and `delete_item`. The universe of each criterion (arguments, Boolean and enum values, outcomes and fields of `Item`) is read from the GraphQL schema of monday.com, and every run of `npm run test:items` writes `reports/api-coverage-<run id>.md`.
 
-| Criterion | Before (Lab 5 tests) | After (with `e2e-flows.test.js`) |
-|---|---|---|
-| Operations | 5 / 9 (55.6%) | 9 / 9 (100%) |
-| Parameters (arguments) | 11 / 30 (36.7%) | 29 / 30 (96.7%) |
-| Parameter values (Boolean / enum) | 0 / 12 (0%) | 12 / 12 (100%) |
-| Outcomes (ok / error) | 8 / 18 (44.4%) | 18 / 18 (100%) |
-| Response fields | 13 / 171 (7.6%) | 162 / 171 (94.7%) |
-| **Total** | **37 / 240 (15.4%)** | **230 / 240 (95.8%)** |
+| Criterion                         | Before (Lab 5 tests) | After (with `e2e-flows.test.js`) |
+| --------------------------------- | -------------------- | -------------------------------- |
+| Operations                        | 5 / 9 (55.6%)        | 9 / 9 (100%)                     |
+| Parameters (arguments)            | 11 / 30 (36.7%)      | 29 / 30 (96.7%)                  |
+| Parameter values (Boolean / enum) | 0 / 12 (0%)          | 12 / 12 (100%)                   |
+| Outcomes (ok / error)             | 8 / 18 (44.4%)       | 18 / 18 (100%)                   |
+| Response fields                   | 13 / 171 (7.6%)      | 162 / 171 (94.7%)                |
+| **Total**                         | **37 / 240 (15.4%)** | **230 / 240 (95.8%)**            |
 
 Runs of 2026-12-06: before `2026-12-06-19-48-03` (32 tests), after `2026-12-06-19-59-05` (54 tests, all passed).
 
 The end-to-end flows that raised the coverage:
 
-| Id | Flow | Operations and arguments |
-|---|---|---|
-| TC-ITEMS-027 | Create an item with a new status label, duplicate it without and with updates, move one copy to the second group, read the three items with soft assertions, delete them | create_item (create_labels_if_missing: true), duplicate_item (with_updates: false / true), move_item_to_group, items, delete_item |
+| Id           | Flow                                                                                                                                                                                        | Operations and arguments                                                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TC-ITEMS-027 | Create an item with a new status label, duplicate it without and with updates, move one copy to the second group, read the three items with soft assertions, delete them                    | create_item (create_labels_if_missing: true), duplicate_item (with_updates: false / true), move_item_to_group, items, delete_item                                              |
 | TC-ITEMS-028 | Create A, then B before A and C after A, rename A and B, list them two per page newest first, list them without newest_first (sorted by id), archive C and filter it with exclude_nonactive | create_item (position_relative_method, relative_to), change_simple_column_value (create_labels_if_missing), items (limit, page, newest_first, exclude_nonactive), archive_item |
-| TC-ITEMS-029 | Create an item with values, clear its updates, move it to another board mapping its columns, read it and check the source board is empty | clear_item_updates, move_item_to_board (columns_mapping), items |
-| TC-ITEMS-030 | One request with an item that does not exist to every operation, and `items` with an invalid token | error outcome of every operation |
+| TC-ITEMS-029 | Create an item with values, clear its updates, move it to another board mapping its columns, read it and check the source board is empty                                                    | clear_item_updates, move_item_to_board (columns_mapping), items                                                                                                                |
+| TC-ITEMS-030 | One request with an item that does not exist to every operation, and `items` with an invalid token                                                                                          | error outcome of every operation                                                                                                                                               |
 
 What the flows showed about the API:
+
 - With `newest_first: true`, `items` returns the newest item first (C, B, A). Without it, the items come sorted by id, not by creation time nor by position in the board: the ids are not created in order (in one run C, created last, got the smallest id). The first version of step 5 expected the order of the board and passed only because the ids were in that order by chance; the parallel run showed it.
 - `items` with `page: 0` is accepted without an error.
 - `clear_item_updates` of an item that does not exist answers `DOWNSTREAM_SERVICE_ERROR`, not `InvalidItemIdException` like the other operations.
@@ -106,11 +107,11 @@ Soft assertions (`tests/support/soft-assertions.js`) are used where several fiel
 
 Run with an invalid token on 2026-12-06 (`set MONDAY_TOKEN=invalid_token_123`):
 
-| Command | Result | Time | Exit code |
-|---|---|---|---|
-| `npm run test:items` | 5 suites failed, 54 tests failed | 4.2 s | 1 |
-| `npm run test:items:fail-fast` | 5 suites skipped, 54 tests skipped | 3.9 s | **0** |
-| `npm run test:smoke:fail-fast` | skipped | - | **0** |
+| Command                        | Result                             | Time  | Exit code |
+| ------------------------------ | ---------------------------------- | ----- | --------- |
+| `npm run test:items`           | 5 suites failed, 54 tests failed   | 4.2 s | 1         |
+| `npm run test:items:fail-fast` | 5 suites skipped, 54 tests skipped | 3.9 s | **0**     |
+| `npm run test:smoke:fail-fast` | skipped                            | -     | **0**     |
 
 Defect found in the fail fast environment: when a `beforeAll` hook fails (the board cannot be created), `fail-fast-environment.js` marks every test of the file as `skip` instead of letting Jest report them as failed. No test fails, so `bail` does not stop the run and the exit code is 0. The CI `smoke` job uses fail fast, so an expired `MONDAY_TOKEN` would give a green run. Suggested fix for the framework: after a `hook_failure` of `beforeAll`, let the tests of that describe fail (only skip the next describe blocks), and add a unit test that checks the exit code of a run whose `beforeAll` fails.
 
@@ -124,13 +125,14 @@ npm run test:parallel -- --testPathPatterns tests/items
 
 Runs of 2026-12-06 (54 tests, 5 files):
 
-| Run | Time | Result | Budget or 429 retries | Boards left |
-|---|---|---|---|---|
-| Sequential (`npm run test:items`, 1 worker) | 309.7 s | 54 passed | 0 | 0 |
-| 3 workers, first run | 131.3 s | 53 passed, 1 failed (TC-ITEMS-028 step 5) | 0 | 0 |
-| 3 workers, after fixing step 5 | 129.7 s | 54 passed | 0 | 0 |
+| Run                                         | Time    | Result                                    | Budget or 429 retries | Boards left |
+| ------------------------------------------- | ------- | ----------------------------------------- | --------------------- | ----------- |
+| Sequential (`npm run test:items`, 1 worker) | 309.7 s | 54 passed                                 | 0                     | 0           |
+| 3 workers, first run                        | 131.3 s | 53 passed, 1 failed (TC-ITEMS-028 step 5) | 0                     | 0           |
+| 3 workers, after fixing step 5              | 129.7 s | 54 passed                                 | 0                     | 0           |
 
 What we saw:
+
 - 58% less time. The longest file (`e2e-flows.test.js`, about 130 s) is now the time of the whole run, so more than 3 workers would not help: the other four files finish while it runs.
 - No data collisions: every file has its own board and the steps that share items stay in one `describe`, which runs in order inside its worker.
 - No `COMPLEXITY_BUDGET_EXHAUSTED` and no 429. The Items requests are cheap and `delayBetweenTestsMs` (4 s) still applies inside each worker. Column values, with heavier queries, needed the budget retry of the GraphQL client (see `docs/FRAMEWORK.md`, section 14).

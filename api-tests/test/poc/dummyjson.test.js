@@ -9,7 +9,11 @@ const ajv = new Ajv();
 const productSchema = {
   type: 'object',
   required: ['id', 'title', 'price'],
-  properties: { id: { type: 'integer' }, title: { type: 'string' }, price: { type: 'number', minimum: 0 } },
+  properties: {
+    id: { type: 'integer' },
+    title: { type: 'string' },
+    price: { type: 'number', minimum: 0 }
+  }
 };
 
 describe('PoC - DummyJSON', function () {
@@ -30,7 +34,9 @@ describe('PoC - DummyJSON', function () {
     expect(Date.now() - start).to.be.below(1000);
     expect(res.data.products).to.be.an('array').with.lengthOf(5);
     expect(res.data.limit).to.equal(5);
-    res.data.products.forEach((p) => expect(ajv.validate(productSchema, p), JSON.stringify(ajv.errors)).to.be.true);
+    res.data.products.forEach(
+      (p) => expect(ajv.validate(productSchema, p), JSON.stringify(ajv.errors)).to.be.true
+    );
   });
 
   it('TC-FAKE-002 Get product 1 returns that product', async function () {
@@ -60,7 +66,9 @@ describe('PoC - DummyJSON', function () {
   });
 
   it('TC-FAKE-010 Get current user with an invalid token returns 401', async function () {
-    const res = await api.get('/auth/me', { headers: { Authorization: 'Bearer invalid_token_123' } });
+    const res = await api.get('/auth/me', {
+      headers: { Authorization: 'Bearer invalid_token_123' }
+    });
     expect(res.status).to.equal(401);
     expect(res.data.message).to.match(/token/i);
   });

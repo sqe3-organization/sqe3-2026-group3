@@ -8,23 +8,36 @@ const schemas = {
   changeOk: {
     ...obj(['data'], {
       data: obj(['change_multiple_column_values'], {
-        change_multiple_column_values: obj(['id', 'name'], { id: { type: 'string', pattern: '^[0-9]+$' }, name: str }),
-      }),
+        change_multiple_column_values: obj(['id', 'name'], {
+          id: { type: 'string', pattern: '^[0-9]+$' },
+          name: str
+        })
+      })
     }),
-    not: { required: ['errors'] },
+    not: { required: ['errors'] }
   },
   errorResponse: obj(['errors'], {
-    errors: { type: 'array', minItems: 1, items: obj(['message'], { message: str, extensions: obj([], { code: str }) }) },
+    errors: {
+      type: 'array',
+      minItems: 1,
+      items: obj(['message'], { message: str, extensions: obj([], { code: str }) })
+    }
   }),
   item: obj(['id', 'state', 'column_values'], {
     id: str,
     state: { enum: ['active', 'archived', 'deleted'] },
     column_values: {
       type: 'array',
-      items: obj(['id', 'text', 'value'], { id: str, text: { type: ['string', 'null'] }, value: { type: ['string', 'null'] } }),
-    },
+      items: obj(['id', 'text', 'value'], {
+        id: str,
+        text: { type: ['string', 'null'] },
+        value: { type: ['string', 'null'] }
+      })
+    }
   }),
-  me: obj(['data'], { data: obj(['me'], { me: obj(['id', 'name', 'email'], { id: str, name: str, email: str }) }) }),
+  me: obj(['data'], {
+    data: obj(['me'], { me: obj(['id', 'name', 'email'], { id: str, name: str, email: str }) })
+  })
 };
 
 // returns the schema errors, empty when the body is valid

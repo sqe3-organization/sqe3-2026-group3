@@ -2,19 +2,19 @@ $kind: collection
 name: Items - monday.com
 description: TC-ITEMS tests (create_item, items, change_simple_column_value, delete_item, archive_item). Run with a 4000 ms delay between requests.
 variables:
-  BOARD_ID: ""
-  GROUP_ID: ""
-  TOP_GROUP_ID: ""
-  ITEM_ID: ""
-  itemName: ""
-  longName: ""
-  newName: ""
-  ITEMS_BEFORE: ""
+  BOARD_ID: ''
+  GROUP_ID: ''
+  TOP_GROUP_ID: ''
+  ITEM_ID: ''
+  itemName: ''
+  longName: ''
+  newName: ''
+  ITEMS_BEFORE: ''
 auth:
   type: apikey
   credentials:
     key: Authorization
-    value: "{{API_TOKEN}}"
+    value: '{{API_TOKEN}}'
     in: header
 scripts:
   - type: http:afterResponse

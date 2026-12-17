@@ -17,19 +17,32 @@ fs.mkdirSync(runDir, { recursive: true });
 // adds the test file and the test name that is running (empty in beforeAll/afterAll)
 const testInfo = winston.format((info) => {
   const state = globalThis.expect?.getState?.() ?? {};
-  info.file = state.testPath ? path.relative(config.paths.root, state.testPath).split(path.sep).join('/') : '';
+  info.file = state.testPath
+    ? path.relative(config.paths.root, state.testPath).split(path.sep).join('/')
+    : '';
   info.test = state.currentTestName ?? '';
   return info;
 });
 
-const consoleLine = winston.format.printf(({ timestamp, level, message, file }) =>
-  `${timestamp} | ${level.toUpperCase().padEnd(5)} | ${os.hostname()} | pid ${process.pid} | w${worker} | ${file || '-'} | ${message}`);
+const consoleLine = winston.format.printf(
+  ({ timestamp, level, message, file }) =>
+    `${timestamp} | ${level.toUpperCase().padEnd(5)} | ${os.hostname()} | pid ${process.pid} | w${worker} | ${file || '-'} | ${message}`
+);
 
 // writes each line right away, so no log is lost when Jest closes the test file
 class SyncFileTransport extends Transport {
   log(info, next) {
     const { timestamp, level, message, file, test, ...meta } = info;
-    const line = { timestamp, level, host: os.hostname(), pid: process.pid, worker, file, test, message };
+    const line = {
+      timestamp,
+      level,
+      host: os.hostname(),
+      pid: process.pid,
+      worker,
+      file,
+      test,
+      message
+    };
     if (Object.keys(meta).length) line.meta = meta;
     fs.appendFileSync(logFile, `${JSON.stringify(line)}\n`);
     next();
@@ -38,14 +51,17 @@ class SyncFileTransport extends Transport {
 
 const logger = winston.createLogger({
   level: config.logLevel,
-  format: winston.format.combine(testInfo(), winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' })),
+  format: winston.format.combine(
+    testInfo(),
+    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' })
+  ),
   transports: [
     new winston.transports.Console({
       level: config.consoleLogLevel,
-      format: winston.format.combine(consoleLine, winston.format.colorize({ all: true })),
+      format: winston.format.combine(consoleLine, winston.format.colorize({ all: true }))
     }),
-    new SyncFileTransport({ level: config.logLevel }),
-  ],
+    new SyncFileTransport({ level: config.logLevel })
+  ]
 });
 
 module.exports = { logger, runId, runDir };

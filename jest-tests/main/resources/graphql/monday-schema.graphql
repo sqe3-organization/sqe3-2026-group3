@@ -136,7 +136,8 @@ type User {
   "Is the user enabled or not."
   enabled: Boolean! @deprecated(reason: "This field is deprecated. Please use status instead.")
   "The token of the user for email to board."
-  encrypt_api_token: String @deprecated(reason: "This field is deprecated and will be removed in later versions.")
+  encrypt_api_token: String
+    @deprecated(reason: "This field is deprecated and will be removed in later versions.")
   "Is the user an account admin."
   is_admin: Boolean @deprecated(reason: "This field is deprecated. Please use kind instead.")
   "Is the user a guest or not."
@@ -144,11 +145,13 @@ type User {
   "Is the user a pending user"
   is_pending: Boolean @deprecated(reason: "This field is deprecated. Please use status instead.")
   "Is user verified his email."
-  is_verified: Boolean @deprecated(reason: "This field is deprecated. Please use is_email_confirmed instead.")
+  is_verified: Boolean
+    @deprecated(reason: "This field is deprecated. Please use is_email_confirmed instead.")
   "Is the user a view only user or not."
   is_view_only: Boolean @deprecated(reason: "This field is deprecated. Please use kind instead.")
   "The date the user joined the account."
-  join_date: Date @deprecated(reason: "This field is deprecated. Please use became_active_at instead.")
+  join_date: Date
+    @deprecated(reason: "This field is deprecated. Please use became_active_at instead.")
   "Last date & time when user was active"
   last_activity: Date
   "The user’s location."
@@ -162,20 +165,25 @@ type User {
   "The user's phone number."
   phone: String
   "The user's photo in the original size."
-  photo_original: String @deprecated(reason: "This field is deprecated. Please use photo_url.original instead.")
+  photo_original: String
+    @deprecated(reason: "This field is deprecated. Please use photo_url.original instead.")
   "The user's photo in small size (150x150)."
-  photo_small: String @deprecated(reason: "This field is deprecated. Please use photo_url.small instead.")
+  photo_small: String
+    @deprecated(reason: "This field is deprecated. Please use photo_url.small instead.")
   "The user's photo in thumbnail size (100x100)."
-  photo_thumb: String @deprecated(reason: "This field is deprecated. Please use photo_url.thumb instead.")
+  photo_thumb: String
+    @deprecated(reason: "This field is deprecated. Please use photo_url.thumb instead.")
   "The user's photo in small thumbnail size (50x50)."
-  photo_thumb_small: String @deprecated(reason: "This field is deprecated. Please use photo_url.thumb_small instead.")
+  photo_thumb_small: String
+    @deprecated(reason: "This field is deprecated. Please use photo_url.thumb_small instead.")
   "The user's photo in tiny size (30x30)."
-  photo_tiny: String @deprecated(reason: "This field is deprecated. Please use photo_url.tiny instead.")
+  photo_tiny: String
+    @deprecated(reason: "This field is deprecated. Please use photo_url.tiny instead.")
   "The product to which the user signed up to first."
-  sign_up_product_kind: String @deprecated(reason: "This field is deprecated and will be removed in later versions.")
+  sign_up_product_kind: String
+    @deprecated(reason: "This field is deprecated and will be removed in later versions.")
   "The teams the user is a member in."
-  teams(  "A list of teams unique identifiers."
-ids: [ID!]): [Team]
+  teams("A list of teams unique identifiers." ids: [ID!]): [Team]
   "The user’s timezone identifier."
   time_zone_identifier: String
   "The user's title."
@@ -464,10 +472,12 @@ type SnapshottableBoard {
   "Whether this board is a managed template instance."
   is_managed_template_instance: Boolean
   "Related boards by relation type. Limited to 1 level of depth."
-  board_relations(  """
-  The relation type: "BoardRelation" or "SubtasksBoard".
-  """
-relation_type: String!): [SnapshottableBoard!]
+  board_relations(
+    """
+    The relation type: "BoardRelation" or "SubtasksBoard".
+    """
+    relation_type: String!
+  ): [SnapshottableBoard!]
 }
 
 "A paginated connection of snapshottable boards."
@@ -507,11 +517,9 @@ type SnapshottableWorkspace {
   "The workspace owner user ID."
   owner: ID
   "Paginated boards in this workspace."
-  boards(  "Cursor for pagination."
-cursor: String): SnapshottableBoardConnection
+  boards("Cursor for pagination." cursor: String): SnapshottableBoardConnection
   "Paginated overviews in this workspace."
-  overviews(  "Cursor for pagination."
-cursor: String): SnapshottableOverviewConnection
+  overviews("Cursor for pagination." cursor: String): SnapshottableOverviewConnection
 }
 
 "The result of upserting entity ID mappings."
@@ -638,7 +646,16 @@ type BlockChanges {
 }
 
 "Abstract union type representing different types of block content"
-union BlockContent = TextBlockContent | ListBlockContent | NoticeBoxContent | ImageContent | VideoContent | TableContent | LayoutContent | DividerContent | PageBreakContent
+union BlockContent =
+  | TextBlockContent
+  | ListBlockContent
+  | NoticeBoxContent
+  | ImageContent
+  | VideoContent
+  | TableContent
+  | LayoutContent
+  | DividerContent
+  | PageBreakContent
 
 "Text direction options for blocks"
 enum BlockDirection {
@@ -835,9 +852,12 @@ type Document {
   """
   object_id: ID!
   "The document's content blocks"
-  blocks(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [DocumentBlock]
+  blocks(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [DocumentBlock]
   "The document's creation date."
   created_at: Date
   "The document's creator"
@@ -987,444 +1007,755 @@ input MentionInput {
 "Root mutation type for the Dependencies service"
 type Mutation {
   "Converts document content into standard markdown format for external use, backup, or processing. Exports the entire document by default, or specific blocks if block IDs are provided. Use this to extract content for integration with other systems, create backups, generate reports, or process document content with external tools. The output is clean, portable markdown that preserves formatting and structure."
-  export_markdown_from_doc(  "The document's unique identifier to export. Get this from document queries or creation responses."
-docId: ID!,   "Optional array of specific block IDs to export. If omitted, exports the entire document. Use when you only need specific sections."
-blockIds: [String!]): ExportMarkdownResult @deprecated(reason: "Please use the query export_markdown_from_doc instead.")
+  export_markdown_from_doc(
+    "The document's unique identifier to export. Get this from document queries or creation responses."
+    docId: ID!
+    "Optional array of specific block IDs to export. If omitted, exports the entire document. Use when you only need specific sections."
+    blockIds: [String!]
+  ): ExportMarkdownResult
+    @deprecated(reason: "Please use the query export_markdown_from_doc instead.")
   "Updates the content of a specific article block. The block must belong to a draft article that the user has permission to edit. Cannot update blocks of published articles."
-  update_article_block(  "The ID of the block to update"
-block_id: String!,   "The new content for the block"
-content: JSON!): ArticleBlock
+  update_article_block(
+    "The ID of the block to update"
+    block_id: String!
+    "The new content for the block"
+    content: JSON!
+  ): ArticleBlock
   "Add a file to a column value."
-  add_file_to_column(  "The column to add the file to."
-column_id: String!,   "The file to upload."
-file: File!,   "The item to add the file to."
-item_id: ID!): Asset
+  add_file_to_column(
+    "The column to add the file to."
+    column_id: String!
+    "The file to upload."
+    file: File!
+    "The item to add the file to."
+    item_id: ID!
+  ): Asset
   "Add a file to an update."
-  add_file_to_update(  "The file to upload."
-file: File!,   "The update to add the file to."
-update_id: ID!): Asset
+  add_file_to_update(
+    "The file to upload."
+    file: File!
+    "The update to add the file to."
+    update_id: ID!
+  ): Asset
   "Add subscribers to a board."
-  add_subscribers_to_board(  "The board's unique identifier."
-board_id: ID!,   "Subscribers kind (subscriber / owner)"
-kind: BoardSubscriberKind = subscriber,   "User ids to subscribe to a board"
-user_ids: [ID!]!): [User] @deprecated(reason: "use add_users_to_board instead")
+  add_subscribers_to_board(
+    "The board's unique identifier."
+    board_id: ID!
+    "Subscribers kind (subscriber / owner)"
+    kind: BoardSubscriberKind = subscriber
+    "User ids to subscribe to a board"
+    user_ids: [ID!]!
+  ): [User] @deprecated(reason: "use add_users_to_board instead")
   "Add teams subscribers to a board."
-  add_teams_to_board(  "The board's unique identifier."
-board_id: ID!,   "Subscribers kind (subscriber / owner)"
-kind: BoardSubscriberKind = subscriber,   "Team ids to subscribe to a board"
-team_ids: [ID!]!): [Team]
+  add_teams_to_board(
+    "The board's unique identifier."
+    board_id: ID!
+    "Subscribers kind (subscriber / owner)"
+    kind: BoardSubscriberKind = subscriber
+    "Team ids to subscribe to a board"
+    team_ids: [ID!]!
+  ): [Team]
   "Add teams to a workspace."
-  add_teams_to_workspace(  "Subscribers kind (subscriber / owner)"
-kind: WorkspaceSubscriberKind = subscriber,   "Team ids to subscribe to a workspace"
-team_ids: [ID!]!,   "The workspace's unique identifier."
-workspace_id: ID!): [Team]
+  add_teams_to_workspace(
+    "Subscribers kind (subscriber / owner)"
+    kind: WorkspaceSubscriberKind = subscriber
+    "Team ids to subscribe to a workspace"
+    team_ids: [ID!]!
+    "The workspace's unique identifier."
+    workspace_id: ID!
+  ): [Team]
   "Add subscribers to a board."
-  add_users_to_board(  "The board's unique identifier."
-board_id: ID!,   "Subscribers kind (subscriber / owner)"
-kind: BoardSubscriberKind = subscriber,   "User ids to subscribe to a board"
-user_ids: [ID!]!): [User]
+  add_users_to_board(
+    "The board's unique identifier."
+    board_id: ID!
+    "Subscribers kind (subscriber / owner)"
+    kind: BoardSubscriberKind = subscriber
+    "User ids to subscribe to a board"
+    user_ids: [ID!]!
+  ): [User]
   "Add users to team."
-  add_users_to_team(  "The team's unique identifier."
-team_id: ID!,   "User ids to add to/remove from the team"
-user_ids: [ID!]!): ChangeTeamMembershipsResult
+  add_users_to_team(
+    "The team's unique identifier."
+    team_id: ID!
+    "User ids to add to/remove from the team"
+    user_ids: [ID!]!
+  ): ChangeTeamMembershipsResult
   "Add users to a workspace."
-  add_users_to_workspace(  "Subscribers kind (subscriber / owner)"
-kind: WorkspaceSubscriberKind = subscriber,   "User ids to subscribe to a workspace"
-user_ids: [ID!]!,   "The workspace's unique identifier."
-workspace_id: ID!): [User]
+  add_users_to_workspace(
+    "Subscribers kind (subscriber / owner)"
+    kind: WorkspaceSubscriberKind = subscriber
+    "User ids to subscribe to a workspace"
+    user_ids: [ID!]!
+    "The workspace's unique identifier."
+    workspace_id: ID!
+  ): [User]
   "Archive a board."
-  archive_board(  "The board's unique identifier"
-board_id: ID!): Board
+  archive_board("The board's unique identifier" board_id: ID!): Board
   "Archives a group in a specific board."
-  archive_group(  "The board's unique identifier."
-board_id: ID!,   "The group's unique identifier."
-group_id: String!): Group
+  archive_group(
+    "The board's unique identifier."
+    board_id: ID!
+    "The group's unique identifier."
+    group_id: String!
+  ): Group
   "Archive an item."
-  archive_item(  "The item's unique identifier."
-item_id: ID): Item
+  archive_item("The item's unique identifier." item_id: ID): Item
   "Extends trial period of an application to selected accounts"
-  batch_extend_trial_period(  "The accounts' slags. Max: 5"
-account_slugs: [String!]!,   "The id of an application."
-app_id: ID!,   "The amount of days to extend a trial period. Max: 365"
-duration_in_days: Int!,   "The id of a payment plan."
-plan_id: String!): BatchExtendTrialPeriod
+  batch_extend_trial_period(
+    "The accounts' slags. Max: 5"
+    account_slugs: [String!]!
+    "The id of an application."
+    app_id: ID!
+    "The amount of days to extend a trial period. Max: 365"
+    duration_in_days: Int!
+    "The id of a payment plan."
+    plan_id: String!
+  ): BatchExtendTrialPeriod
   "Change a column's properties"
-  change_column_metadata(  "The board's unique identifier."
-board_id: ID!,   "The column's unique identifier."
-column_id: String!,   "The property name of the column to be changed (title / description)."
-column_property: ColumnProperty,   "The new description of the column."
-value: String): Column
+  change_column_metadata(
+    "The board's unique identifier."
+    board_id: ID!
+    "The column's unique identifier."
+    column_id: String!
+    "The property name of the column to be changed (title / description)."
+    column_property: ColumnProperty
+    "The new description of the column."
+    value: String
+  ): Column
   "Change a column's title"
-  change_column_title(  "The board's unique identifier."
-board_id: ID!,   "The column's unique identifier."
-column_id: String!,   "The new title of the column."
-title: String!): Column
+  change_column_title(
+    "The board's unique identifier."
+    board_id: ID!
+    "The column's unique identifier."
+    column_id: String!
+    "The new title of the column."
+    title: String!
+  ): Column
   "Change an item's column value."
-  change_column_value(  "The board's unique identifier."
-board_id: ID!,   "The column's unique identifier."
-column_id: String!,   "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
-create_labels_if_missing: Boolean,   "The item's unique identifier."
-item_id: ID,   "The new value of the column."
-value: JSON!): Item
+  change_column_value(
+    "The board's unique identifier."
+    board_id: ID!
+    "The column's unique identifier."
+    column_id: String!
+    "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
+    create_labels_if_missing: Boolean
+    "The item's unique identifier."
+    item_id: ID
+    "The new value of the column."
+    value: JSON!
+  ): Item
   "Changes the column values of a specific item."
-  change_multiple_column_values(  "The board's unique identifier."
-board_id: ID!,   "The column values updates."
-column_values: JSON!,   "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
-create_labels_if_missing: Boolean,   "The item's unique identifier."
-item_id: ID): Item
+  change_multiple_column_values(
+    "The board's unique identifier."
+    board_id: ID!
+    "The column values updates."
+    column_values: JSON!
+    "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
+    create_labels_if_missing: Boolean
+    "The item's unique identifier."
+    item_id: ID
+  ): Item
   "Change an item's column with simple value."
-  change_simple_column_value(  "The board's unique identifier."
-board_id: ID!,   "The column's unique identifier."
-column_id: String!,   "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
-create_labels_if_missing: Boolean,   "The item's unique identifier."
-item_id: ID,   "The new simple value of the column (pass null to empty the column)."
-value: String): Item
+  change_simple_column_value(
+    "The board's unique identifier."
+    board_id: ID!
+    "The column's unique identifier."
+    column_id: String!
+    "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
+    create_labels_if_missing: Boolean
+    "The item's unique identifier."
+    item_id: ID
+    "The new simple value of the column (pass null to empty the column)."
+    value: String
+  ): Item
   "Clear an item's updates."
-  clear_item_updates(  "The item's unique identifier."
-item_id: ID!): Item
+  clear_item_updates("The item's unique identifier." item_id: ID!): Item
   "Get the complexity data of your mutations."
   complexity: Complexity
   "Create a new board."
-  create_board(  "The board's kind (public / private / share)"
-board_kind: BoardKind!,   "The board's name"
-board_name: String!,   "Optional board owner user ids"
-board_owner_ids: [ID!],   "Optional board owner team ids"
-board_owner_team_ids: [ID!],   "Optional board subscriber ids"
-board_subscriber_ids: [ID!],   "Optional list of subscriber team ids"
-board_subscriber_teams_ids: [ID!],   "Optional board's description"
-description: String,   "Optional flag to create an empty board (without any default items)"
-empty: Boolean = false,   "Optional board folder id"
-folder_id: ID,   "Optional board template id"
-template_id: ID,   "Optional workspace id"
-workspace_id: ID): Board
+  create_board(
+    "The board's kind (public / private / share)"
+    board_kind: BoardKind!
+    "The board's name"
+    board_name: String!
+    "Optional board owner user ids"
+    board_owner_ids: [ID!]
+    "Optional board owner team ids"
+    board_owner_team_ids: [ID!]
+    "Optional board subscriber ids"
+    board_subscriber_ids: [ID!]
+    "Optional list of subscriber team ids"
+    board_subscriber_teams_ids: [ID!]
+    "Optional board's description"
+    description: String
+    "Optional flag to create an empty board (without any default items)"
+    empty: Boolean = false
+    "Optional board folder id"
+    folder_id: ID
+    "Optional board template id"
+    template_id: ID
+    "Optional workspace id"
+    workspace_id: ID
+  ): Board
   "Create a new column in board."
-  create_column(  "The column's unique identifier after which the new column will be inserted."
-after_column_id: ID,   "The board's unique identifier."
-board_id: ID!,   "The type of column to create."
-column_type: ColumnType!,   "The new column's defaults."
-defaults: JSON,   "The new column's description."
-description: String,   "The column's user-specified unique identifier."
-id: String,   "The new column's title."
-title: String!): Column
+  create_column(
+    "The column's unique identifier after which the new column will be inserted."
+    after_column_id: ID
+    "The board's unique identifier."
+    board_id: ID!
+    "The type of column to create."
+    column_type: ColumnType!
+    "The new column's defaults."
+    defaults: JSON
+    "The new column's description."
+    description: String
+    "The column's user-specified unique identifier."
+    id: String
+    "The new column's title."
+    title: String!
+  ): Column
   "Create a new doc."
-  create_doc(  "new monday doc location"
-location: CreateDocInput!): Document
+  create_doc("new monday doc location" location: CreateDocInput!): Document
   "Create new document block"
-  create_doc_block(  "After which block to insert this one. If not provided, will be inserted first in the document"
-after_block_id: String,   "The block's content."
-content: JSON!,   "The doc's unique identifier."
-doc_id: ID!,   "The parent block id to append the created block under."
-parent_block_id: String,   "The block's content type."
-type: DocBlockContentType!): DocumentBlock
+  create_doc_block(
+    "After which block to insert this one. If not provided, will be inserted first in the document"
+    after_block_id: String
+    "The block's content."
+    content: JSON!
+    "The doc's unique identifier."
+    doc_id: ID!
+    "The parent block id to append the created block under."
+    parent_block_id: String
+    "The block's content type."
+    type: DocBlockContentType!
+  ): DocumentBlock
   "Creates a folder in a specific workspace."
-  create_folder(  "The folder's color."
-color: FolderColor,   "The folder's custom icon."
-custom_icon: FolderCustomIcon,   "The folder's font weight."
-font_weight: FolderFontWeight,   "The folder's name"
-name: String!,   "The folder's parent folder unique identifier."
-parent_folder_id: ID,   "The unique identifier of the workspace to create this folder in"
-workspace_id: ID): Folder
+  create_folder(
+    "The folder's color."
+    color: FolderColor
+    "The folder's custom icon."
+    custom_icon: FolderCustomIcon
+    "The folder's font weight."
+    font_weight: FolderFontWeight
+    "The folder's name"
+    name: String!
+    "The folder's parent folder unique identifier."
+    parent_folder_id: ID
+    "The unique identifier of the workspace to create this folder in"
+    workspace_id: ID
+  ): Folder
   "Creates a new group in a specific board."
-  create_group(  "The board's unique identifier."
-board_id: ID!,   "A hex representing the group's color"
-group_color: String,   "The name of the new group."
-group_name: String!,   "The group's position in the board. DEPRECATED! Replaced with relative position (position_relative_method, relative_to)"
-position: String,   "The position relative method to another group (before_at / after_at)"
-position_relative_method: PositionRelative,   "The group to set the position next to."
-relative_to: String): Group
+  create_group(
+    "The board's unique identifier."
+    board_id: ID!
+    "A hex representing the group's color"
+    group_color: String
+    "The name of the new group."
+    group_name: String!
+    "The group's position in the board. DEPRECATED! Replaced with relative position (position_relative_method, relative_to)"
+    position: String
+    "The position relative method to another group (before_at / after_at)"
+    position_relative_method: PositionRelative
+    "The group to set the position next to."
+    relative_to: String
+  ): Group
   "Create a new item."
-  create_item(  "The board's unique identifier."
-board_id: ID!,   "The column values of the new item."
-column_values: JSON,   "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
-create_labels_if_missing: Boolean,   "The group's unique identifier."
-group_id: String,   "The new item's name."
-item_name: String!,   "The position relative method to another item (before_at / after_at)"
-position_relative_method: PositionRelative,   "The item to set the position next to."
-relative_to: ID): Item
+  create_item(
+    "The board's unique identifier."
+    board_id: ID!
+    "The column values of the new item."
+    column_values: JSON
+    "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
+    create_labels_if_missing: Boolean
+    "The group's unique identifier."
+    group_id: String
+    "The new item's name."
+    item_name: String!
+    "The position relative method to another item (before_at / after_at)"
+    position_relative_method: PositionRelative
+    "The item to set the position next to."
+    relative_to: ID
+  ): Item
   "Create a new notification."
-  create_notification(  "The target's unique identifier."
-target_id: ID!,   "The target's type (Project / Post)"
-target_type: NotificationTargetType!,   "The notification text."
-text: String!,   "The user's unique identifier."
-user_id: ID!): Notification
+  create_notification(
+    "The target's unique identifier."
+    target_id: ID!
+    "The target's type (Project / Post)"
+    target_type: NotificationTargetType!
+    "The notification text."
+    text: String!
+    "The user's unique identifier."
+    user_id: ID!
+  ): Notification
   "Create a new tag or get it if it already exists."
-  create_or_get_tag(  "The private board id to create the tag at (not needed for public boards)"
-board_id: ID,   "The new tag's name."
-tag_name: String): Tag
+  create_or_get_tag(
+    "The private board id to create the tag at (not needed for public boards)"
+    board_id: ID
+    "The new tag's name."
+    tag_name: String
+  ): Tag
   "Create subitem."
-  create_subitem(  "The column values of the new item."
-column_values: JSON,   "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
-create_labels_if_missing: Boolean,   "The new item's name."
-item_name: String!,   "The parent item's unique identifier."
-parent_item_id: ID!): Item
+  create_subitem(
+    "The column values of the new item."
+    column_values: JSON
+    "Create Status/Dropdown labels if they're missing. (Requires permission to change board structure)"
+    create_labels_if_missing: Boolean
+    "The new item's name."
+    item_name: String!
+    "The parent item's unique identifier."
+    parent_item_id: ID!
+  ): Item
   "Create a new webhook."
-  create_webhook(  "The board's unique identifier."
-board_id: ID!,   "The webhook config"
-config: JSON,   "The event to listen to"
-event: WebhookEventType!,   "The webhook URL."
-url: String!): Webhook
+  create_webhook(
+    "The board's unique identifier."
+    board_id: ID!
+    "The webhook config"
+    config: JSON
+    "The event to listen to"
+    event: WebhookEventType!
+    "The webhook URL."
+    url: String!
+  ): Webhook
   "Create a new workspace."
-  create_workspace(  "The account product's id"
-account_product_id: ID,   "The Workspace's description"
-description: String,   "The workspace's kind (open / closed / template)"
-kind: WorkspaceKind!,   "The Workspace's name"
-name: String!): Workspace
+  create_workspace(
+    "The account product's id"
+    account_product_id: ID
+    "The Workspace's description"
+    description: String
+    "The workspace's kind (open / closed / template)"
+    kind: WorkspaceKind!
+    "The Workspace's name"
+    name: String!
+  ): Workspace
   "Delete a board."
-  delete_board(  "The board's unique identifier"
-board_id: ID!): Board
+  delete_board("The board's unique identifier" board_id: ID!): Board
   "Delete a column."
-  delete_column(  "The board's unique identifier."
-board_id: ID!,   "The column's unique identifier."
-column_id: String!): Column
+  delete_column(
+    "The board's unique identifier."
+    board_id: ID!
+    "The column's unique identifier."
+    column_id: String!
+  ): Column
   "Delete a document block"
-  delete_doc_block(  "The block's unique identifier."
-block_id: String!): DocumentBlockIdOnly
+  delete_doc_block("The block's unique identifier." block_id: String!): DocumentBlockIdOnly
   "Deletes a folder in a specific workspace."
-  delete_folder(  "The folder's unique identifier."
-folder_id: ID!): Folder
+  delete_folder("The folder's unique identifier." folder_id: ID!): Folder
   "Deletes a group in a specific board."
-  delete_group(  "The board's unique identifier."
-board_id: ID!,   "The group's unique identifier."
-group_id: String!): Group
+  delete_group(
+    "The board's unique identifier."
+    board_id: ID!
+    "The group's unique identifier."
+    group_id: String!
+  ): Group
   "Delete an item."
-  delete_item(  "The item's unique identifier."
-item_id: ID): Item
+  delete_item("The item's unique identifier." item_id: ID): Item
   "Remove subscribers from the board."
-  delete_subscribers_from_board(  "The board's unique identifier."
-board_id: ID!,   "User ids to unsubscribe from a board"
-user_ids: [ID!]!): [User]
+  delete_subscribers_from_board(
+    "The board's unique identifier."
+    board_id: ID!
+    "User ids to unsubscribe from a board"
+    user_ids: [ID!]!
+  ): [User]
   "Remove team subscribers from the board."
-  delete_teams_from_board(  "The board's unique identifier"
-board_id: ID!,   "Team ids to unsubscribe from a workspace"
-team_ids: [ID!]!): [Team]
+  delete_teams_from_board(
+    "The board's unique identifier"
+    board_id: ID!
+    "Team ids to unsubscribe from a workspace"
+    team_ids: [ID!]!
+  ): [Team]
   "Delete teams from a workspace."
-  delete_teams_from_workspace(  "Team ids to unsubscribe from a workspace"
-team_ids: [ID!]!,   "The workspace's unique identifier."
-workspace_id: ID!): [Team]
+  delete_teams_from_workspace(
+    "Team ids to unsubscribe from a workspace"
+    team_ids: [ID!]!
+    "The workspace's unique identifier."
+    workspace_id: ID!
+  ): [Team]
   "Delete users from a workspace."
-  delete_users_from_workspace(  "User ids to unsubscribe from a workspace"
-user_ids: [ID!]!,   "The workspace's unique identifier."
-workspace_id: ID!): [User]
+  delete_users_from_workspace(
+    "User ids to unsubscribe from a workspace"
+    user_ids: [ID!]!
+    "The workspace's unique identifier."
+    workspace_id: ID!
+  ): [User]
   "Delete a new webhook."
-  delete_webhook(  "The webhook's unique identifier."
-id: ID!): Webhook
+  delete_webhook("The webhook's unique identifier." id: ID!): Webhook
   "Delete workspace."
-  delete_workspace(  "The workspace's unique identifier"
-workspace_id: ID!): Workspace
+  delete_workspace("The workspace's unique identifier" workspace_id: ID!): Workspace
   "Duplicate a board."
-  duplicate_board(  "The board's unique identifier."
-board_id: ID!,   "Optional the new board's name. If omitted then automatically generated"
-board_name: String,   "The duplication type."
-duplicate_type: DuplicateBoardType!,   "Optional destination folder in destination workspace. Defaults to the original board folder."
-folder_id: ID,   "Duplicate the subscribers to the new board. Defaults to false."
-keep_subscribers: Boolean,   "Optional destination workspace. Defaults to the original board workspace."
-workspace_id: ID): BoardDuplication
+  duplicate_board(
+    "The board's unique identifier."
+    board_id: ID!
+    "Optional the new board's name. If omitted then automatically generated"
+    board_name: String
+    "The duplication type."
+    duplicate_type: DuplicateBoardType!
+    "Optional destination folder in destination workspace. Defaults to the original board folder."
+    folder_id: ID
+    "Duplicate the subscribers to the new board. Defaults to false."
+    keep_subscribers: Boolean
+    "Optional destination workspace. Defaults to the original board workspace."
+    workspace_id: ID
+  ): BoardDuplication
   "Duplicate a group."
-  duplicate_group(  "Should the new group be added to the top."
-add_to_top: Boolean,   "The board's unique identifier."
-board_id: ID!,   "The group's unique identifier."
-group_id: String!,   "The group's title."
-group_title: String): Group
+  duplicate_group(
+    "Should the new group be added to the top."
+    add_to_top: Boolean
+    "The board's unique identifier."
+    board_id: ID!
+    "The group's unique identifier."
+    group_id: String!
+    "The group's title."
+    group_title: String
+  ): Group
   "Duplicate an item."
-  duplicate_item(  "The board's unique identifier."
-board_id: ID!,   "The item's unique identifier. *Required"
-item_id: ID,   "Duplicate with the item's updates."
-with_updates: Boolean): Item
+  duplicate_item(
+    "The board's unique identifier."
+    board_id: ID!
+    "The item's unique identifier. *Required"
+    item_id: ID
+    "Duplicate with the item's updates."
+    with_updates: Boolean
+  ): Item
   "Increase operations counter"
-  increase_app_subscription_operations(  "Must be positive number."
-increment_by: Int = 1,   "Operation name. A string of up to 14 characters containing alphanumeric characters and the symbols -_"
-kind: String = "global"): AppSubscriptionOperationsCounter
+  increase_app_subscription_operations(
+    "Must be positive number."
+    increment_by: Int = 1
+    "Operation name. A string of up to 14 characters containing alphanumeric characters and the symbols -_"
+    kind: String = "global"
+  ): AppSubscriptionOperationsCounter
   "Move an item to a different board."
-  move_item_to_board(  "The unique identifier of a target board."
-board_id: ID!,   "Mapping of columns between the original board and target board"
-columns_mapping: [ColumnMappingInput!],   "The unique identifier of a target group."
-group_id: ID!,   "The unique identifier of an item to move."
-item_id: ID!,   "Mapping of subitem columns between the original board and target board"
-subitems_columns_mapping: [ColumnMappingInput!]): Item
+  move_item_to_board(
+    "The unique identifier of a target board."
+    board_id: ID!
+    "Mapping of columns between the original board and target board"
+    columns_mapping: [ColumnMappingInput!]
+    "The unique identifier of a target group."
+    group_id: ID!
+    "The unique identifier of an item to move."
+    item_id: ID!
+    "Mapping of subitem columns between the original board and target board"
+    subitems_columns_mapping: [ColumnMappingInput!]
+  ): Item
   "Move an item to a different group."
-  move_item_to_group(  "The group's unique identifier."
-group_id: String!,   "The item's unique identifier."
-item_id: ID): Item
+  move_item_to_group(
+    "The group's unique identifier."
+    group_id: String!
+    "The item's unique identifier."
+    item_id: ID
+  ): Item
   "Remove mock app subscription for the current account"
-  remove_mock_app_subscription(  "The app id of the app to remove the mocked subscription for."
-app_id: ID!,   "The last 10 characters of the app's signing secret."
-partial_signing_secret: String!): AppSubscription
+  remove_mock_app_subscription(
+    "The app id of the app to remove the mocked subscription for."
+    app_id: ID!
+    "The last 10 characters of the app's signing secret."
+    partial_signing_secret: String!
+  ): AppSubscription
   "Remove users from team."
-  remove_users_from_team(  "The team's unique identifier."
-team_id: ID!,   "User ids to add to/remove from the team"
-user_ids: [ID!]!): ChangeTeamMembershipsResult
+  remove_users_from_team(
+    "The team's unique identifier."
+    team_id: ID!
+    "User ids to add to/remove from the team"
+    user_ids: [ID!]!
+  ): ChangeTeamMembershipsResult
   "Set mock app subscription for the current account"
-  set_mock_app_subscription(  "The app id of the app to mock subscription for."
-app_id: ID!,   "Billing period [monthly/yearly]"
-billing_period: String,   "Is the subscription a trial"
-is_trial: Boolean,   "Maximum number of units for the mocked plan"
-max_units: Int,   "The last 10 characters of the app's signing secret."
-partial_signing_secret: String!,   "The plan id for the mocked plan"
-plan_id: String,   "Pricing plans version"
-pricing_version: Int,   "The subscription renewal date"
-renewal_date: Date): AppSubscription
+  set_mock_app_subscription(
+    "The app id of the app to mock subscription for."
+    app_id: ID!
+    "Billing period [monthly/yearly]"
+    billing_period: String
+    "Is the subscription a trial"
+    is_trial: Boolean
+    "Maximum number of units for the mocked plan"
+    max_units: Int
+    "The last 10 characters of the app's signing secret."
+    partial_signing_secret: String!
+    "The plan id for the mocked plan"
+    plan_id: String
+    "Pricing plans version"
+    pricing_version: Int
+    "The subscription renewal date"
+    renewal_date: Date
+  ): AppSubscription
   "Update item column value by existing assets"
-  update_assets_on_item(  "The board's unique identifier."
-board_id: ID!,   "The column's unique identifier."
-column_id: String!,   "Array of files values."
-files: [FileInput!]!,   "The item's unique identifier."
-item_id: ID!): Item
+  update_assets_on_item(
+    "The board's unique identifier."
+    board_id: ID!
+    "The column's unique identifier."
+    column_id: String!
+    "Array of files values."
+    files: [FileInput!]!
+    "The item's unique identifier."
+    item_id: ID!
+  ): Item
   "Update Board attribute."
-  update_board(  "The board's attribute to update (name / description / communication / item_nickname)"
-board_attribute: BoardAttributes!,   "The board's unique identifier"
-board_id: ID!,   "The new attribute value."
-new_value: String!): JSON
+  update_board(
+    "The board's attribute to update (name / description / communication / item_nickname)"
+    board_attribute: BoardAttributes!
+    "The board's unique identifier"
+    board_id: ID!
+    "The new attribute value."
+    new_value: String!
+  ): JSON
   "Update a document block"
-  update_doc_block(  "The block's unique identifier."
-block_id: String!,   "The block's content."
-content: JSON!): DocumentBlock
+  update_doc_block(
+    "The block's unique identifier."
+    block_id: String!
+    "The block's content."
+    content: JSON!
+  ): DocumentBlock
   "Updates a folder."
-  update_folder(  "The folder's color."
-color: FolderColor,   "The folder's custom icon."
-custom_icon: FolderCustomIcon,   "The folder's unique identifier"
-folder_id: ID!,   "The folder's font weight."
-font_weight: FolderFontWeight,   "The folder's name"
-name: String,   "The folder's parent folder."
-parent_folder_id: ID): Folder
+  update_folder(
+    "The folder's color."
+    color: FolderColor
+    "The folder's custom icon."
+    custom_icon: FolderCustomIcon
+    "The folder's unique identifier"
+    folder_id: ID!
+    "The folder's font weight."
+    font_weight: FolderFontWeight
+    "The folder's name"
+    name: String
+    "The folder's parent folder."
+    parent_folder_id: ID
+  ): Folder
   "Update an existing group."
-  update_group(  "The board's unique identifier."
-board_id: ID!,   "The groups's attribute to update (title / color / position / relative_position_after / relative_position_before)"
-group_attribute: GroupAttributes!,   "The Group's unique identifier."
-group_id: String!,   "The new attribute value."
-new_value: String!): Group
+  update_group(
+    "The board's unique identifier."
+    board_id: ID!
+    "The groups's attribute to update (title / color / position / relative_position_after / relative_position_before)"
+    group_attribute: GroupAttributes!
+    "The Group's unique identifier."
+    group_id: String!
+    "The new attribute value."
+    new_value: String!
+  ): Group
   "Update an existing workspace."
-  update_workspace(  "The attributes of the workspace to update"
-attributes: UpdateWorkspaceAttributesInput!,   "The workspace ID."
-id: ID): Workspace
+  update_workspace(
+    "The attributes of the workspace to update"
+    attributes: UpdateWorkspaceAttributesInput!
+    "The workspace ID."
+    id: ID
+  ): Workspace
   "Use a template"
-  use_template(  "The board's kind (public / private / share)"
-board_kind: BoardKind,   "Optional board owner user ids"
-board_owner_ids: [Int],   "Optional board owner team ids"
-board_owner_team_ids: [Int],   "Optional board subscriber ids"
-board_subscriber_ids: [Int],   "Optional list of subscriber team ids"
-board_subscriber_teams_ids: [Int],   "The callback URL to send the workspace, boards and dashboards IDs result, after its completed in the background"
-callback_url_on_complete: String,   "The folder ID to duplicate the template to."
-destination_folder_id: Int,   "The folder name to duplicate the template to, in case of multiple boards template"
-destination_folder_name: String,   "The name of the instance"
-destination_name: String,   "The workspace ID to duplicate the template to, If not defined, it will be created in Main Workspace"
-destination_workspace_id: Int,   "Skips target folder creation in multiple entities templates"
-skip_target_folder_creation: Boolean,   "Optional adding extra options"
-solution_extra_options: JSON,   "The template ID"
-template_id: Int!): Template
+  use_template(
+    "The board's kind (public / private / share)"
+    board_kind: BoardKind
+    "Optional board owner user ids"
+    board_owner_ids: [Int]
+    "Optional board owner team ids"
+    board_owner_team_ids: [Int]
+    "Optional board subscriber ids"
+    board_subscriber_ids: [Int]
+    "Optional list of subscriber team ids"
+    board_subscriber_teams_ids: [Int]
+    "The callback URL to send the workspace, boards and dashboards IDs result, after its completed in the background"
+    callback_url_on_complete: String
+    "The folder ID to duplicate the template to."
+    destination_folder_id: Int
+    "The folder name to duplicate the template to, in case of multiple boards template"
+    destination_folder_name: String
+    "The name of the instance"
+    destination_name: String
+    "The workspace ID to duplicate the template to, If not defined, it will be created in Main Workspace"
+    destination_workspace_id: Int
+    "Skips target folder creation in multiple entities templates"
+    skip_target_folder_creation: Boolean
+    "Optional adding extra options"
+    solution_extra_options: JSON
+    "The template ID"
+    template_id: Int!
+  ): Template
   "Update the dependency column for a specific pulse"
-  update_dependency_column(boardId: String!, pulseId: String!, value: DependencyValueInput!, columnId: String!,   "Optional new date for the successor node (or one of its descendants). When provided, updates the successor date and all predecessor edge lags."
-successor_new_date: TimelineDateInput): JSON!
+  update_dependency_column(
+    boardId: String!
+    pulseId: String!
+    value: DependencyValueInput!
+    columnId: String!
+    "Optional new date for the successor node (or one of its descendants). When provided, updates the successor date and all predecessor edge lags."
+    successor_new_date: TimelineDateInput
+  ): JSON!
   "Batch update the dependency column values in a board. Limited to 50 items per batch."
-  batch_update_dependency_column(boardId: String!, columnId: String!,   "The list of pulses with their dependency column values to update"
-values: [DependencyPulseValueInput!]!): JSON!
+  batch_update_dependency_column(
+    boardId: String!
+    columnId: String!
+    "The list of pulses with their dependency column values to update"
+    values: [DependencyPulseValueInput!]!
+  ): JSON!
   "Creates a new team."
   create_team(input: CreateTeamAttributesInput!, options: CreateTeamOptionsInput): Team
   "Activates the specified users."
-  activate_users(  "The ids of the users to activate. (Limit: 200)"
-user_ids: [ID!]!): ActivateUsersResult
+  activate_users(
+    "The ids of the users to activate. (Limit: 200)"
+    user_ids: [ID!]!
+  ): ActivateUsersResult
   "Deactivates the specified users."
-  deactivate_users(  "The ids of the users to deactivate. (Limit: 200)"
-user_ids: [ID!]!): DeactivateUsersResult
+  deactivate_users(
+    "The ids of the users to deactivate. (Limit: 200)"
+    user_ids: [ID!]!
+  ): DeactivateUsersResult
   "Deletes the specified team."
-  delete_team(  "The team to be deleted."
-team_id: ID!): Team
+  delete_team("The team to be deleted." team_id: ID!): Team
   "Updates the role of the specified users."
-  update_users_role(  "The ids of the users to update. (Limit: 200)"
-user_ids: [ID!]!,   "The base role name (e.g. admin, member, etc.)"
-new_role: BaseRoleName,   "The ID of a custom role"
-role_id: ID): UpdateUsersRoleResult
+  update_users_role(
+    "The ids of the users to update. (Limit: 200)"
+    user_ids: [ID!]!
+    "The base role name (e.g. admin, member, etc.)"
+    new_role: BaseRoleName
+    "The ID of a custom role"
+    role_id: ID
+  ): UpdateUsersRoleResult
   "Assigns the specified users as owners of the specified team."
-  assign_team_owners(  "The team identifier."
-team_id: ID!,   "The user identifiers (max 200)"
-user_ids: [ID!]!): AssignTeamOwnersResult
+  assign_team_owners(
+    "The team identifier."
+    team_id: ID!
+    "The user identifiers (max 200)"
+    user_ids: [ID!]!
+  ): AssignTeamOwnersResult
   "Removes the specified users as owners of the specified team."
-  remove_team_owners(  "The team identifier."
-team_id: ID!,   "The user identifiers (max 200)"
-user_ids: [ID!]!): RemoveTeamOwnersResult
+  remove_team_owners(
+    "The team identifier."
+    team_id: ID!
+    "The user identifiers (max 200)"
+    user_ids: [ID!]!
+  ): RemoveTeamOwnersResult
   "Updates the email domain for the specified users."
   update_email_domain(input: UpdateEmailDomainAttributesInput!): UpdateEmailDomainResult
   "Updates attributes for users."
-  update_multiple_users(  "List of user updates, each containing an ID and attribute updates."
-user_updates: [UserUpdateInput!]!,   "Whether to bypass email confirmation for claimed domains."
-bypass_confirmation_for_claimed_domains: Boolean): UpdateUserAttributesResult
+  update_multiple_users(
+    "List of user updates, each containing an ID and attribute updates."
+    user_updates: [UserUpdateInput!]!
+    "Whether to bypass email confirmation for claimed domains."
+    bypass_confirmation_for_claimed_domains: Boolean
+  ): UpdateUserAttributesResult
   "Invite users to the account."
-  invite_users(  "The emails of the users to invite."
-emails: [String!]!,   "The new role of the users."
-user_role: UserRole,   "The product to invite the users to"
-product: Product): InviteUsersResult
-  delete_marketplace_app_discount(  "The id of an app"
-app_id: ID!,   "Slug of an account"
-account_slug: String!): DeleteMarketplaceAppDiscountResult!
-  grant_marketplace_app_discount(  "The id of an app"
-app_id: ID!,   "Slug of an account"
-account_slug: String!, data: GrantMarketplaceAppDiscountData!): GrantMarketplaceAppDiscountResult!
-  like_update(  "The update identifier."
-update_id: ID!,   "The reaction type."
-reaction_type: String): Update
-  unlike_update(  "The update identifier."
-update_id: ID!): Update!
-  delete_update(  "The update's unique identifier."
-id: ID!): Update
-  edit_update(  "The update's unique identifier."
-id: ID!,   "The update text."
-body: String!): Update!
-  pin_to_top(  "The update's unique identifier."
-id: ID!,   "The item unique identifier."
-item_id: ID): Update!
-  unpin_from_top(  "The update's unique identifier."
-id: ID!,   "The item unique identifier."
-item_id: ID): Update!
-  create_update(  "The update text. Do not use @ to mention users, use the mentions field instead (if available)."
-body: String!,   "The item's unique identifier on which the update will be created on. No need to set if you are using parent_id for replying to a post."
-item_id: ID,   "The parent post identifier. Use this to reply to a post."
-parent_id: ID): Update
-  create_timeline_item(  "The item the timeline item will be created in."
-item_id: ID!,   "The user who created the timeline item. Only for account admins."
-user_id: Int,   "The title of the timeline item."
-title: String!,   "The creation time of the event."
-timestamp: ISO8601DateTime!, summary: String, content: String,   "Location field value"
-location: String,   "Phone number field value"
-phone: String,   "URL field value"
-url: String,   "The start and end time of the new timeline item."
-time_range: TimelineItemTimeRange,   "The id of the custom activity of the timeline item."
-custom_activity_id: String!): TimelineItem
-  delete_timeline_item(  "The id of the timeline item to delete"
-id: String!): TimelineItem
-  create_custom_activity(  "The name of the custom activity"
-name: String!,   "The icon of the custom activity"
-icon_id: CustomActivityIcon!,   "The color of the custom activity"
-color: CustomActivityColor!): CustomActivity
-  delete_custom_activity(  "The id of the custom activity"
-id: String!): CustomActivity
+  invite_users(
+    "The emails of the users to invite."
+    emails: [String!]!
+    "The new role of the users."
+    user_role: UserRole
+    "The product to invite the users to"
+    product: Product
+  ): InviteUsersResult
+  delete_marketplace_app_discount(
+    "The id of an app"
+    app_id: ID!
+    "Slug of an account"
+    account_slug: String!
+  ): DeleteMarketplaceAppDiscountResult!
+  grant_marketplace_app_discount(
+    "The id of an app"
+    app_id: ID!
+    "Slug of an account"
+    account_slug: String!
+    data: GrantMarketplaceAppDiscountData!
+  ): GrantMarketplaceAppDiscountResult!
+  like_update(
+    "The update identifier."
+    update_id: ID!
+    "The reaction type."
+    reaction_type: String
+  ): Update
+  unlike_update("The update identifier." update_id: ID!): Update!
+  delete_update("The update's unique identifier." id: ID!): Update
+  edit_update("The update's unique identifier." id: ID!, "The update text." body: String!): Update!
+  pin_to_top(
+    "The update's unique identifier."
+    id: ID!
+    "The item unique identifier."
+    item_id: ID
+  ): Update!
+  unpin_from_top(
+    "The update's unique identifier."
+    id: ID!
+    "The item unique identifier."
+    item_id: ID
+  ): Update!
+  create_update(
+    "The update text. Do not use @ to mention users, use the mentions field instead (if available)."
+    body: String!
+    "The item's unique identifier on which the update will be created on. No need to set if you are using parent_id for replying to a post."
+    item_id: ID
+    "The parent post identifier. Use this to reply to a post."
+    parent_id: ID
+  ): Update
+  create_timeline_item(
+    "The item the timeline item will be created in."
+    item_id: ID!
+    "The user who created the timeline item. Only for account admins."
+    user_id: Int
+    "The title of the timeline item."
+    title: String!
+    "The creation time of the event."
+    timestamp: ISO8601DateTime!
+    summary: String
+    content: String
+    "Location field value"
+    location: String
+    "Phone number field value"
+    phone: String
+    "URL field value"
+    url: String
+    "The start and end time of the new timeline item."
+    time_range: TimelineItemTimeRange
+    "The id of the custom activity of the timeline item."
+    custom_activity_id: String!
+  ): TimelineItem
+  delete_timeline_item("The id of the timeline item to delete" id: String!): TimelineItem
+  create_custom_activity(
+    "The name of the custom activity"
+    name: String!
+    "The icon of the custom activity"
+    icon_id: CustomActivityIcon!
+    "The color of the custom activity"
+    color: CustomActivityColor!
+  ): CustomActivity
+  delete_custom_activity("The id of the custom activity" id: String!): CustomActivity
   "Create managed column of type dropdown mutation."
-  create_dropdown_managed_column(  "The column title."
-title: String!,   "The column description."
-description: String, settings: CreateDropdownColumnSettingsInput): DropdownManagedColumn
+  create_dropdown_managed_column(
+    "The column title."
+    title: String!
+    "The column description."
+    description: String
+    settings: CreateDropdownColumnSettingsInput
+  ): DropdownManagedColumn
   "Create managed column of type status mutation."
-  create_status_managed_column(  "The column title."
-title: String!,   "The column description."
-description: String, settings: CreateStatusColumnSettingsInput): StatusManagedColumn
+  create_status_managed_column(
+    "The column title."
+    title: String!
+    "The column description."
+    description: String
+    settings: CreateStatusColumnSettingsInput
+  ): StatusManagedColumn
   "Update managed column of type dropdown mutation."
-  update_dropdown_managed_column(  "The column id."
-id: String!,   "The column title."
-title: String,   "The column description."
-description: String, settings: UpdateDropdownColumnSettingsInput,   "The column revision."
-revision: Int!): DropdownManagedColumn
+  update_dropdown_managed_column(
+    "The column id."
+    id: String!
+    "The column title."
+    title: String
+    "The column description."
+    description: String
+    settings: UpdateDropdownColumnSettingsInput
+    "The column revision."
+    revision: Int!
+  ): DropdownManagedColumn
   "Update managed column of type status mutation."
-  update_status_managed_column(  "The column id."
-id: String!,   "The column title."
-title: String,   "The column description."
-description: String, settings: UpdateStatusColumnSettingsInput,   "The column revision."
-revision: Int!): StatusManagedColumn
+  update_status_managed_column(
+    "The column id."
+    id: String!
+    "The column title."
+    title: String
+    "The column description."
+    description: String
+    settings: UpdateStatusColumnSettingsInput
+    "The column revision."
+    revision: Int!
+  ): StatusManagedColumn
   "Activate managed column mutation."
-  activate_managed_column(  "The column id."
-id: String!): ManagedColumn
+  activate_managed_column("The column id." id: String!): ManagedColumn
   "Deactivate managed column mutation."
-  deactivate_managed_column(  "The column id."
-id: String!): ManagedColumn
+  deactivate_managed_column("The column id." id: String!): ManagedColumn
   "Delete managed column mutation."
-  delete_managed_column(  "The column id."
-id: String!): ManagedColumn
+  delete_managed_column("The column id." id: String!): ManagedColumn
 }
 
 "The notice-box's own ID must be captured.  Every block that should appear inside it must be created with parentBlockId = that ID (and can still use afterBlockId for ordering among siblings)."
@@ -1786,9 +2117,12 @@ type DataView {
 "An item's description, resolved by the monolith from the item id."
 type ItemDescription {
   "The item's content blocks"
-  blocks(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [DocumentBlock]
+  blocks(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [DocumentBlock]
   "The description's unique identifier."
   id: ID
 }
@@ -2143,23 +2477,35 @@ type Board {
   The board log events. Starting from version 2027-01, this API will change: it
   will include more entities and will be capped to events from the last 90 days.
   """
-  activity_logs(  "Column ids to filter"
-column_ids: [String],   "From timestamp (ISO8601)"
-from: ISO8601DateTime,   "Group ids to filter"
-group_ids: [String],   "Item id to filter"
-item_ids: [ID!],   "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1,   "To timestamp (ISO8601)"
-to: ISO8601DateTime,   "User ids to filter."
-user_ids: [ID!]): [ActivityLogType]
+  activity_logs(
+    "Column ids to filter"
+    column_ids: [String]
+    "From timestamp (ISO8601)"
+    from: ISO8601DateTime
+    "Group ids to filter"
+    group_ids: [String]
+    "Item id to filter"
+    item_ids: [ID!]
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "To timestamp (ISO8601)"
+    to: ISO8601DateTime
+    "User ids to filter."
+    user_ids: [ID!]
+  ): [ActivityLogType]
   "The board's folder unique identifier."
   board_folder_id: ID
   "The board's kind (public / private / share)."
   board_kind: BoardKind!
   "The board's visible columns."
-  columns(  "A list of column unique identifiers."
-ids: [String],   "A list of column types."
-types: [ColumnType!]): [Column]
+  columns(
+    "A list of column unique identifiers."
+    ids: [String]
+    "A list of column types."
+    types: [ColumnType!]
+  ): [Column]
   "The board's columns namespace."
   columns_namespace: String
   "Get the board communication value - typically meeting ID"
@@ -2169,8 +2515,7 @@ types: [ColumnType!]): [Column]
   "The board's description."
   description: String
   "The board's visible groups."
-  groups(  "A list of group unique identifiers."
-ids: [String]): [Group]
+  groups("A list of group unique identifiers." ids: [String]): [Group]
   "The Board's item nickname, one of a predefined set of values, or a custom user value"
   item_terminology: String
   "The number of items on the board"
@@ -2178,23 +2523,30 @@ ids: [String]): [Group]
   "The maximum number of items this board can have"
   items_limit: Int
   "The board's items (rows)."
-  items_page(  """
-  An opaque token representing the position in the result set from which to
-  resume fetching items. Use this to paginate through large result sets.
-  """
-cursor: String,   """
-  The maximum number of items to fetch in a single request. Use this to
-  control the size of the result set and manage pagination. Maximum: 500.
-  """
-limit: Int! = 25,   """
-  A set of parameters to filter, sort, and control the scope of the items
-  query. Use this to customize the results based on specific criteria.
-  """
-query_params: ItemsQuery): ItemsResponse!
+  items_page(
+    """
+    An opaque token representing the position in the result set from which to
+    resume fetching items. Use this to paginate through large result sets.
+    """
+    cursor: String
+    """
+    The maximum number of items to fetch in a single request. Use this to
+    control the size of the result set and manage pagination. Maximum: 500.
+    """
+    limit: Int! = 25
+    """
+    A set of parameters to filter, sort, and control the scope of the items
+    query. Use this to customize the results based on specific criteria.
+    """
+    query_params: ItemsQuery
+  ): ItemsResponse!
   "The board's name."
   name: String!
   "The owner of the board."
-  owner: User! @deprecated(reason: "This field returned creator of the board. Please use 'creator' or 'owners' fields instead.")
+  owner: User!
+    @deprecated(
+      reason: "This field returned creator of the board. Please use 'creator' or 'owners' fields instead."
+    )
   "List of user board owners"
   owners: [User]!
   "The board's permissions."
@@ -2206,13 +2558,19 @@ query_params: ItemsQuery): ItemsResponse!
   "The board's specific tags."
   tags: [Tag]
   "List of team board owners"
-  team_owners(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [Team!]
+  team_owners(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [Team!]
   "The board's team subscribers."
-  team_subscribers(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [Team!]
+  team_subscribers(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [Team!]
   "The top group at this board."
   top_group: Group!
   "The board object type."
@@ -2222,18 +2580,25 @@ page: Int = 1): [Team!]
   "The Board's url"
   url: String!
   "The board's views."
-  views(  "A list of view unique identifiers."
-ids: [ID!],   "The view's type"
-type: String): [BoardView]
+  views(
+    "A list of view unique identifiers."
+    ids: [ID!]
+    "The view's type"
+    type: String
+  ): [BoardView]
   "The workspace that contains this board (null for main workspace)."
   workspace: Workspace
   "The board's workspace unique identifier (null for main workspace)."
   workspace_id: ID
   "The board's updates."
-  updates(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1,   "A list of items unique identifiers."
-ids: [ID!]): [Update!]
+  updates(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "A list of items unique identifiers."
+    ids: [ID!]
+  ): [Update!]
 }
 
 "The board kinds available."
@@ -2306,140 +2671,213 @@ type CreateProjectResult {
 "Root query type for the Dependencies service"
 type Query {
   "Get board candidates based on workspace and usage type"
-  board_candidates(  "The workspace ID to get boards from"
-workspaceId: String!,   "The usage type for filtering boards"
-usageType: BoardUsage!): [Board!]
+  board_candidates(
+    "The workspace ID to get boards from"
+    workspaceId: String!
+    "The usage type for filtering boards"
+    usageType: BoardUsage!
+  ): [Board!]
   "Get the connected account's information."
   account: Account
   "Get a collection of installs of an app."
-  app_installs(  "The id of an account to filter app installs by."
-account_id: ID,   "The id of an application."
-app_id: ID!,   "Number of items to get, the default is 25. Max: 100"
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [AppInstall]
+  app_installs(
+    "The id of an account to filter app installs by."
+    account_id: ID
+    "The id of an application."
+    app_id: ID!
+    "Number of items to get, the default is 25. Max: 100"
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [AppInstall]
   "Get the current app subscription. Note: This query does not work in the playground"
   app_subscription: [AppSubscription]
   "Get operations counter current value"
-  app_subscription_operations(  "Operation name. A string of up to 14 characters containing alphanumeric characters and the symbols -_"
-kind: String = "global"): AppSubscriptionOperationsCounter
+  app_subscription_operations(
+    "Operation name. A string of up to 14 characters containing alphanumeric characters and the symbols -_"
+    kind: String = "global"
+  ): AppSubscriptionOperationsCounter
   "Get apps monetization information for an account"
   apps_monetization_info: AppsMonetizationInfo
   "Get apps monetization status for an account"
   apps_monetization_status: AppMonetizationStatus
   "Get a collection of assets by ids."
-  assets(  "Ids of the assets/files you want to get"
-ids: [ID!]!): [Asset]
+  assets("Ids of the assets/files you want to get" ids: [ID!]!): [Asset]
   "Get a collection of boards."
-  boards(  "The board's kind (public / private / share)"
-board_kind: BoardKind,   "A list of boards unique identifiers."
-ids: [ID!],   "Boolean that brings the latest data"
-latest: Boolean,   "Number of items to get, the default is 25."
-limit: Int = 25,   "Property to order by (created_at / used_at)."
-order_by: BoardsOrderBy,   "Page number to get, starting at 1."
-page: Int = 1,   "The state of the board (all / active / archived / deleted), the default is active."
-state: State = active,   "A list of workspace ids the boards are contained in."
-workspace_ids: [ID]): [Board]
+  boards(
+    "The board's kind (public / private / share)"
+    board_kind: BoardKind
+    "A list of boards unique identifiers."
+    ids: [ID!]
+    "Boolean that brings the latest data"
+    latest: Boolean
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Property to order by (created_at / used_at)."
+    order_by: BoardsOrderBy
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "The state of the board (all / active / archived / deleted), the default is active."
+    state: State = active
+    "A list of workspace ids the boards are contained in."
+    workspace_ids: [ID]
+  ): [Board]
   "Get the complexity data of your queries."
   complexity: Complexity
   "Get a collection of docs."
-  docs(  "A list of document unique identifiers."
-ids: [ID!],   "Number of items to get, the default is 25."
-limit: Int = 25,   "A list of associated board or object’s unique identifier."
-object_ids: [ID!],   "Property to order by (created_at / used_at)."
-order_by: DocsOrderBy,   "Page number to get, starting at 1."
-page: Int = 1,   "A list of workspace ids the documents are contained in."
-workspace_ids: [ID]): [Document]
+  docs(
+    "A list of document unique identifiers."
+    ids: [ID!]
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "A list of associated board or object’s unique identifier."
+    object_ids: [ID!]
+    "Property to order by (created_at / used_at)."
+    order_by: DocsOrderBy
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "A list of workspace ids the documents are contained in."
+    workspace_ids: [ID]
+  ): [Document]
   "Get a collection of folders. Note: This query won't return folders from closed workspaces to which you are not subscribed"
-  folders(  "A list of folders unique identifiers."
-ids: [ID!],   "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1,   "A list of workspace unique identifiers to filter folders by workspaces. (pass null to include Main Workspace)"
-workspace_ids: [ID]): [Folder]
+  folders(
+    "A list of folders unique identifiers."
+    ids: [ID!]
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "A list of workspace unique identifiers to filter folders by workspaces. (pass null to include Main Workspace)"
+    workspace_ids: [ID]
+  ): [Folder]
   "Get a collection of items."
-  items(  "Excludes items that are inactive, deleted or belong to deleted items"
-exclude_nonactive: Boolean,   "A list of items unique identifiers."
-ids: [ID!],   "Number of items to get, the default is 25."
-limit: Int = 25,   "Get the recently created items at the top of the list"
-newest_first: Boolean,   "Page number to get, starting at 1."
-page: Int = 1): [Item]
+  items(
+    "Excludes items that are inactive, deleted or belong to deleted items"
+    exclude_nonactive: Boolean
+    "A list of items unique identifiers."
+    ids: [ID!]
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Get the recently created items at the top of the list"
+    newest_first: Boolean
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [Item]
   "Search items by multiple columns and values."
-  items_page_by_column_values(  "The board's unique identifier."
-board_id: ID!,   "One or more columns, and their values to search items by."
-columns: [ItemsPageByColumnValuesQuery!],   """
-  An opaque token representing the position in the result set from which to
-  resume fetching items. Use this to paginate through large result sets.
-  """
-cursor: String,   """
-  The maximum number of items to fetch in a single request. Use this to
-  control the size of the result set and manage pagination. Maximum: 500.
-  """
-limit: Int! = 25): ItemsResponse!
+  items_page_by_column_values(
+    "The board's unique identifier."
+    board_id: ID!
+    "One or more columns, and their values to search items by."
+    columns: [ItemsPageByColumnValuesQuery!]
+    """
+    An opaque token representing the position in the result set from which to
+    resume fetching items. Use this to paginate through large result sets.
+    """
+    cursor: String
+    """
+    The maximum number of items to fetch in a single request. Use this to
+    control the size of the result set and manage pagination. Maximum: 500.
+    """
+    limit: Int! = 25
+  ): ItemsResponse!
   "Get the connected user's information."
   me: User
   "Get next pages of board's items (rows) by cursor."
-  next_items_page(  """
-  An opaque token representing the position in the result set from which to
-  resume fetching items. Use this to paginate through large result sets.
-  """
-cursor: String!,   """
-  The maximum number of items to fetch in a single request. Use this to
-  control the size of the result set and manage pagination. Maximum: 500.
-  """
-limit: Int! = 25): ItemsResponse!
+  next_items_page(
+    """
+    An opaque token representing the position in the result set from which to
+    resume fetching items. Use this to paginate through large result sets.
+    """
+    cursor: String!
+    """
+    The maximum number of items to fetch in a single request. Use this to
+    control the size of the result set and manage pagination. Maximum: 500.
+    """
+    limit: Int! = 25
+  ): ItemsResponse!
   "Get a collection of tags."
-  tags(  "A list of tags unique identifiers."
-ids: [ID!]): [Tag]
+  tags("A list of tags unique identifiers." ids: [ID!]): [Tag]
   "Get a collection of teams."
-  teams(  "A list of teams unique identifiers."
-ids: [ID!]): [Team]
+  teams("A list of teams unique identifiers." ids: [ID!]): [Team]
   "Get a collection of users."
-  users(  "A list of users' emails."
-emails: [String],   "A list of users' unique identifiers."
-ids: [ID!],   "The kind to search users by (all / non_guests / guests / non_pending)."
-kind: UserKind,   "Number of users to get."
-limit: Int,   "Allows to fuzzy search by name"
-name: String,   "Get the recently created users at the top of the list"
-newest_first: Boolean,   "Return non active users in the account."
-non_active: Boolean,   "Page number to get, starting at 1."
-page: Int): [User]
+  users(
+    "A list of users' emails."
+    emails: [String]
+    "A list of users' unique identifiers."
+    ids: [ID!]
+    "The kind to search users by (all / non_guests / guests / non_pending)."
+    kind: UserKind
+    "Number of users to get."
+    limit: Int
+    "Allows to fuzzy search by name"
+    name: String
+    "Get the recently created users at the top of the list"
+    newest_first: Boolean
+    "Return non active users in the account."
+    non_active: Boolean
+    "Page number to get, starting at 1."
+    page: Int
+  ): [User]
   "Get the API version in use"
   version: Version!
   "Get a list containing the versions of the API"
   versions: [Version!]
   "Get a collection of webhooks for the board"
-  webhooks(  "Filters webhooks that were created by the app initiating the request"
-app_webhooks_only: Boolean,   "Board unique identifier."
-board_id: ID!): [Webhook]
+  webhooks(
+    "Filters webhooks that were created by the app initiating the request"
+    app_webhooks_only: Boolean
+    "Board unique identifier."
+    board_id: ID!
+  ): [Webhook]
   "Get a collection of workspaces."
-  workspaces(  "A list of workspace unique identifiers."
-ids: [ID!],   "The workspace's kind (open / closed / template)"
-kind: WorkspaceKind,   "Number of items to get, the default is 25."
-limit: Int = 25,   "Property to order by (created_at)."
-order_by: WorkspacesOrderBy,   "Page number to get, starting at 1."
-page: Int = 1,   "The state of the workspace (all / active / archived / deleted), the default is active."
-state: State = active): [Workspace]
+  workspaces(
+    "A list of workspace unique identifiers."
+    ids: [ID!]
+    "The workspace's kind (open / closed / template)"
+    kind: WorkspaceKind
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Property to order by (created_at)."
+    order_by: WorkspacesOrderBy
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "The state of the workspace (all / active / archived / deleted), the default is active."
+    state: State = active
+  ): [Workspace]
   "Export the dependency graph for a specific board"
-  export_graph(  "The ID of the board to export the graph for"
-boardId: String!): BoardGraphExport
+  export_graph("The ID of the board to export the graph for" boardId: String!): BoardGraphExport
   "Fetch dependency column configuration for a board"
-  dependency_column_config(  "The ID of the board to fetch dependency columns from"
-board_id: ID!,   "The account ID (needed for authentication)"
-account_id: ID!,   "The user ID (needed for authentication)"
-user_id: ID!): DependencyColumnConfigResult
+  dependency_column_config(
+    "The ID of the board to fetch dependency columns from"
+    board_id: ID!
+    "The account ID (needed for authentication)"
+    account_id: ID!
+    "The user ID (needed for authentication)"
+    user_id: ID!
+  ): DependencyColumnConfigResult
   "Export events for a board within a date range. Requires a valid X-Tool-Execution-Secret header."
-  export_events(  "Filter events by board ID"
-board_id: ID,   "Filter events created after this date (ISO format)"
-start_date: String,   "Filter events created before this date (ISO format)"
-end_date: String,   "Filter events by state(s)"
-state: [String!],   "Filter events by type(s)"
-type: [String!],   "Maximum number of events to return (default: 100, max: 1000)"
-limit: Int,   "Number of events to skip for pagination"
-offset: Int,   "Field to order by (default: createdAt)"
-order_by: String,   "Order direction: ASC or DESC (default: DESC)"
-order_direction: String): EventsExport
+  export_events(
+    "Filter events by board ID"
+    board_id: ID
+    "Filter events created after this date (ISO format)"
+    start_date: String
+    "Filter events created before this date (ISO format)"
+    end_date: String
+    "Filter events by state(s)"
+    state: [String!]
+    "Filter events by type(s)"
+    type: [String!]
+    "Maximum number of events to return (default: 100, max: 1000)"
+    limit: Int
+    "Number of events to skip for pagination"
+    offset: Int
+    "Field to order by (default: createdAt)"
+    order_by: String
+    "Order direction: ASC or DESC (default: DESC)"
+    order_direction: String
+  ): EventsExport
   "Get a collection of monday dev sprints"
-  sprints(  "A list of monday dev sprints unique identifiers"
-ids: [ID!]!): [Sprint!]
+  sprints("A list of monday dev sprints unique identifiers" ids: [ID!]!): [Sprint!]
   "List trigger events with optional filters"
   trigger_events(nextPageOffset: Int = 0, filters: TriggerEventsFiltersInput): TriggerEventsPage
   "Fetch a single trigger event by UUID"
@@ -2447,85 +2885,125 @@ ids: [ID!]!): [Sprint!]
   "List block events for a given trigger UUID"
   block_events(triggerUuid: String!, nextPageOffset: Int = 0): BlockEventsPage
   "Get aggregated automation runs statistics in the account"
-  account_trigger_statistics(filters: AccountTriggerStatisticsFiltersInput): AccountTriggerStatistics
+  account_trigger_statistics(
+    filters: AccountTriggerStatisticsFiltersInput
+  ): AccountTriggerStatistics
   "Get aggregated automation runs statistics grouped by entity Ids"
-  account_triggers_statistics_by_entity_id(run_status: TriggerEventState!, filters: AccountTriggersByEntityIdFiltersInput): AccountTriggersByEntityId
+  account_triggers_statistics_by_entity_id(
+    run_status: TriggerEventState!
+    filters: AccountTriggersByEntityIdFiltersInput
+  ): AccountTriggersByEntityId
   "Returns connections for the authenticated user. Supports filtering, pagination, ordering, and partial-scope options."
-  connections(  "Include connections that have automations attached."
-withAutomations: Boolean,   "Filter connections by their state (e.g., active, inactive)."
-connectionState: String,   "Validate connection state before returning the result."
-withStateValidation: Boolean,   "Page index for offset-based pagination (starting from 1)."
-page: Int,   "Number of records to return per page when using offset-based pagination."
-pageSize: Int,   """
-  Ordering of returned connections (e.g., "createdAt", "-createdAt").
-  """
-order: String,   "Include connections created with partial scopes."
-withPartialScopes: Boolean,   """
-  Cursor-based pagination parameters: specify "limit" and optionally "lastId".
-  """
-pagination: PaginationInput): [Connection!]
+  connections(
+    "Include connections that have automations attached."
+    withAutomations: Boolean
+    "Filter connections by their state (e.g., active, inactive)."
+    connectionState: String
+    "Validate connection state before returning the result."
+    withStateValidation: Boolean
+    "Page index for offset-based pagination (starting from 1)."
+    page: Int
+    "Number of records to return per page when using offset-based pagination."
+    pageSize: Int
+    """
+    Ordering of returned connections (e.g., "createdAt", "-createdAt").
+    """
+    order: String
+    "Include connections created with partial scopes."
+    withPartialScopes: Boolean
+    """
+    Cursor-based pagination parameters: specify "limit" and optionally "lastId".
+    """
+    pagination: PaginationInput
+  ): [Connection!]
   "Returns connections that belong to the authenticated user."
-  user_connections(  "Include connections that have automations attached."
-withAutomations: Boolean,   "Validate connection state before returning the result."
-withStateValidation: Boolean,   "Page index for offset-based pagination (starting from 1)."
-page: Int,   "Number of records to return per page when using offset-based pagination."
-pageSize: Int,   """
-  Ordering of returned connections (e.g., "createdAt", "-createdAt").
-  """
-order: String,   """
-  Cursor-based pagination parameters: specify "limit" and optionally "lastId".
-  """
-pagination: PaginationInput): [Connection!]
+  user_connections(
+    "Include connections that have automations attached."
+    withAutomations: Boolean
+    "Validate connection state before returning the result."
+    withStateValidation: Boolean
+    "Page index for offset-based pagination (starting from 1)."
+    page: Int
+    "Number of records to return per page when using offset-based pagination."
+    pageSize: Int
+    """
+    Ordering of returned connections (e.g., "createdAt", "-createdAt").
+    """
+    order: String
+    """
+    Cursor-based pagination parameters: specify "limit" and optionally "lastId".
+    """
+    pagination: PaginationInput
+  ): [Connection!]
   "Returns all connections for the account. Requires admin privileges."
-  account_connections(  "Include connections that have automations attached."
-withAutomations: Boolean,   "Validate connection state before returning the result."
-withStateValidation: Boolean,   "Page index for offset-based pagination (starting from 1)."
-page: Int,   "Number of records to return per page when using offset-based pagination."
-pageSize: Int,   """
-  Ordering of returned connections (e.g., "createdAt", "-createdAt").
-  """
-order: String,   """
-  Cursor-based pagination parameters: specify "limit" and optionally "lastId".
-  """
-pagination: PaginationInput): [Connection!]
+  account_connections(
+    "Include connections that have automations attached."
+    withAutomations: Boolean
+    "Validate connection state before returning the result."
+    withStateValidation: Boolean
+    "Page index for offset-based pagination (starting from 1)."
+    page: Int
+    "Number of records to return per page when using offset-based pagination."
+    pageSize: Int
+    """
+    Ordering of returned connections (e.g., "createdAt", "-createdAt").
+    """
+    order: String
+    """
+    Cursor-based pagination parameters: specify "limit" and optionally "lastId".
+    """
+    pagination: PaginationInput
+  ): [Connection!]
   "Fetch a single connection by its unique ID."
-  connection(  "Unique identifier of the connection."
-id: Int!): Connection
+  connection("Unique identifier of the connection." id: Int!): Connection
   "Get board IDs that are linked to a specific connection."
-  connection_board_ids(  "Unique identifier of the connection."
-connectionId: Int!): [Int!]
+  connection_board_ids("Unique identifier of the connection." connectionId: Int!): [Int!]
   "Get an app by ID or slug."
-  app(  "The ID or slug of the app"
-id: ID!): AppType
+  app("The ID or slug of the app" id: ID!): AppType
   "Get all roles for the account"
   account_roles: [AccountRole!]
-  marketplace_app_discounts(  "The id of an app"
-app_id: ID!): [MarketplaceAppDiscount!]!
-  app_subscriptions(  "The ID of an app"
-app_id: ID!, status: SubscriptionStatus,   "The ID of an account"
-account_id: Int,   "The value, which identifies the exact point to continue fetching the subscriptions from"
-cursor: String,   "The size of the requested page"
-limit: Int): AppSubscriptions!
-  updates(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1,   "A list of updates unique identifiers."
-ids: [ID!]): [Update!]
-  custom_activity(  "The ids of the custom activities to fetch"
-ids: [String!],   "The name of the custom activity, case insensitive and partial match"
-name: String,   "The icon of the custom activity"
-icon_id: CustomActivityIcon,   "The color of the custom activity"
-color: CustomActivityColor): [CustomActivity!]
-  timeline_item(  "The id of the timeline item to delete"
-id: ID!): TimelineItem
+  marketplace_app_discounts("The id of an app" app_id: ID!): [MarketplaceAppDiscount!]!
+  app_subscriptions(
+    "The ID of an app"
+    app_id: ID!
+    status: SubscriptionStatus
+    "The ID of an account"
+    account_id: Int
+    "The value, which identifies the exact point to continue fetching the subscriptions from"
+    cursor: String
+    "The size of the requested page"
+    limit: Int
+  ): AppSubscriptions!
+  updates(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "A list of updates unique identifiers."
+    ids: [ID!]
+  ): [Update!]
+  custom_activity(
+    "The ids of the custom activities to fetch"
+    ids: [String!]
+    "The name of the custom activity, case insensitive and partial match"
+    name: String
+    "The icon of the custom activity"
+    icon_id: CustomActivityIcon
+    "The color of the custom activity"
+    color: CustomActivityColor
+  ): [CustomActivity!]
+  timeline_item("The id of the timeline item to delete" id: ID!): TimelineItem
   "Fetches timeline items for a given item"
-  timeline(  "The id of the item"
-id: ID!): TimelineResponse
+  timeline("The id of the item" id: ID!): TimelineResponse
   "Platform API data."
   platform_api: PlatformApi
   "Get managed column data."
-  managed_column(  "The managed column ids."
-id: [String!],   "The state of the managed column."
-state: [ManagedColumnState!]): [ManagedColumn!]
+  managed_column(
+    "The managed column ids."
+    id: [String!]
+    "The state of the managed column."
+    state: [ManagedColumnState!]
+  ): [ManagedColumn!]
   """
   Placeholder query field for automations-test microservice.
   This can be replaced with actual queries as the service evolves.
@@ -3469,19 +3947,23 @@ type Group {
   "The group's unique identifier."
   id: ID!
   "The items in the group."
-  items_page(  """
-  An opaque token representing the position in the result set from which to
-  resume fetching items. Use this to paginate through large result sets.
-  """
-cursor: String,   """
-  The maximum number of items to fetch in a single request. Use this to
-  control the size of the result set and manage pagination. Maximum: 500.
-  """
-limit: Int! = 25,   """
-  A set of parameters to filter, sort, and control the scope of the items
-  query. Use this to customize the results based on specific criteria.
-  """
-query_params: ItemsQuery): ItemsResponse!
+  items_page(
+    """
+    An opaque token representing the position in the result set from which to
+    resume fetching items. Use this to paginate through large result sets.
+    """
+    cursor: String
+    """
+    The maximum number of items to fetch in a single request. Use this to
+    control the size of the result set and manage pagination. Maximum: 500.
+    """
+    limit: Int! = 25
+    """
+    A set of parameters to filter, sort, and control the scope of the items
+    query. Use this to customize the results based on specific criteria.
+    """
+    query_params: ItemsQuery
+  ): ItemsResponse!
   "The group's position in the board."
   position: String!
   "The group's title."
@@ -3505,15 +3987,21 @@ enum GroupAttributes {
 "An item (table row)."
 type Item {
   "The item's assets/files."
-  assets(  "The assets source (all / columns / gallery)"
-assets_source: AssetsSource,   "Ids of the columns you want to get assets from."
-column_ids: [String]): [Asset]
+  assets(
+    "The assets source (all / columns / gallery)"
+    assets_source: AssetsSource
+    "Ids of the columns you want to get assets from."
+    column_ids: [String]
+  ): [Asset]
   "The board that contains this item."
   board: Board
   "The item's column values."
-  column_values(  "A list of column ids to return"
-ids: [String!],   "A list of column types to return"
-types: [ColumnType!]): [ColumnValue!]!
+  column_values(
+    "A list of column ids to return"
+    ids: [String!]
+    "A list of column types to return"
+    types: [ColumnType!]
+  ): [ColumnValue!]!
   "The item's create date."
   created_at: Date
   "The item's creator."
@@ -3527,9 +4015,12 @@ types: [ColumnType!]): [ColumnValue!]!
   "The item's unique identifier."
   id: ID!
   "The item's linked items"
-  linked_items(  "The id of the link to item column"
-link_to_item_column_id: String!,   "The id of the linked board"
-linked_board_id: ID!): [Item!]!
+  linked_items(
+    "The id of the link to item column"
+    link_to_item_column_id: String!
+    "The id of the linked board"
+    linked_board_id: ID!
+  ): [Item!]!
   "The item's name."
   name: String!
   "The parent item of a subitem."
@@ -3547,10 +4038,14 @@ linked_board_id: ID!): [Item!]!
   "The item's link"
   url: String!
   "The item's updates."
-  updates(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1,   "A list of items unique identifiers."
-ids: [ID!]): [Update!]
+  updates(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "A list of items unique identifiers."
+    ids: [ID!]
+  ): [Update!]
 }
 
 "Input type for item nickname configuration"
@@ -3601,7 +4096,50 @@ type MirroredItem {
 }
 
 "Represents a mirrored value (column value, group, or board)."
-union MirroredValue = BatteryValue | Board | BoardRelationValue | ButtonValue | CheckboxValue | ColorPickerValue | CountryValue | CreationLogValue | DateValue | DependencyValue | DirectDocValue | DocValue | DropdownValue | EmailValue | FileValue | FormulaValue | Group | GroupValue | HourValue | IntegrationValue | ItemIdValue | LastUpdatedValue | LinkValue | LocationValue | LongTextValue | MirrorValue | NumbersValue | PeopleValue | PersonValue | PhoneValue | ProgressValue | RatingValue | StatusValue | SubtasksValue | TagsValue | TeamValue | TextValue | TimeTrackingValue | TimelineValue | UnsupportedValue | VoteValue | WeekValue | WorldClockValue
+union MirroredValue =
+  | BatteryValue
+  | Board
+  | BoardRelationValue
+  | ButtonValue
+  | CheckboxValue
+  | ColorPickerValue
+  | CountryValue
+  | CreationLogValue
+  | DateValue
+  | DependencyValue
+  | DirectDocValue
+  | DocValue
+  | DropdownValue
+  | EmailValue
+  | FileValue
+  | FormulaValue
+  | Group
+  | GroupValue
+  | HourValue
+  | IntegrationValue
+  | ItemIdValue
+  | LastUpdatedValue
+  | LinkValue
+  | LocationValue
+  | LongTextValue
+  | MirrorValue
+  | NumbersValue
+  | PeopleValue
+  | PersonValue
+  | PhoneValue
+  | ProgressValue
+  | RatingValue
+  | StatusValue
+  | SubtasksValue
+  | TagsValue
+  | TeamValue
+  | TextValue
+  | TimeTrackingValue
+  | TimelineValue
+  | UnsupportedValue
+  | VoteValue
+  | WeekValue
+  | WorldClockValue
 
 "A notification."
 type Notification {
@@ -3720,9 +4258,12 @@ type Reply {
   edited_at: Date!
   likes: [Like!]!
   pinned_to_top: [UpdatePin!]!
-  viewers(  "Number of items to get, the default is 100."
-limit: Int = 100,   "Page number to get, starting at 1."
-page: Int = 1): [Watcher!]!
+  viewers(
+    "Number of items to get, the default is 100."
+    limit: Int = 100
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [Watcher!]!
 }
 
 "The format of a rich text value."
@@ -3783,20 +4324,28 @@ type Team {
   "The team's name."
   name: String!
   "The users who are the owners of the team."
-  owners(  "A list of users' unique identifiers."
-ids: [ID!]): [User!]!
+  owners("A list of users' unique identifiers." ids: [ID!]): [User!]!
   "The team's picture url."
   picture_url: String
   "The users in the team."
-  users(  "A list of users' emails."
-emails: [String],   "A list of users' unique identifiers."
-ids: [ID!],   "The kind to search users by (all / non_guests / guests / non_pending)."
-kind: UserKind,   "Number of users to get."
-limit: Int,   "Allows to fuzzy search by name"
-name: String,   "Get the recently created users at the top of the list"
-newest_first: Boolean,   "Return non active users in the account."
-non_active: Boolean,   "Page number to get, starting at 1."
-page: Int): [User]
+  users(
+    "A list of users' emails."
+    emails: [String]
+    "A list of users' unique identifiers."
+    ids: [ID!]
+    "The kind to search users by (all / non_guests / guests / non_pending)."
+    kind: UserKind
+    "Number of users to get."
+    limit: Int
+    "Allows to fuzzy search by name"
+    name: String
+    "Get the recently created users at the top of the list"
+    newest_first: Boolean
+    "Return non active users in the account."
+    non_active: Boolean
+    "Page number to get, starting at 1."
+    page: Int
+  ): [User]
   "Whether the team is a guest team"
   is_guest: Boolean
 }
@@ -3893,9 +4442,12 @@ type Update {
   edited_at: Date!
   likes: [Like!]!
   pinned_to_top: [UpdatePin!]!
-  viewers(  "Number of items to get, the default is 100."
-limit: Int = 100,   "Page number to get, starting at 1."
-page: Int = 1): [Watcher!]!
+  viewers(
+    "Number of items to get, the default is 100."
+    limit: Int = 100
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [Watcher!]!
   item: Item
 }
 
@@ -4144,25 +4696,37 @@ type Workspace {
   "The workspace's name."
   name: String!
   "The workspace's user owners."
-  owners_subscribers(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [User]
+  owners_subscribers(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [User]
   "The workspace's settings."
   settings: WorkspaceSettings
   "The workspace's state (all / active / archived / deleted)."
   state: State
   "The workspace's team owners."
-  team_owners_subscribers(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [Team!]
+  team_owners_subscribers(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [Team!]
   "The teams subscribed to the workspace."
-  teams_subscribers(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [Team]
+  teams_subscribers(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [Team]
   "The users subscribed to the workspace"
-  users_subscribers(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [User]
+  users_subscribers(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [User]
 }
 
 "The workspace's icon."
@@ -4393,7 +4957,7 @@ type AuditLogEntry {
 
 """
 A paginated collection of audit log entries. This object contains two properties:
-logs, the requested page of AuditLogEntry objects matching your query, and pagination, which 
+logs, the requested page of AuditLogEntry objects matching your query, and pagination, which
 contains metadata about the current and next page (if present).
 """
 type AuditLogPage {
@@ -4449,10 +5013,14 @@ input CrossEntityDateRangeInput {
 "Lookup namespace. Each field looks up a single entity type by name."
 type LookupNamespace {
   "Lookup boards by name."
-  boards(  "Search query text (matched against name only)."
-query: String!,   "Maximum number of results to return. Default: 10, Max: 20."
-limit: Int = 10,   "Filter boards to specific workspace IDs."
-workspace_ids: [ID!]): SearchBoardResults!
+  boards(
+    "Search query text (matched against name only)."
+    query: String!
+    "Maximum number of results to return. Default: 10, Max: 20."
+    limit: Int = 10
+    "Filter boards to specific workspace IDs."
+    workspace_ids: [ID!]
+  ): SearchBoardResults!
 }
 
 type Meeting {
@@ -4952,36 +5520,63 @@ type SearchMeetingTalkingPointResults {
 "Per-entity search namespace. Each field searches a single entity type."
 type SearchNamespace {
   "Search for items. All provided filters must be satisfied (AND)."
-  items(  "The search query string."
-query: String!,   "Maximum number of results to return. Default: 10, Max: 20."
-limit: Int = 10,   "Controls the trade-off between search quality and response time. Defaults to balanced."
-strategy: SearchStrategy,   "Filter: restricts results to a creation and/or last-update time window. Bounds are inclusive ISO 8601 date-times; omitted bounds are open. All provided bounds and all other provided filters must be satisfied (AND)."
-date_range: CrossEntityDateRangeInput,   "Filter: items on at least one of the given board IDs. Values in this list are alternatives (any of). All provided filters must be satisfied (AND)."
-board_ids: [ID!],   "Filter: items in at least one of the given workspace IDs. Values in this list are alternatives (any of). All provided filters must be satisfied (AND)."
-workspace_ids: [ID!]): SearchItemResults!
+  items(
+    "The search query string."
+    query: String!
+    "Maximum number of results to return. Default: 10, Max: 20."
+    limit: Int = 10
+    "Controls the trade-off between search quality and response time. Defaults to balanced."
+    strategy: SearchStrategy
+    "Filter: restricts results to a creation and/or last-update time window. Bounds are inclusive ISO 8601 date-times; omitted bounds are open. All provided bounds and all other provided filters must be satisfied (AND)."
+    date_range: CrossEntityDateRangeInput
+    "Filter: items on at least one of the given board IDs. Values in this list are alternatives (any of). All provided filters must be satisfied (AND)."
+    board_ids: [ID!]
+    "Filter: items in at least one of the given workspace IDs. Values in this list are alternatives (any of). All provided filters must be satisfied (AND)."
+    workspace_ids: [ID!]
+  ): SearchItemResults!
   "Search for boards."
-  boards(  "The search query string."
-query: String!,   "Maximum number of results to return. Default: 10, Max: 20."
-limit: Int = 10,   "Controls the trade-off between search quality and response time. Defaults to balanced."
-strategy: SearchStrategy,   "Filter: restricts results to a creation and/or last-update time window. Bounds are inclusive ISO 8601 date-times; omitted bounds are open. All provided bounds and all other provided filters must be satisfied (AND)."
-date_range: CrossEntityDateRangeInput,   "Filter boards to specific board IDs."
-board_ids: [ID!],   "Filter boards to specific workspace IDs."
-workspace_ids: [ID!]): SearchBoardResults!
+  boards(
+    "The search query string."
+    query: String!
+    "Maximum number of results to return. Default: 10, Max: 20."
+    limit: Int = 10
+    "Controls the trade-off between search quality and response time. Defaults to balanced."
+    strategy: SearchStrategy
+    "Filter: restricts results to a creation and/or last-update time window. Bounds are inclusive ISO 8601 date-times; omitted bounds are open. All provided bounds and all other provided filters must be satisfied (AND)."
+    date_range: CrossEntityDateRangeInput
+    "Filter boards to specific board IDs."
+    board_ids: [ID!]
+    "Filter boards to specific workspace IDs."
+    workspace_ids: [ID!]
+  ): SearchBoardResults!
   "Search for documents."
-  docs(  "The search query string."
-query: String!,   "Maximum number of results to return. Default: 10, Max: 20."
-limit: Int = 10,   "Controls the trade-off between search quality and response time. Defaults to balanced."
-strategy: SearchStrategy,   "Filter: restricts results to a creation and/or last-update time window. Bounds are inclusive ISO 8601 date-times; omitted bounds are open. All provided bounds and all other provided filters must be satisfied (AND)."
-date_range: CrossEntityDateRangeInput,   "Filter documents to specific workspace IDs."
-workspace_ids: [ID!]): SearchDocResults!
+  docs(
+    "The search query string."
+    query: String!
+    "Maximum number of results to return. Default: 10, Max: 20."
+    limit: Int = 10
+    "Controls the trade-off between search quality and response time. Defaults to balanced."
+    strategy: SearchStrategy
+    "Filter: restricts results to a creation and/or last-update time window. Bounds are inclusive ISO 8601 date-times; omitted bounds are open. All provided bounds and all other provided filters must be satisfied (AND)."
+    date_range: CrossEntityDateRangeInput
+    "Filter documents to specific workspace IDs."
+    workspace_ids: [ID!]
+  ): SearchDocResults!
   "Search for workspaces."
-  workspaces(  "The search query string."
-query: String!,   "Maximum number of results to return. Default: 10, Max: 20."
-limit: Int = 10,   "Controls the trade-off between search quality and response time. Defaults to balanced."
-strategy: SearchStrategy,   "Filter: restricts results to a creation and/or last-update time window. Bounds are inclusive ISO 8601 date-times; omitted bounds are open. All provided bounds and all other provided filters must be satisfied (AND)."
-date_range: CrossEntityDateRangeInput,   "Filter to specific workspace IDs."
-workspace_ids: [ID!],   "Filter workspaces by kind (open or closed)."
-kind: String): SearchWorkspaceResults!
+  workspaces(
+    "The search query string."
+    query: String!
+    "Maximum number of results to return. Default: 10, Max: 20."
+    limit: Int = 10
+    "Controls the trade-off between search quality and response time. Defaults to balanced."
+    strategy: SearchStrategy
+    "Filter: restricts results to a creation and/or last-update time window. Bounds are inclusive ISO 8601 date-times; omitted bounds are open. All provided bounds and all other provided filters must be satisfied (AND)."
+    date_range: CrossEntityDateRangeInput
+    "Filter to specific workspace IDs."
+    workspace_ids: [ID!]
+    "Filter workspaces by kind (open or closed)."
+    kind: String
+  ): SearchWorkspaceResults!
 }
 
 "A single overview search result with indexed and live data."
@@ -5228,37 +5823,56 @@ type VibeApp {
   "The owner of this Vibe app, or null if the user could not be resolved"
   owner: VibeAppOwner
   "Chat messages for this app. Returns messages in chronological order (oldest to newest)"
-  chat_messages(  "Pagination options for fetching messages"
-pagination: ChatMessagePaginationInput = {limit: 10}): [ChatMessage!]!
+  chat_messages(
+    "Pagination options for fetching messages"
+    pagination: ChatMessagePaginationInput = { limit: 10 }
+  ): [ChatMessage!]!
   "Instances of this vibe app deployed to different Monday.com entities"
-  instances(  "Fetch instances at account level (returns instances for all account members)"
-account_level: Boolean): [VibeAppInstance!]!
+  instances(
+    "Fetch instances at account level (returns instances for all account members)"
+    account_level: Boolean
+  ): [VibeAppInstance!]!
   "Recent code versions for this vibe app (version_number DESC). A capped slice for dialog/preview — not full history or pointer identity. Prefer current_code_version / live_code_version and versions_history for those."
-  code_versions(  "Maximum number of versions to retrieve (default: 50, max: 100)"
-limit: Int = 50,   "Filter criteria for code versions"
-where: VibeCodeVersionWhereInput): [VibeCodeVersion!]!
+  code_versions(
+    "Maximum number of versions to retrieve (default: 50, max: 100)"
+    limit: Int = 50
+    "Filter criteria for code versions"
+    where: VibeCodeVersionWhereInput
+  ): [VibeCodeVersion!]!
   "The product current version pointer (latest DRAFT by created_at, else LIVE, else most recently deployed non-RETIRED). Not derived from a version_number DESC limit slice."
   current_code_version: VibeCodeVersion
   "The LIVE (published) code version, or null if unpublished. Strict LIVE — no deployed_at fallback."
   live_code_version: VibeCodeVersion
   "A code version selected for reading: by version_id (wins when both are given; unknown id errors with CODE_VERSION_NOT_FOUND), else the latest in version_status, else the current version. Null when no version matches or the caller cannot read content."
-  code_version_for_read(  "Code version id"
-version_id: ID,   "Latest version in this status; only LIVE and DRAFT are supported (others are rejected)"
-version_status: VibeAppVersionStatus): VibeCodeVersion
+  code_version_for_read(
+    "Code version id"
+    version_id: ID
+    "Latest version in this status; only LIVE and DRAFT are supported (others are rejected)"
+    version_status: VibeAppVersionStatus
+  ): VibeCodeVersion
   "Version history as the MCP tools list it: newest created first, including versions without a version number, capped at limit."
-  mcp_code_versions(  "Maximum number of versions to retrieve (default: 50, max: 100)"
-limit: Int = 50): [VibeCodeVersion!]!
+  mcp_code_versions(
+    "Maximum number of versions to retrieve (default: 50, max: 100)"
+    limit: Int = 50
+  ): [VibeCodeVersion!]!
   "Paginated display-eligible version history for the linear version history panel. Always applies history eligibility on the server (checkpoint, INTERRUPTED, current, and LIVE)."
-  versions_history(  "Page size (default: 50, max: 100)"
-limit: Int = 50,   "Opaque forward cursor from a prior page end_cursor. Omit for the first page."
-cursor: String): VibeVersionsHistory!
+  versions_history(
+    "Page size (default: 50, max: 100)"
+    limit: Int = 50
+    "Opaque forward cursor from a prior page end_cursor. Omit for the first page."
+    cursor: String
+  ): VibeVersionsHistory!
   "All current code files for this app. Returns code files if a build exists, or the plan file if one exists, otherwise empty."
   code_files: [CodeFile!]!
   "Audit records for this app"
-  audits(  "Filter audits by type"
-type: AppAuditKind,   "Maximum number of audits to return"
-limit: Int,   "Page number (1-based)"
-page: Int): [AppAudit!]!
+  audits(
+    "Filter audits by type"
+    type: AppAuditKind
+    "Maximum number of audits to return"
+    limit: Int
+    "Page number (1-based)"
+    page: Int
+  ): [AppAudit!]!
   "The memory the AI applies when building this app (app, current user, and account scopes). Null when the memory feature is off or tenancy is unavailable."
   memory: VibeMemory
 }
@@ -5322,23 +5936,34 @@ type AssignedBoard {
 "Intelligence data."
 type Intelligence {
   "Top visited boards ranked by relevance (frequency + recency)."
-  relevant_boards(  "Maximum number of boards to return. Default: 10, Max: 50."
-limit: Int): [RelevantBoard!]
+  relevant_boards(
+    "Maximum number of boards to return. Default: 10, Max: 50."
+    limit: Int
+  ): [RelevantBoard!]
   "Top loaded docs ranked by relevance (frequency + recency)."
-  relevant_docs(  "Maximum number of docs to return. Default: 10, Max: 50."
-limit: Int): [RelevantDoc!]
+  relevant_docs(
+    "Maximum number of docs to return. Default: 10, Max: 50."
+    limit: Int
+  ): [RelevantDoc!]
   "Top related users ranked by relevance (multi-signal frequency + recency)."
-  relevant_people(  "Maximum number of users to return. Default: 10, Max: 50."
-limit: Int): [RelevantPerson!]
+  relevant_people(
+    "Maximum number of users to return. Default: 10, Max: 50."
+    limit: Int
+  ): [RelevantPerson!]
   "Top workspaces ranked by relevance (activity on their boards and docs, plus favorites)."
-  relevant_workspaces(  "Maximum number of workspaces to return. Default: 10, Max: 50."
-limit: Int): [RelevantWorkspace!]
+  relevant_workspaces(
+    "Maximum number of workspaces to return. Default: 10, Max: 50."
+    limit: Int
+  ): [RelevantWorkspace!]
   "User and account context information."
   context: UserContextResponse
   "Boards where the user has item assignments."
-  assigned_boards(  "User ID. Defaults to the authenticated user."
-user_id: ID,   "Maximum number of boards to return. Default: 20, Max: 100."
-size: Int): [AssignedBoard!]
+  assigned_boards(
+    "User ID. Defaults to the authenticated user."
+    user_id: ID
+    "Maximum number of boards to return. Default: 20, Max: 100."
+    size: Int
+  ): [AssignedBoard!]
 }
 
 "A board ranked by relevance based on visit frequency and recency."
@@ -8027,8 +8652,7 @@ type Sprint {
   "current state of the monday dev sprint"
   state: SprintState
   "snapshots of the monday dev sprint"
-  snapshots(  "type of the monday dev sprint snapshot"
-type: [SprintSnapshotKind!]): [SprintSnapshot!]
+  snapshots("type of the monday dev sprint snapshot" type: [SprintSnapshotKind!]): [SprintSnapshot!]
 }
 
 "A monday dev sprint snapshot."
@@ -9450,7 +10074,7 @@ type BoardPreview {
 "Configuration for which building blocks to include in the Magic solution."
 input BuildConfigInput {
   "List of building block types to include or exclude based on filter_mode."
-  types: [BuildingBlock!]! = [DOMAIN,BOARD,DASHBOARD,FORM,ITEMS,AUTOMATIONS,VIBE,AGENT]
+  types: [BuildingBlock!]! = [DOMAIN, BOARD, DASHBOARD, FORM, ITEMS, AUTOMATIONS, VIBE, AGENT]
   "How to interpret the types list: ALLOW_ONLY includes only specified types, EXCLUDE creates all except specified."
   filter_mode: FilterMode = ALLOW_ONLY
   "Additional settings for configuring the build behavior."
@@ -11229,9 +11853,12 @@ type AppType {
   "The app collaborators"
   collaborators: [User!]
   "The apps' features"
-  features(  "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1): [AppFeatureType!]
+  features(
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+  ): [AppFeatureType!]
 }
 
 "The lifecycle status of an app version"
@@ -11824,7 +12451,10 @@ input PortfolioResourcesSearchInput {
 }
 
 "Portfolio utilization report result: utilization data (grouped or ungrouped) or a signal that no projects are connected."
-union PortfolioUtilizationReport = UtilizationReportGrouped | UtilizationReportUngrouped | PortfolioNoConnectedProjects
+union PortfolioUtilizationReport =
+  | UtilizationReportGrouped
+  | UtilizationReportUngrouped
+  | PortfolioNoConnectedProjects
 
 "Input for portfolio utilization report. Extends utilization report with portfolio context — resolves portfolio to board IDs automatically."
 input PortfolioUtilizationReportInput {
@@ -12018,8 +12648,8 @@ Represents the mute state of a board for the current user.
 
 - NOT_MUTED: The board is not muted at all (default state). This state, as well as MUTE_ALL, is set by the board owner(s) and only they can change it.
 - MUTE_ALL: All notifications for all users are muted on this board. This state, as well as NOT_MUTED, is set by the board owner(s) and only they can change it.
-- MENTIONS_AND_ASSIGNS_ONLY: The current user will only be notified if mentioned or assigned on the board. 
-- CUSTOM_SETTINGS: The current user will only be notified for the enabled custom settings. configurable settings: IM_MENTIONED, IM_ASSIGNED, AUTOMATION_NOTIFY 
+- MENTIONS_AND_ASSIGNS_ONLY: The current user will only be notified if mentioned or assigned on the board.
+- CUSTOM_SETTINGS: The current user will only be notified for the enabled custom settings. configurable settings: IM_MENTIONED, IM_ASSIGNED, AUTOMATION_NOTIFY
 - CURRENT_USER_MUTE_ALL: Only the current user has all notifications muted from this board.
 """
 enum BoardMuteState {
@@ -13273,9 +13903,12 @@ type TimelineItemsPage {
 
 type TimelineResponse {
   "Paginated set of timeline items and a cursor to get the next page"
-  timeline_items_page(  "The cursor for the next set of timeline items"
-cursor: String = null,   "The limit for the current page of timeline items"
-limit: Int = 25): TimelineItemsPage!
+  timeline_items_page(
+    "The cursor for the next set of timeline items"
+    cursor: String = null
+    "The limit for the current page of timeline items"
+    limit: Int = 25
+  ): TimelineItemsPage!
 }
 
 "The type of feedback about the monday API."
@@ -13819,7 +14452,10 @@ type DataViewRestoreResult {
 }
 
 "A union of possible data view source types."
-union DataViewSource = StandaloneBoardDataViewSource | ChildBoardDataViewSource | EntityDataViewSource
+union DataViewSource =
+  | StandaloneBoardDataViewSource
+  | ChildBoardDataViewSource
+  | EntityDataViewSource
 
 "A column of a data view source, used to render source column options."
 type DataViewSourceColumn {
@@ -16748,8 +17384,7 @@ type VibeCollection {
   "Number of documents in the collection."
   doc_count: Int
   "Inferred field schema, sampled on demand. Empty for empty collections."
-  fields(  "Max documents to sample for inference."
-sample_size: Int): [VibeCollectionField!]
+  fields("Max documents to sample for inference." sample_size: Int): [VibeCollectionField!]
 }
 
 "An inferred field of a collection (from sampling documents)."
@@ -16901,40 +17536,64 @@ enum VibeMemoryScopeKind {
 "Namespace for all vibe-related mutations"
 type VibeMutations {
   "Rollback an AI app to an older specific version"
-  rollback_to_version(  "The id of the vibe app"
-id: ID!,   "The id of the version to rollback to"
-version_id: String!): SuccessResponse
+  rollback_to_version(
+    "The id of the vibe app"
+    id: ID!
+    "The id of the version to rollback to"
+    version_id: String!
+  ): SuccessResponse
   "Execute an AI action and get a structured response"
-  ai_actions(  "The prompt to send to the AI"
-prompt: String!,   "JSON Schema for structured output (optional, defaults to text response)"
-schema: JSON,   "System prompt to guide the AI behavior"
-systemPrompt: String,   "The ID of the app making the request"
-appId: ID,   "Web search configuration for context augmentation"
-useWebSearch: WebSearchConfigInput,   "Optional session ID for tracking"
-session_tracker: String): AiActionResponse!
+  ai_actions(
+    "The prompt to send to the AI"
+    prompt: String!
+    "JSON Schema for structured output (optional, defaults to text response)"
+    schema: JSON
+    "System prompt to guide the AI behavior"
+    systemPrompt: String
+    "The ID of the app making the request"
+    appId: ID
+    "Web search configuration for context augmentation"
+    useWebSearch: WebSearchConfigInput
+    "Optional session ID for tracking"
+    session_tracker: String
+  ): AiActionResponse!
   "Generate an image at runtime and store it in the app asset library"
-  generate_image(  "Natural-language description of the image to generate"
-prompt: String!,   """
-  Optional aspect ratio in `{width}:{height}` form (e.g. "16:9")
-  """
-aspect_ratio: String,   "The ID of the app making the request"
-app_id: ID!,   "Optional session ID for tracking"
-session_tracker: String): ImageActionResponse!
+  generate_image(
+    "Natural-language description of the image to generate"
+    prompt: String!
+    """
+    Optional aspect ratio in `{width}:{height}` form (e.g. "16:9")
+    """
+    aspect_ratio: String
+    "The ID of the app making the request"
+    app_id: ID!
+    "Optional session ID for tracking"
+    session_tracker: String
+  ): ImageActionResponse!
   "Extract structured data from document files using AI"
-  document_ai_action(  "The extraction prompt describing what to extract from the documents"
-prompt: String!,   "JSON Schema for structured output (optional, defaults to text response)"
-schema: JSON,   "System prompt to guide the AI behavior"
-system_prompt: String,   "The ID of the app making the request"
-app_id: ID!,   "Monday.com file-column asset references to extract data from"
-monday_assets: [MondayAssetDocumentSourceInput!]!): AiDocumentActionResponse!
+  document_ai_action(
+    "The extraction prompt describing what to extract from the documents"
+    prompt: String!
+    "JSON Schema for structured output (optional, defaults to text response)"
+    schema: JSON
+    "System prompt to guide the AI behavior"
+    system_prompt: String
+    "The ID of the app making the request"
+    app_id: ID!
+    "Monday.com file-column asset references to extract data from"
+    monday_assets: [MondayAssetDocumentSourceInput!]!
+  ): AiDocumentActionResponse!
   "Enhance a user prompt to include AI capabilities"
-  enhance_prompt(  "The original user prompt to enhance"
-prompt: String!): EnhancedPromptResult!
+  enhance_prompt("The original user prompt to enhance" prompt: String!): EnhancedPromptResult!
   "Get a presigned URL to upload a file to S3"
-  file_upload_url(  "Original file name"
-file_name: String!,   "MIME type of the file"
-mime_type: AllowedFileMime!,   "File size in bytes. When provided, the response may include asset upload information."
-file_size: Int): FileUploadUrl
+  file_upload_url(
+    "Original file name"
+    file_name: String!
+    "MIME type of the file"
+    mime_type: AllowedFileMime!
+    "File size in bytes. When provided, the response may include asset upload information."
+    file_size: Int
+  ): FileUploadUrl
   "Initiate a multipart upload for a vibe asset"
   asset_upload(filename: String!, content_type: String!, file_size: Int!): AssetUploadResult
   "Complete a multipart asset upload and persist the asset"
@@ -16970,12 +17629,17 @@ type VibePermissions {
   "Permission to invite external users to vibe apps. Account-level; the app role still applies"
   can_invite_external_users: Boolean
   "Permission to create views on the specified boards"
-  create_board_views(  "Array of board IDs to check permissions for"
-board_ids: [ID!]!): [BoardViewPermission!]
+  create_board_views(
+    "Array of board IDs to check permissions for"
+    board_ids: [ID!]!
+  ): [BoardViewPermission!]
   "Permission to view the connected boards for an AI app"
-  connected_boards(  "The AI app ID to get connected boards permissions for"
-ai_app_id: ID,   "The app feature reference id corresponding to the vibe app"
-app_feature_reference_id: ID): [ConnectedBoardPermission!]
+  connected_boards(
+    "The AI app ID to get connected boards permissions for"
+    ai_app_id: ID
+    "The app feature reference id corresponding to the vibe app"
+    app_feature_reference_id: ID
+  ): [ConnectedBoardPermission!]
 }
 
 "Filter apps by published status"
@@ -16991,89 +17655,139 @@ enum VibePublishedStatusFilter {
 "Namespace for all vibe-related queries"
 type VibeQueries {
   "Get this vibe app details"
-  app(  "The id of the vibe app"
-id: ID,   "The app feature reference id corresponding to the vibe app"
-appFeatureReferenceId: ID,   "Get app at account level"
-account_level: Boolean): VibeApp
+  app(
+    "The id of the vibe app"
+    id: ID
+    "The app feature reference id corresponding to the vibe app"
+    appFeatureReferenceId: ID
+    "Get app at account level"
+    account_level: Boolean
+  ): VibeApp
   "Get a list of vibe apps for the current user"
-  apps(status: VibeAppStatus,   "Filter by published status. Default: ALL"
-published_status: VibePublishedStatusFilter,   "Filter by app states. When provided, only apps with matching states are returned."
-states: [VibeAppState!],   "Number of items to get, the default is 25."
-limit: Int = 25,   "Page number to get, starting at 1."
-page: Int = 1,   "Filter to apps with these IDs only"
-app_ids: [ID!],   "Search term for filtering apps"
-search_term: String,   "[DEPRECATED] Use search_term instead"
-searchTerm: String,   "Sorting options. Default: { field: updatedAt, order: DESC }"
-sort_by: VibeAppSortInput,   "If true, executes this operation with admin privileges (admin only)"
-as_admin: Boolean): [VibeApp!]
+  apps(
+    status: VibeAppStatus
+    "Filter by published status. Default: ALL"
+    published_status: VibePublishedStatusFilter
+    "Filter by app states. When provided, only apps with matching states are returned."
+    states: [VibeAppState!]
+    "Number of items to get, the default is 25."
+    limit: Int = 25
+    "Page number to get, starting at 1."
+    page: Int = 1
+    "Filter to apps with these IDs only"
+    app_ids: [ID!]
+    "Search term for filtering apps"
+    search_term: String
+    "[DEPRECATED] Use search_term instead"
+    searchTerm: String
+    "Sorting options. Default: { field: updatedAt, order: DESC }"
+    sort_by: VibeAppSortInput
+    "If true, executes this operation with admin privileges (admin only)"
+    as_admin: Boolean
+  ): [VibeApp!]
   "Get a list of vibe apps by app feature reference IDs"
-  apps_by_feature_reference(  "List of app feature reference IDs"
-app_feature_reference_ids: [ID!]!,   "Sorting options. Default: { field: updatedAt, order: DESC }"
-sort_by: VibeAppSortInput,   "If true, executes this operation with admin privileges (admin only)"
-as_admin: Boolean): [VibeApp!]
+  apps_by_feature_reference(
+    "List of app feature reference IDs"
+    app_feature_reference_ids: [ID!]!
+    "Sorting options. Default: { field: updatedAt, order: DESC }"
+    sort_by: VibeAppSortInput
+    "If true, executes this operation with admin privileges (admin only)"
+    as_admin: Boolean
+  ): [VibeApp!]
   "Get all user feedback for the current user"
-  user_feedback_by_user(  "Maximum number of feedback entries to return (default: 50)"
-limit: Int): [UserFeedback!]
+  user_feedback_by_user(
+    "Maximum number of feedback entries to return (default: 50)"
+    limit: Int
+  ): [UserFeedback!]
   "Permissions for vibe related actions"
   permissions: VibePermissions
   "Get account's current Monday Vibe subscription data"
   subscription: VibeSubscription
   "Get count of vibe apps by status"
-  apps_count(status: VibeAppStatus,   "Search term for filtering apps"
-search_term: String,   "Get counts for all apps in the account (not just user-created apps)."
-account_level: Boolean,   "If true, executes this operation with admin privileges (admin only)"
-as_admin: Boolean): VibeAppCounts
+  apps_count(
+    status: VibeAppStatus
+    "Search term for filtering apps"
+    search_term: String
+    "Get counts for all apps in the account (not just user-created apps)."
+    account_level: Boolean
+    "If true, executes this operation with admin privileges (admin only)"
+    as_admin: Boolean
+  ): VibeAppCounts
   "Get count of vibe apps grouped by lifecycle state"
-  apps_state_count(  "Search term for filtering apps"
-search_term: String,   "If true, executes this operation with admin privileges (admin only)"
-as_admin: Boolean): VibeAppStateCounts
+  apps_state_count(
+    "Search term for filtering apps"
+    search_term: String
+    "If true, executes this operation with admin privileges (admin only)"
+    as_admin: Boolean
+  ): VibeAppStateCounts
   "Get chat messages for a vibe app. Returns messages in chronological order (oldest to newest)"
-  chat_messages(  "The ID of the vibe app"
-app_id: ID!,   "Pagination options for fetching messages"
-pagination: ChatMessagePaginationInput = {limit: 10}): [ChatMessage!]!
+  chat_messages(
+    "The ID of the vibe app"
+    app_id: ID!
+    "Pagination options for fetching messages"
+    pagination: ChatMessagePaginationInput = { limit: 10 }
+  ): [ChatMessage!]!
   "Get all user requests for the current user"
-  user_requests(  "Filter requests by type"
-type: UserRequestKind,   "Maximum number of requests to return"
-limit: Int,   "Page number (1-based)"
-page: Int,   "Filter requests by the vibe app they refer to, for app-scoped request types"
-app_id: ID): [UserRequest!]
+  user_requests(
+    "Filter requests by type"
+    type: UserRequestKind
+    "Maximum number of requests to return"
+    limit: Int
+    "Page number (1-based)"
+    page: Int
+    "Filter requests by the vibe app they refer to, for app-scoped request types"
+    app_id: ID
+  ): [UserRequest!]
   "Check if a vibe app is published by appFeatureReferenceId"
-  is_app_published(  "The app feature reference id corresponding to the vibe app"
-app_feature_reference_id: ID,   "The app feature reference id corresponding to the vibe app"
-app_id: ID): Boolean
+  is_app_published(
+    "The app feature reference id corresponding to the vibe app"
+    app_feature_reference_id: ID
+    "The app feature reference id corresponding to the vibe app"
+    app_id: ID
+  ): Boolean
   "Get the existence and publish status of a vibe app"
-  app_publish_status(  "The app feature reference id corresponding to the vibe app"
-app_feature_reference_id: ID,   "The app id corresponding to the vibe app"
-app_id: ID): VibeAppPublishStatus
+  app_publish_status(
+    "The app feature reference id corresponding to the vibe app"
+    app_feature_reference_id: ID
+    "The app id corresponding to the vibe app"
+    app_id: ID
+  ): VibeAppPublishStatus
   "Get published community apps, optionally filtered by tags"
-  published_community_apps(  "Filter apps that contain all specified tags"
-tags: [String!],   "Maximum number of apps to return (default 10, max 50)"
-limit: Int,   "Field to sort results by (downloads or updated_at)"
-sort_by: PublishedCommunityAppsSortBy = DOWNLOADS,   "Sort direction (ASC or DESC, default DESC)"
-sort_direction: SortOrder = DESC,   "Free text search across title and description"
-text_search: String,   "Zero-based page index for pagination. Returns results from page*limit to (page+1)*limit."
-page: Int): PublishedCommunityAppsResult
+  published_community_apps(
+    "Filter apps that contain all specified tags"
+    tags: [String!]
+    "Maximum number of apps to return (default 10, max 50)"
+    limit: Int
+    "Field to sort results by (downloads or updated_at)"
+    sort_by: PublishedCommunityAppsSortBy = DOWNLOADS
+    "Sort direction (ASC or DESC, default DESC)"
+    sort_direction: SortOrder = DESC
+    "Free text search across title and description"
+    text_search: String
+    "Zero-based page index for pagination. Returns results from page*limit to (page+1)*limit."
+    page: Int
+  ): PublishedCommunityAppsResult
   "Get published community apps filtered by unique IDs"
-  published_community_apps_by_id(  "List of unique IDs to filter by"
-ids: [ID!]!): [SharedTemplate!]
+  published_community_apps_by_id("List of unique IDs to filter by" ids: [ID!]!): [SharedTemplate!]
   "Get the version token for the latest non-deleted version of a community app"
-  get_version_token(  "The unique ID of the template"
-template_id: ID!): String
+  get_version_token("The unique ID of the template" template_id: ID!): String
   "Get the billing cycle start and end dates for the AI credits bucket of the current account"
   ai_credits_billing_cycle: BillingCycleDates
   "List of active curated inspirations for app creation"
   inspirations: [InspirationItem!]
   "List the assets of a vibe app. The caller must be a collaborator on the app; assets are never listed account-wide."
-  assets(  "The ID of the vibe app to list assets for"
-app_id: ID!): [VibeAsset!]
+  assets("The ID of the vibe app to list assets for" app_id: ID!): [VibeAsset!]
   "List of Vibe What's New entries"
   whats_new: [WhatsNewItem!]
   """
   Get a page of pending "request to publish app" requests for the account (admin-only)
   """
-  pending_publish_requests(  "1-indexed page number, defaults to 1"
-page: Int,   "Page size, defaults to 10"
-limit: Int): [UserRequest!]
+  pending_publish_requests(
+    "1-indexed page number, defaults to 1"
+    page: Int
+    "Page size, defaults to 10"
+    limit: Int
+  ): [UserRequest!]
   """
   Total count of pending "request to publish app" requests for the account (admin-only)
   """
@@ -17081,8 +17795,7 @@ limit: Int): [UserRequest!]
   """
   Get the vibe app for a "request to publish app" review, regardless of published state (admin-only)
   """
-  publish_request_review_app(  "The id of the UserRequest to review"
-request_id: ID!): VibeApp
+  publish_request_review_app("The id of the UserRequest to review" request_id: ID!): VibeApp
 }
 
 "Sort direction for an order-by clause."
@@ -17304,9 +18017,12 @@ type PortfolioBulkAddResultsResult {
   "The number of projects that failed or were skipped."
   failed: Int
   "One page of the projects that were not added, ordered by project ID. Use failed for the total. Empty when every project was added or the page is past the end."
-  failed_items(  "The 1-based page number to return. Default: 1, Min: 1."
-page: Int = 1,   "The number of projects per page. Default: 100, Min: 1, Max: 500. Values above the max are treated as the max."
-limit: Int = 100): [PortfolioBulkAddFailedItem!]!
+  failed_items(
+    "The 1-based page number to return. Default: 1, Min: 1."
+    page: Int = 1
+    "The number of projects per page. Default: 100, Min: 1, Max: 500. Values above the max are treated as the max."
+    limit: Int = 100
+  ): [PortfolioBulkAddFailedItem!]!
 }
 
 "The state of the bulk add on a portfolio."
@@ -18406,16 +19122,10 @@ The `ID` scalar type represents a unique identifier, often used to refetch an ob
 scalar ID
 
 "Directs the executor to include this field or fragment only when the argument is true."
-directive @include(
-  "Included when true."
-  if: Boolean!
-) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+directive @include("Included when true." if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
 
 "Directs the executor to skip this field or fragment when the argument is true."
-directive @skip(
-  "Skipped when true."
-  if: Boolean!
-) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+directive @skip("Skipped when true." if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
 
 "Marks an element of a GraphQL schema as no longer supported."
 directive @deprecated(
@@ -18428,10 +19138,7 @@ directive @deprecated(
 ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION
 
 "Exposes a URL that specifies the behavior of this scalar"
-directive @specifiedBy(
-  "The URL that specifies the behavior of this scalar."
-  url: String!
-) on SCALAR
+directive @specifiedBy("The URL that specifies the behavior of this scalar." url: String!) on SCALAR
 
 """
 The @oneOf built-in directive marks an input object as a OneOf Input Object.

@@ -1,12 +1,16 @@
 const { graphql } = require('./graphql-client');
 const { logger } = require('../../core/logger');
 
-const CREATE_BOARD = 'mutation ($name: String!, $kind: BoardKind!) { create_board(board_name: $name, board_kind: $kind, empty: true) { id } }';
+const CREATE_BOARD =
+  'mutation ($name: String!, $kind: BoardKind!) { create_board(board_name: $name, board_kind: $kind, empty: true) { id } }';
 const DELETE_BOARD = 'mutation ($board: ID!) { delete_board(board_id: $board) { id } }';
-const CREATE_COLUMN = 'mutation ($board: ID!, $id: String!, $title: String!, $type: ColumnType!, $defaults: JSON) '
-  + '{ create_column(board_id: $board, id: $id, title: $title, column_type: $type, defaults: $defaults) { id type } }';
-const LIST_BOARDS = 'query ($limit: Int!, $page: Int!) { boards(limit: $limit, page: $page, order_by: created_at) { id name } }';
-const STATUS_LABELS = 'query ($ids: [ID!]) { boards(ids: $ids) { columns(ids: ["status"]) { settings_str } } }';
+const CREATE_COLUMN =
+  'mutation ($board: ID!, $id: String!, $title: String!, $type: ColumnType!, $defaults: JSON) ' +
+  '{ create_column(board_id: $board, id: $id, title: $title, column_type: $type, defaults: $defaults) { id type } }';
+const LIST_BOARDS =
+  'query ($limit: Int!, $page: Int!) { boards(limit: $limit, page: $page, order_by: created_at) { id name } }';
+const STATUS_LABELS =
+  'query ($ids: [ID!]) { boards(ids: $ids) { columns(ids: ["status"]) { settings_str } } }';
 
 const boardsApi = {
   // kind: public, private or share (the free plan only allows public)
@@ -45,7 +49,7 @@ const boardsApi = {
   async statusLabels(boardId) {
     const res = await graphql(STATUS_LABELS, { ids: [boardId] });
     return JSON.parse(res.data.data.boards[0].columns[0].settings_str).labels;
-  },
+  }
 };
 
 module.exports = { boardsApi };

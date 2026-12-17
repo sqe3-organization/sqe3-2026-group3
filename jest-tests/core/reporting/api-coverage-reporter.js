@@ -12,9 +12,18 @@ class ApiCoverageReporter {
     const runId = process.env.RUN_ID;
     const entries = readRun(runId);
     if (!entries.length) return;
-    const report = writeCoverageReport({ entries, model, schema: mondaySchema(), reportsDir: config.paths.reports, runId });
-    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.markdown);
-    const totals = Object.entries(report.results).map(([name, r]) => `${name} ${r.percent}%`).join(', ');
+    const report = writeCoverageReport({
+      entries,
+      model,
+      schema: mondaySchema(),
+      reportsDir: config.paths.reports,
+      runId
+    });
+    if (process.env.GITHUB_STEP_SUMMARY)
+      fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.markdown);
+    const totals = Object.entries(report.results)
+      .map(([name, r]) => `${name} ${r.percent}%`)
+      .join(', ');
     process.stdout.write(`\nAPI coverage: ${report.file} (${totals})\n`);
   }
 }

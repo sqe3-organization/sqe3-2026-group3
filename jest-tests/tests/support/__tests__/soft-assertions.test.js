@@ -3,18 +3,29 @@ const { softly, SoftAssertionError } = require('../soft-assertions');
 
 describe('softly', () => {
   test('passes when every check passes', async () => {
-    await expect(softly((check) => {
-      check('one', () => expect(1).toBe(1));
-      check('two', () => expect('a').toBe('a'));
-    })).resolves.toBeUndefined();
+    await expect(
+      softly((check) => {
+        check('one', () => expect(1).toBe(1));
+        check('two', () => expect('a').toBe('a'));
+      })
+    ).resolves.toBeUndefined();
   });
 
   test('runs all the checks and reports every failure with its label', async () => {
     const ran = [];
     const steps = (check) => {
-      check('status', () => { ran.push('status'); expect('Stuck').toBe('Done'); });
-      check('date', () => { ran.push('date'); expect(1).toBe(1); });
-      check('text', () => { ran.push('text'); expect('').toBeTruthy(); });
+      check('status', () => {
+        ran.push('status');
+        expect('Stuck').toBe('Done');
+      });
+      check('date', () => {
+        ran.push('date');
+        expect(1).toBe(1);
+      });
+      check('text', () => {
+        ran.push('text');
+        expect('').toBeTruthy();
+      });
     };
     const error = await softly(steps).catch((e) => e);
     expect(ran).toEqual(['status', 'date', 'text']);
@@ -26,9 +37,11 @@ describe('softly', () => {
   });
 
   test('waits for async steps', async () => {
-    await expect(softly(async (check) => {
-      await Promise.resolve();
-      check('late', () => expect(true).toBe(false));
-    })).rejects.toThrow('1 soft assertion(s) failed');
+    await expect(
+      softly(async (check) => {
+        await Promise.resolve();
+        check('late', () => expect(true).toBe(false));
+      })
+    ).rejects.toThrow('1 soft assertion(s) failed');
   });
 });

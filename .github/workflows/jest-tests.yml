@@ -7,8 +7,8 @@ name: jest-tests
 on:
   schedule:
     - cron: '0 12 * * 1-5' # smoke
-    - cron: '0 13 * * 1'   # regression
-    - cron: '0 13 * * 3'   # performance
+    - cron: '0 13 * * 1' # regression
+    - cron: '0 13 * * 3' # performance
   pull_request:
     paths: ['jest-tests/**', '.github/workflows/jest-tests.yml']
   push:

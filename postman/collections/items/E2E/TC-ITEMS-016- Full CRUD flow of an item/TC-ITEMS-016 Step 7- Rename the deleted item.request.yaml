@@ -4,10 +4,10 @@ method: POST
 url: '{{BASE_URL}}'
 order: 7000
 headers:
-- key: Content-Type
-  value: application/json
-- key: API-Version
-  value: '{{API_VERSION}}'
+  - key: Content-Type
+    value: application/json
+  - key: API-Version
+    value: '{{API_VERSION}}'
 body:
   type: json
   content: |-
@@ -20,19 +20,19 @@ body:
       }
     }
 scripts:
-- type: afterResponse
-  code: |-
-    // status code
-    pm.test('Status code should be 200', function () {
-        pm.response.to.have.status(200);
-    });
+  - type: afterResponse
+    code: |-
+      // status code
+      pm.test('Status code should be 200', function () {
+          pm.response.to.have.status(200);
+      });
 
-    // response body
-    const jsonData = pm.response.json();
-    pm.test('Response should contain an errors array', function () {
-        pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;
-    });
-    pm.test('Response should not contain item data', function () {
-        pm.expect(jsonData.data && jsonData.data.change_simple_column_value).to.not.be.ok;
-    });
-  language: text/javascript
+      // response body
+      const jsonData = pm.response.json();
+      pm.test('Response should contain an errors array', function () {
+          pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;
+      });
+      pm.test('Response should not contain item data', function () {
+          pm.expect(jsonData.data && jsonData.data.change_simple_column_value).to.not.be.ok;
+      });
+    language: text/javascript

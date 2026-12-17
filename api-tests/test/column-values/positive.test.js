@@ -9,12 +9,20 @@ const change = (values, query = CHANGE) =>
 
 describe('Column values - Positive', function () {
   it('TC-COLVAL-001: Update status, date and text in one request', async function () {
-    const res = await change({ status: { label: 'Done' }, date4: { date: '2026-11-15' }, text: 'Payment checked' });
+    const res = await change({
+      status: { label: 'Done' },
+      date4: { date: '2026-11-15' },
+      text: 'Payment checked'
+    });
     expectChanged(res, ctx.itemId);
   });
 
   it('TC-COLVAL-002: Query the item after the update shows the new values', async function () {
-    const res = await change({ status: { label: 'Done' }, date4: { date: '2026-11-15' }, text: 'Payment checked' });
+    const res = await change({
+      status: { label: 'Done' },
+      date4: { date: '2026-11-15' },
+      text: 'Payment checked'
+    });
     expectChanged(res, ctx.itemId);
     await expectItem(ctx.itemId, { status: 'Done', date: '2026-11-15', text: 'Payment checked' });
   });
@@ -34,7 +42,12 @@ describe('Column values - Positive', function () {
   it('TC-COLVAL-005: Update date with date and time', async function () {
     const res = await change({ date4: { date: '2026-11-15', time: '14:30:00' } });
     expectChanged(res, ctx.itemId);
-    await expectItem(ctx.itemId, { status: INITIAL.status, date: '2026-11-15', time: '14:30:00', text: INITIAL.text });
+    await expectItem(ctx.itemId, {
+      status: INITIAL.status,
+      date: '2026-11-15',
+      time: '14:30:00',
+      text: INITIAL.text
+    });
   });
 
   it('TC-COLVAL-006: Clear the three columns sending null', async function () {

@@ -4,7 +4,12 @@ const { uniqueName } = require('../../core/fake-data');
 const { expectSchema } = require('../support/assertions');
 const { createContext } = require('../support/context');
 const { useTestBoard, useTestGroups, useTestItem, useDelay } = require('../support/hooks');
-const { expectOk, expectCreated, expectItem, expectItemGone } = require('../support/items-assertions');
+const {
+  expectOk,
+  expectCreated,
+  expectItem,
+  expectItemGone
+} = require('../support/items-assertions');
 
 const ctx = createContext();
 
@@ -22,7 +27,12 @@ describe('Items - Positive', () => {
     });
 
     test('TC-ITEMS-003: Create item with group_id places it in that group', async () => {
-      const { res, id } = await itemsApi.create(ctx.boards.id, uniqueName('item'), {}, { groupId: ctx.groups.secondId });
+      const { res, id } = await itemsApi.create(
+        ctx.boards.id,
+        uniqueName('item'),
+        {},
+        { groupId: ctx.groups.secondId }
+      );
       expectCreated(res);
       await expectItem(id, { groupId: ctx.groups.secondId });
     });
@@ -36,24 +46,36 @@ describe('Items - Positive', () => {
     test('TC-ITEMS-005: Column values sent on creation are saved and returned', async () => {
       const values = { status: 'Working on it', text: 'Initial text' };
       const body = columnValuesApi.build(values);
-      const { res, id } = await itemsApi.create(ctx.boards.id, uniqueName('item'), body, { groupId: ctx.groups.secondId });
+      const { res, id } = await itemsApi.create(ctx.boards.id, uniqueName('item'), body, {
+        groupId: ctx.groups.secondId
+      });
       expectCreated(res);
       await expectItem(id, values);
     });
 
     test('TC-ITEMS-002: Query the created item returns its name, board and group', async () => {
       const name = uniqueName('item');
-      const { id } = await itemsApi.create(ctx.boards.id, name, {}, { groupId: ctx.groups.secondId });
+      const { id } = await itemsApi.create(
+        ctx.boards.id,
+        name,
+        {},
+        { groupId: ctx.groups.secondId }
+      );
       const { res, item } = await itemsApi.details(id);
       expectOk(res);
       expect(res.data.data.items).toHaveLength(1);
       expectSchema('itemDetails', item);
       expect(item.group.title.length).toBeGreaterThan(0);
-      expect({ name: item.name, boardId: item.board.id, groupId: item.group.id, state: item.state }).toEqual({
+      expect({
+        name: item.name,
+        boardId: item.board.id,
+        groupId: item.group.id,
+        state: item.state
+      }).toEqual({
         name,
         boardId: ctx.boards.id,
         groupId: ctx.groups.secondId,
-        state: 'active',
+        state: 'active'
       });
     });
   });
@@ -64,7 +86,10 @@ describe('Items - Positive', () => {
     test('TC-ITEMS-017: Rename item with change_simple_column_value returns the new name', async () => {
       const res = await itemsApi.rename(ctx.boards.id, ctx.items.id, 'AT - Renamed item');
       expectOk(res);
-      expect(res.data.data.change_simple_column_value).toEqual({ id: ctx.items.id, name: 'AT - Renamed item' });
+      expect(res.data.data.change_simple_column_value).toEqual({
+        id: ctx.items.id,
+        name: 'AT - Renamed item'
+      });
       await expectItem(ctx.items.id, { name: 'AT - Renamed item' });
     });
 

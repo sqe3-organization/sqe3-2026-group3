@@ -9,6 +9,6 @@ module.exports = {
   bail: 1,
   projects: base.projects.map((project) => ({
     ...project,
-    testEnvironmentOptions: { ...project.testEnvironmentOptions, failFast: true },
-  })),
+    testEnvironmentOptions: { ...project.testEnvironmentOptions, failFast: true }
+  }))
 };

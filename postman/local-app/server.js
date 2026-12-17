@@ -24,7 +24,8 @@ function listProducts(products, query) {
   const limit = Number(query.get('limit') ?? 30);
   const skip = Number(query.get('skip') ?? 0);
   const select = query.get('select')?.split(',');
-  const page = products.slice(skip, limit === 0 ? undefined : skip + limit)
+  const page = products
+    .slice(skip, limit === 0 ? undefined : skip + limit)
     .map((p) => (select ? Object.fromEntries(['id', ...select].map((k) => [k, p[k]])) : p));
   return { products: page, total: products.length, skip, limit: page.length };
 }
@@ -33,25 +34,37 @@ let windowStart = Date.now();
 let count = 0;
 function limited() {
   if (!RATE_LIMIT) return false;
-  if (Date.now() - windowStart >= 1000) { windowStart = Date.now(); count = 0; }
+  if (Date.now() - windowStart >= 1000) {
+    windowStart = Date.now();
+    count = 0;
+  }
   count += 1;
   return count > RATE_LIMIT;
 }
 
 loadProducts().then((products) => {
-  http.createServer((req, res) => {
-    const url = new URL(req.url, `http://localhost:${PORT}`);
-    const send = (status, body, headers = {}) => {
-      res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
-      res.end(JSON.stringify(body));
-    };
-    if (limited()) return send(429, { message: 'Too many requests' }, { 'Retry-After': '1' });
-    if (req.method === 'GET' && url.pathname === '/products') return send(200, listProducts(products, url.searchParams));
-    const one = url.pathname.match(/^\/products\/(\d+)$/);
-    if (req.method === 'GET' && one) {
-      const product = products.find((p) => p.id === Number(one[1]));
-      return product ? send(200, product) : send(404, { message: `Product with id '${one[1]}' not found` });
-    }
-    return send(404, { message: 'Not found' });
-  }).listen(PORT, () => console.log(`Local products API on http://localhost:${PORT} (${products.length} products, rate limit ${RATE_LIMIT || 'off'})`));
+  http
+    .createServer((req, res) => {
+      const url = new URL(req.url, `http://localhost:${PORT}`);
+      const send = (status, body, headers = {}) => {
+        res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
+        res.end(JSON.stringify(body));
+      };
+      if (limited()) return send(429, { message: 'Too many requests' }, { 'Retry-After': '1' });
+      if (req.method === 'GET' && url.pathname === '/products')
+        return send(200, listProducts(products, url.searchParams));
+      const one = url.pathname.match(/^\/products\/(\d+)$/);
+      if (req.method === 'GET' && one) {
+        const product = products.find((p) => p.id === Number(one[1]));
+        return product
+          ? send(200, product)
+          : send(404, { message: `Product with id '${one[1]}' not found` });
+      }
+      return send(404, { message: 'Not found' });
+    })
+    .listen(PORT, () =>
+      console.log(
+        `Local products API on http://localhost:${PORT} (${products.length} products, rate limit ${RATE_LIMIT || 'off'})`
+      )
+    );
 });

@@ -25,7 +25,9 @@ describe('Column values - Negative', () => {
 
   test('TC-COLVAL-008: Update with an invalid token is rejected (item not changed)', async () => {
     const values = { status: { label: 'Done' }, text: 'Payment checked' };
-    const res = await columnValuesApi.change(ctx.boards.id, ctx.items.id, values, { token: 'invalid_token_123' });
+    const res = await columnValuesApi.change(ctx.boards.id, ctx.items.id, values, {
+      token: 'invalid_token_123'
+    });
     expectCommon(res);
     expect(res.status).toBe(401);
     expect(res.data.errors[0].extensions.code).toBe('NOT_AUTHENTICATED');
@@ -33,10 +35,18 @@ describe('Column values - Negative', () => {
   });
 
   describe('cases from Lab 3', () => {
-    eachRow(loadDataset(path.join(DATA, 'negative-cases.json')), '$id: $title', rejectedAndUnchanged);
+    eachRow(
+      loadDataset(path.join(DATA, 'negative-cases.json')),
+      '$id: $title',
+      rejectedAndUnchanged
+    );
   });
 
   describe('dataset generated with GenAI', () => {
-    eachRow(loadDataset(path.join(DATA, 'invalid-values.json')), '$id: $title', rejectedAndUnchanged);
+    eachRow(
+      loadDataset(path.join(DATA, 'invalid-values.json')),
+      '$id: $title',
+      rejectedAndUnchanged
+    );
   });
 });

@@ -3,7 +3,10 @@ const { logger } = require('../../core/logger');
 const { itemsApi } = require('../api/items-api');
 
 const ok = (data) => ({ status: 200, data: { data } });
-const gqlError = (code) => ({ status: 200, data: { errors: [{ message: code, extensions: { code } }] } });
+const gqlError = (code) => ({
+  status: 200,
+  data: { errors: [{ message: code, extensions: { code } }] }
+});
 const sent = (post, call = 0) => post.mock.calls[call][1];
 const lastInfo = (info) => info.mock.calls.at(-1)[0];
 
@@ -20,15 +23,32 @@ describe('items api', () => {
 
   test('create sends create_item with the board, name, group and the column values as JSON text', async () => {
     post.mockResolvedValue(ok({ create_item: { id: '10', name: 'AT - item' } }));
-    const { id } = await itemsApi.create('5', 'AT - item', { text: 'Hello' }, { groupId: 'group_1' });
-    expect(sent(post).query).toContain('create_item(board_id: $board, item_name: $name, group_id: $group');
-    expect(sent(post).variables).toEqual({ board: '5', name: 'AT - item', group: 'group_1', values: '{"text":"Hello"}' });
+    const { id } = await itemsApi.create(
+      '5',
+      'AT - item',
+      { text: 'Hello' },
+      { groupId: 'group_1' }
+    );
+    expect(sent(post).query).toContain(
+      'create_item(board_id: $board, item_name: $name, group_id: $group'
+    );
+    expect(sent(post).variables).toEqual({
+      board: '5',
+      name: 'AT - item',
+      group: 'group_1',
+      values: '{"text":"Hello"}'
+    });
     expect(id).toBe('10');
     expect(lastInfo(info)).toBe('Item "AT - item" created with id 10 on board 5');
   });
 
   test('create with token null sends the request without the Authorization header', async () => {
-    post.mockResolvedValue({ status: 401, data: { errors: [{ message: 'Not Authenticated', extensions: { code: 'NOT_AUTHENTICATED' } }] } });
+    post.mockResolvedValue({
+      status: 401,
+      data: {
+        errors: [{ message: 'Not Authenticated', extensions: { code: 'NOT_AUTHENTICATED' } }]
+      }
+    });
     await itemsApi.create('5', 'AT - item', {}, { token: null });
     expect(post.mock.calls[0][2].headers).toEqual({});
   });
@@ -37,13 +57,17 @@ describe('items api', () => {
     post.mockResolvedValue(gqlError('InvalidBoardIdException'));
     const { id } = await itemsApi.create('1', 'Ghost item');
     expect(id).toBeUndefined();
-    expect(lastInfo(info)).toBe('Item "Ghost item" was not created on board 1: InvalidBoardIdException');
+    expect(lastInfo(info)).toBe(
+      'Item "Ghost item" was not created on board 1: InvalidBoardIdException'
+    );
   });
 
   test('a long name is cut in the log and shows its length', async () => {
     post.mockResolvedValue(gqlError('ItemNameTooLongException'));
     await itemsApi.create('5', 'A'.repeat(256));
-    expect(lastInfo(info)).toBe(`Item "${'A'.repeat(40)}... (256 characters)" was not created on board 5: ItemNameTooLongException`);
+    expect(lastInfo(info)).toBe(
+      `Item "${'A'.repeat(40)}... (256 characters)" was not created on board 5: ItemNameTooLongException`
+    );
   });
 
   test('an error without a code logs the HTTP status', async () => {
@@ -70,7 +94,9 @@ describe('items api', () => {
   test('rename shows in the log when monday.com keeps the old name', async () => {
     post.mockResolvedValue(ok({ change_simple_column_value: { id: '10', name: 'Old name' } }));
     await itemsApi.rename('5', '10', 'B'.repeat(256));
-    expect(lastInfo(info)).toBe(`Item 10 renamed to "${'B'.repeat(40)}... (256 characters)", monday.com answered "Old name"`);
+    expect(lastInfo(info)).toBe(
+      `Item 10 renamed to "${'B'.repeat(40)}... (256 characters)", monday.com answered "Old name"`
+    );
   });
 
   test('rename rejected logs the error and can use another token', async () => {
@@ -81,7 +107,9 @@ describe('items api', () => {
   });
 
   test('delete logs deleted only when monday.com returns the id', async () => {
-    post.mockResolvedValueOnce(ok({ delete_item: { id: '10' } })).mockResolvedValueOnce(gqlError('InvalidItemIdException'));
+    post
+      .mockResolvedValueOnce(ok({ delete_item: { id: '10' } }))
+      .mockResolvedValueOnce(gqlError('InvalidItemIdException'));
     await itemsApi.delete('10');
     expect(lastInfo(info)).toBe('Item 10 deleted');
     await itemsApi.delete('1');
@@ -89,7 +117,9 @@ describe('items api', () => {
   });
 
   test('archive sends archive_item and logs the result', async () => {
-    post.mockResolvedValueOnce(ok({ archive_item: { id: '10', state: 'archived' } })).mockResolvedValueOnce(gqlError('InvalidItemIdException'));
+    post
+      .mockResolvedValueOnce(ok({ archive_item: { id: '10', state: 'archived' } }))
+      .mockResolvedValueOnce(gqlError('InvalidItemIdException'));
     await itemsApi.archive('10');
     expect(sent(post).variables).toEqual({ item: '10' });
     expect(lastInfo(info)).toBe('Item 10 archived');
@@ -98,7 +128,14 @@ describe('items api', () => {
   });
 
   test('details returns the first item of the response', async () => {
-    const item = { id: '10', name: 'AT - item', state: 'active', board: { id: '5' }, group: { id: 'g', title: 'Group' }, column_values: [] };
+    const item = {
+      id: '10',
+      name: 'AT - item',
+      state: 'active',
+      board: { id: '5' },
+      group: { id: 'g', title: 'Group' },
+      column_values: []
+    };
     post.mockResolvedValue(ok({ items: [item] }));
     const res = await itemsApi.details('10');
     expect(sent(post).variables).toEqual({ ids: ['10'] });
@@ -123,33 +160,49 @@ describe('items api', () => {
   });
 
   test('readColumns turns the column values into status, date, time and text', async () => {
-    post.mockResolvedValue(ok({
-      items: [{
-        id: '10',
-        state: 'active',
-        column_values: [
-          { id: 'status', text: 'Done', value: '{"index":1}' },
-          { id: 'date4', text: '2026-11-15', value: '{"date":"2026-11-15","time":"14:30:00"}' },
-          { id: 'text', text: 'Hello', value: '"Hello"' },
-        ],
-      }],
-    }));
+    post.mockResolvedValue(
+      ok({
+        items: [
+          {
+            id: '10',
+            state: 'active',
+            column_values: [
+              { id: 'status', text: 'Done', value: '{"index":1}' },
+              { id: 'date4', text: '2026-11-15', value: '{"date":"2026-11-15","time":"14:30:00"}' },
+              { id: 'text', text: 'Hello', value: '"Hello"' }
+            ]
+          }
+        ]
+      })
+    );
     const { values } = await itemsApi.readColumns('10');
-    expect(values).toMatchObject({ state: 'active', status: 'Done', date: '2026-11-15', time: '14:30:00', text: 'Hello' });
+    expect(values).toMatchObject({
+      state: 'active',
+      status: 'Done',
+      date: '2026-11-15',
+      time: '14:30:00',
+      text: 'Hello'
+    });
   });
 
   test('readColumns with an empty date returns null date and time, and no values for an item that does not exist', async () => {
-    post.mockResolvedValueOnce(ok({
-      items: [{
-        id: '10',
-        state: 'active',
-        column_values: [
-          { id: 'status', text: '', value: null },
-          { id: 'date4', text: '', value: null },
-          { id: 'text', text: '', value: null },
-        ],
-      }],
-    })).mockResolvedValueOnce(ok({ items: [] }));
+    post
+      .mockResolvedValueOnce(
+        ok({
+          items: [
+            {
+              id: '10',
+              state: 'active',
+              column_values: [
+                { id: 'status', text: '', value: null },
+                { id: 'date4', text: '', value: null },
+                { id: 'text', text: '', value: null }
+              ]
+            }
+          ]
+        })
+      )
+      .mockResolvedValueOnce(ok({ items: [] }));
     expect((await itemsApi.readColumns('10')).values).toMatchObject({ date: null, time: null });
     expect((await itemsApi.readColumns('1')).values).toBeNull();
   });

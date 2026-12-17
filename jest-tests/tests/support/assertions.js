@@ -60,4 +60,12 @@ async function expectItem(itemId, expected) {
   return values;
 }
 
-module.exports = { expectCommon, expectApiSchema, expectOperationError, expectSchema, expectChanged, expectGqlError, expectItem };
+module.exports = {
+  expectCommon,
+  expectApiSchema,
+  expectOperationError,
+  expectSchema,
+  expectChanged,
+  expectGqlError,
+  expectItem
+};

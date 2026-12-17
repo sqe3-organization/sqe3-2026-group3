@@ -21,12 +21,18 @@ describe('data loader', () => {
 
   test('loadCsv works with Windows line endings', () => {
     const file = write('a.csv', 'id,title\r\nA-1,one\r\nA-2,two\r\n');
-    expect(loadCsv(file)).toEqual([{ id: 'A-1', title: 'one' }, { id: 'A-2', title: 'two' }]);
+    expect(loadCsv(file)).toEqual([
+      { id: 'A-1', title: 'one' },
+      { id: 'A-2', title: 'two' }
+    ]);
   });
 
   test('loadCsv keeps commas and double quotes inside quoted values', () => {
     const file = write('a.csv', 'id,title\nA-1,"one, two"\nA-2,"say ""hi"""\n');
-    expect(loadCsv(file)).toEqual([{ id: 'A-1', title: 'one, two' }, { id: 'A-2', title: 'say "hi"' }]);
+    expect(loadCsv(file)).toEqual([
+      { id: 'A-1', title: 'one, two' },
+      { id: 'A-2', title: 'say "hi"' }
+    ]);
   });
 
   test('loadCsv gives an empty value to missing columns and trims spaces', () => {

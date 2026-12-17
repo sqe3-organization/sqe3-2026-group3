@@ -4,8 +4,17 @@
 // It does not know monday.com: the SDL and the custom scalars come from the business layer.
 const fs = require('node:fs');
 const {
-  buildSchema, parse, validate, getNamedType, isNonNullType, isListType,
-  isEnumType, isScalarType, isLeafType, Kind, valueFromASTUntyped,
+  buildSchema,
+  parse,
+  validate,
+  getNamedType,
+  isNonNullType,
+  isListType,
+  isEnumType,
+  isScalarType,
+  isLeafType,
+  Kind,
+  valueFromASTUntyped
 } = require('graphql');
 
 const BASIC_SCALARS = {
@@ -13,7 +22,7 @@ const BASIC_SCALARS = {
   String: { type: 'string' },
   Int: { type: 'integer' },
   Float: { type: 'number' },
-  Boolean: { type: 'boolean' },
+  Boolean: { type: 'boolean' }
 };
 
 // errors of a GraphQL response (spec section 7.1.2)
@@ -27,9 +36,9 @@ const ERRORS_SCHEMA = {
       message: { type: 'string' },
       locations: { type: 'array' },
       path: { type: 'array' },
-      extensions: { type: 'object' },
-    },
-  },
+      extensions: { type: 'object' }
+    }
+  }
 };
 
 const nullable = (schema) => ({ anyOf: [schema, { type: 'null' }] });
@@ -62,10 +71,19 @@ class GraphqlSchema {
     return operations.map((op) => {
       const args = {};
       for (const arg of op.node.arguments) {
-        const value = arg.value.kind === Kind.VARIABLE ? variables[arg.value.name.value] : valueFromASTUntyped(arg.value);
+        const value =
+          arg.value.kind === Kind.VARIABLE
+            ? variables[arg.value.name.value]
+            : valueFromASTUntyped(arg.value);
         if (value !== undefined && value !== null) args[arg.name.value] = value;
       }
-      return { kind: op.kind, operation: op.name, returnType: op.returnType, args, fields: op.fields };
+      return {
+        kind: op.kind,
+        operation: op.name,
+        returnType: op.returnType,
+        args,
+        fields: op.fields
+      };
     });
   }
 
@@ -77,8 +95,12 @@ class GraphqlSchema {
     const type = getNamedType(field.type);
     return {
       returnType: type.name,
-      args: field.args.map((arg) => ({ name: arg.name, required: isNonNullType(arg.type), values: this.#argValues(arg.type) })),
-      fields: isLeafType(type) ? [] : Object.keys(type.getFields()),
+      args: field.args.map((arg) => ({
+        name: arg.name,
+        required: isNonNullType(arg.type),
+        values: this.#argValues(arg.type)
+      })),
+      fields: isLeafType(type) ? [] : Object.keys(type.getFields())
     };
   }
 
@@ -97,9 +119,17 @@ class GraphqlSchema {
       const document = parse(query);
       const queryErrors = validate(this.schema, document).map((e) => e.message);
       const operation = document.definitions.find((d) => d.kind === Kind.OPERATION_DEFINITION);
-      const root = operation.operation === 'mutation' ? this.schema.getMutationType() : this.schema.getQueryType();
+      const root =
+        operation.operation === 'mutation'
+          ? this.schema.getMutationType()
+          : this.schema.getQueryType();
       const operations = [];
-      const dataSchema = { type: 'object', additionalProperties: false, required: [], properties: {} };
+      const dataSchema = {
+        type: 'object',
+        additionalProperties: false,
+        required: [],
+        properties: {}
+      };
       for (const node of operation.selectionSet.selections.filter((s) => s.kind === Kind.FIELD)) {
         const field = root.getFields()[node.name.value];
         const key = node.alias?.value ?? node.name.value;
@@ -111,7 +141,9 @@ class GraphqlSchema {
           name: node.name.value,
           node,
           returnType: getNamedType(field.type).name,
-          fields: (node.selectionSet?.selections ?? []).filter((s) => s.kind === Kind.FIELD).map((s) => s.name.value),
+          fields: (node.selectionSet?.selections ?? [])
+            .filter((s) => s.kind === Kind.FIELD)
+            .map((s) => s.name.value)
         });
       }
       result = { queryErrors, operations, responseSchema: this.#envelope(dataSchema) };
@@ -129,14 +161,16 @@ class GraphqlSchema {
       properties: { errors: ERRORS_SCHEMA, extensions: { type: 'object' } },
       oneOf: [
         { required: ['data'], not: { required: ['errors'] }, properties: { data: dataSchema } },
-        { required: ['errors'] },
-      ],
+        { required: ['errors'] }
+      ]
     };
   }
 
   // a type without ! can also be null
   #typeSchema(type, node) {
-    return isNonNullType(type) ? this.#innerSchema(type.ofType, node) : nullable(this.#innerSchema(type, node));
+    return isNonNullType(type)
+      ? this.#innerSchema(type.ofType, node)
+      : nullable(this.#innerSchema(type, node));
   }
 
   #innerSchema(inner, node) {

@@ -14,11 +14,14 @@ describe('Items - Boundary', () => {
   describe('create_item', () => {
     useDelay();
 
-    test.failing('TC-ITEMS-006: Item name with special characters is saved the same [BUG-ITEMS-01]', async () => {
-      const { res, id } = await itemsApi.create(ctx.boards.id, SPECIAL_NAME);
-      expectCreated(res, SPECIAL_NAME);
-      await expectItem(id, { name: SPECIAL_NAME });
-    });
+    test.failing(
+      'TC-ITEMS-006: Item name with special characters is saved the same [BUG-ITEMS-01]',
+      async () => {
+        const { res, id } = await itemsApi.create(ctx.boards.id, SPECIAL_NAME);
+        expectCreated(res, SPECIAL_NAME);
+        await expectItem(id, { name: SPECIAL_NAME });
+      }
+    );
 
     eachRow(nameLimitRows('create', 'Boundary'), '$id: $title', createWithName(ctx));
   });

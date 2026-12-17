@@ -28,7 +28,10 @@ describe('Core utilities', () => {
   test('loadCsv reads quoted values with commas', () => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'csv-')), 'data.csv');
     fs.writeFileSync(file, 'id,title\n# comment\nA-1,"one, two"\nA-2,"say ""hi"""\n');
-    expect(loadCsv(file)).toEqual([{ id: 'A-1', title: 'one, two' }, { id: 'A-2', title: 'say "hi"' }]);
+    expect(loadCsv(file)).toEqual([
+      { id: 'A-1', title: 'one, two' },
+      { id: 'A-2', title: 'say "hi"' }
+    ]);
   });
 
   test('requestStats uses only the http logs', () => {

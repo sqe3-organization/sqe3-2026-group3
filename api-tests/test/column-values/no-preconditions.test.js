@@ -18,7 +18,11 @@ describe('Column values - no preconditions', function () {
   });
 
   it('TC-COLVAL-008: Update with an invalid token is rejected', async function () {
-    const res = await gql(CHANGE, { board: '1', item: '1', values: '{"text":"Hello"}' }, { token: config.invalidToken });
+    const res = await gql(
+      CHANGE,
+      { board: '1', item: '1', values: '{"text":"Hello"}' },
+      { token: config.invalidToken }
+    );
     commonChecks(res);
     expect(res.status).to.equal(401);
     expect(res.data.errors[0].extensions.code).to.equal('NOT_AUTHENTICATED');

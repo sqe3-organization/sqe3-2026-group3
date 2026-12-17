@@ -1,0 +1,108 @@
+name: monday-api-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:unit:coverage
+      - run: npm run test:parallel -- --selectProjects unit
+      - run: npm run datasets:validate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-reports
+          path: |
+            reports/
+            coverage/
+          if-no-files-found: warn
+
+  mock-integration:
+    needs: quality
+    runs-on: ubuntu-latest
+    env:
+      TEST_ENV: mock
+      API_TOKEN: mock-token
+      BASE_URL: http://127.0.0.1:4000
+      DELAY_MS: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Run smoke and regression
+        run: npm run test:integration
+      - name: Start mock API for BDD
+        run: |
+          node mock/server.js > /tmp/monday-mock.log 2>&1 &
+          echo $! > /tmp/monday-mock.pid
+          for attempt in $(seq 1 20); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4000 || true)
+            if [ "$status" = "401" ]; then
+              echo "Mock API ready after ${attempt}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Mock API did not become ready. Server log:"
+          cat /tmp/monday-mock.log
+          exit 1
+      - name: Run BDD
+        run: npm run test:bdd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mock-test-reports
+          path: |
+            reports/
+            logs/
+            coverage/
+          if-no-files-found: warn
+
+  monday-api:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Run regression against monday.com
+        run: npm run test:api
+        env:
+          TEST_ENV: qa
+          API_TOKEN: ${{ secrets.MONDAY_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monday-api-reports
+          path: |
+            reports/
+            logs/
+          if-no-files-found: warn

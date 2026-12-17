@@ -28,10 +28,7 @@
         "name": "items_page_by_column_values"
       }
     ],
-    "outcomes": [
-      "ok",
-      "error"
-    ]
+    "outcomes": ["ok", "error"]
   },
   "items": {
     "owner": "Santiago Saavedra",
@@ -74,9 +71,6 @@
         "name": "delete_item"
       }
     ],
-    "outcomes": [
-      "ok",
-      "error"
-    ]
+    "outcomes": ["ok", "error"]
   }
 }

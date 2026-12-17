@@ -12,7 +12,7 @@ export default [
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'commonjs',
-      globals: { ...globals.node },
+      globals: { ...globals.node }
     },
     plugins: { '@stylistic': stylistic },
     rules: {
@@ -20,11 +20,14 @@ export default [
       '@stylistic/indent': ['error', 2],
       '@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
       '@stylistic/semi': ['error', 'always'],
-      '@stylistic/comma-dangle': ['error', 'always-multiline'],
+      '@stylistic/comma-dangle': ['error', 'never'],
       '@stylistic/arrow-parens': ['error', 'always'],
       '@stylistic/eol-last': ['error', 'always'],
       '@stylistic/no-trailing-spaces': 'error',
-      '@stylistic/max-len': ['warn', { code: 140, ignoreStrings: true, ignoreTemplateLiterals: true }],
+      '@stylistic/max-len': [
+        'warn',
+        { code: 140, ignoreStrings: true, ignoreTemplateLiterals: true }
+      ],
       // code
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       'prefer-const': 'error',
@@ -32,21 +35,24 @@ export default [
       eqeqeq: ['error', 'always'],
       camelcase: ['error', { properties: 'never' }],
       // the logger is used instead of console (see docs/FRAMEWORK.md)
-      'no-console': 'error',
-    },
+      'no-console': 'error'
+    }
   },
   {
     // helpers of the tests: they use the Jest globals but they are not test files
     files: ['tests/support/**/*.js'],
-    languageOptions: { globals: { ...globals.jest } },
+    languageOptions: { globals: { ...globals.jest } }
   },
   {
     files: ['**/*.test.js'],
     ...jest.configs['flat/recommended'],
     rules: {
       ...jest.configs['flat/recommended'].rules,
-      'jest/expect-expect': ['error', { assertFunctionNames: ['expect', 'expect*', 'rejectedAndUnchanged'] }],
-      'jest/no-standalone-expect': 'off',
-    },
-  },
+      'jest/expect-expect': [
+        'error',
+        { assertFunctionNames: ['expect', 'expect*', 'rejectedAndUnchanged'] }
+      ],
+      'jest/no-standalone-expect': 'off'
+    }
+  }
 ];

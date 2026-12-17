@@ -31,7 +31,11 @@ describe('Smoke - critical path of monday.com', () => {
   });
 
   test('SMOKE-03: Update status, date and text of the item', async () => {
-    const res = await columnValuesApi.change(ctx.boards.id, ctx.items.id, columnValuesApi.build(VALUES));
+    const res = await columnValuesApi.change(
+      ctx.boards.id,
+      ctx.items.id,
+      columnValuesApi.build(VALUES)
+    );
     expectChanged(res, ctx.items.id);
   });
 

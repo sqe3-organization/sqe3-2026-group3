@@ -3,10 +3,10 @@ method: POST
 url: '{{BASE_URL}}'
 order: 2000
 headers:
-- key: Content-Type
-  value: application/json
-- key: API-Version
-  value: '{{API_VERSION}}'
+  - key: Content-Type
+    value: application/json
+  - key: API-Version
+    value: '{{API_VERSION}}'
 body:
   type: json
   content: |-

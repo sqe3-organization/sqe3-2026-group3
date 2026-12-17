@@ -1,10 +1,10 @@
 $kind: http-request
 method: POST
-url: "{{BASE_URL}}"
+url: '{{BASE_URL}}'
 order: 1000
 headers:
   Content-Type: application/json
-  API-Version: "{{API_VERSION}}"
+  API-Version: '{{API_VERSION}}'
 body:
   type: json
   content: |-

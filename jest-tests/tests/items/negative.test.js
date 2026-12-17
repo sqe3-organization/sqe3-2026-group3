@@ -2,7 +2,13 @@ const { itemsApi } = require('../../main/api/items-api');
 const { uniqueName } = require('../../core/fake-data');
 const { createContext } = require('../support/context');
 const { useTestBoard, useTestItem, useDelay } = require('../support/hooks');
-const { expectOk, expectGqlError, expectRejected, expectItem, expectItemCount } = require('../support/items-assertions');
+const {
+  expectOk,
+  expectGqlError,
+  expectRejected,
+  expectItem,
+  expectItemCount
+} = require('../support/items-assertions');
 const { nameLimitRows, createWithName, renameTo } = require('../support/items-steps');
 const { eachRow } = require('../support/data-driven');
 
@@ -31,14 +37,24 @@ describe('Items - Negative', () => {
 
     test('TC-ITEMS-012: Create item with a group_id that does not exist returns an error', async () => {
       const before = await itemsApi.count(ctx.boards.id);
-      const { res } = await itemsApi.create(ctx.boards.id, uniqueName('item'), {}, { groupId: 'fake_group_123' });
+      const { res } = await itemsApi.create(
+        ctx.boards.id,
+        uniqueName('item'),
+        {},
+        { groupId: 'fake_group_123' }
+      );
       expectGqlError(res, 'create_item');
       await expectItemCount(ctx.boards.id, before);
     });
 
     test('TC-ITEMS-013: Create item with an invalid token is rejected', async () => {
       const before = await itemsApi.count(ctx.boards.id);
-      const { res } = await itemsApi.create(ctx.boards.id, uniqueName('item'), {}, { token: INVALID_TOKEN });
+      const { res } = await itemsApi.create(
+        ctx.boards.id,
+        uniqueName('item'),
+        {},
+        { token: INVALID_TOKEN }
+      );
       expectRejected(res, { code: 'NOT_AUTHENTICATED' });
       await expectItemCount(ctx.boards.id, before);
     });
@@ -64,7 +80,9 @@ describe('Items - Negative', () => {
 
     test('TC-ITEMS-025: Rename item with an invalid token is rejected and the name does not change', async () => {
       const { item } = await itemsApi.details(ctx.items.id);
-      const res = await itemsApi.rename(ctx.boards.id, ctx.items.id, 'AT - Should not be saved', { token: INVALID_TOKEN });
+      const res = await itemsApi.rename(ctx.boards.id, ctx.items.id, 'AT - Should not be saved', {
+        token: INVALID_TOKEN
+      });
       expectRejected(res, { code: 'NOT_AUTHENTICATED' });
       await expectItem(ctx.items.id, { name: item.name });
     });
