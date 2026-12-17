@@ -17,7 +17,8 @@ export default tseslint.config(
       'mock/**',
       'coverage/**',
       'jest.config.js',
-      'reporters/**'
+      'reporters/**',
+      'cucumber.js'
     ]
   },
   js.configs.recommended,
