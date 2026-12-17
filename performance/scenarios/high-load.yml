@@ -8,13 +8,13 @@ config:
       name: 'Carga alta'
   defaults:
     headers:
-     Authorization: mock-token
-     Content-Type: application/json
+      Authorization: mock-token
+      Content-Type: application/json
 
 scenarios:
   - name: Consultar identidad
     flow:
       - post:
-          url: "/"
+          url: '/'
           json:
             query: 'query Me { me { id name email } }'
