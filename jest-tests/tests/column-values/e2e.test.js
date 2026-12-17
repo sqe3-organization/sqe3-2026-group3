@@ -4,7 +4,12 @@ const { columnValuesApi } = require('../../main/api/column-values-api');
 const { itemsApi } = require('../../main/api/items-api');
 const { createContext } = require('../support/context');
 const { useTestBoard, useDelay } = require('../support/hooks');
-const { expectCommon, expectChanged, expectGqlError, expectItem } = require('../support/assertions');
+const {
+  expectCommon,
+  expectChanged,
+  expectGqlError,
+  expectItem
+} = require('../support/assertions');
 
 const ctx = createContext();
 const VALUES = { status: 'Done', date: '2026-11-15', text: 'E2E text' };
@@ -23,7 +28,11 @@ describe('TC-COLVAL-020: Full flow of column values on a new item', () => {
   });
 
   test('Step 2: Update three columns', async () => {
-    const res = await columnValuesApi.change(ctx.boards.id, ctx.items.id, columnValuesApi.build(VALUES));
+    const res = await columnValuesApi.change(
+      ctx.boards.id,
+      ctx.items.id,
+      columnValuesApi.build(VALUES)
+    );
     expectChanged(res, ctx.items.id);
   });
 
@@ -32,7 +41,11 @@ describe('TC-COLVAL-020: Full flow of column values on a new item', () => {
   });
 
   test('Step 4: Clear columns', async () => {
-    const res = await columnValuesApi.change(ctx.boards.id, ctx.items.id, columnValuesApi.build(CLEAR));
+    const res = await columnValuesApi.change(
+      ctx.boards.id,
+      ctx.items.id,
+      columnValuesApi.build(CLEAR)
+    );
     expectChanged(res, ctx.items.id);
   });
 
@@ -58,7 +71,11 @@ describe('TC-COLVAL-020: Full flow of column values on a new item', () => {
   });
 
   test('Step 8: Update the deleted item', async () => {
-    const res = await columnValuesApi.change(ctx.boards.id, ctx.items.id, columnValuesApi.build(VALUES));
+    const res = await columnValuesApi.change(
+      ctx.boards.id,
+      ctx.items.id,
+      columnValuesApi.build(VALUES)
+    );
     expectGqlError(res, { message: 'inactive items' });
   });
 });

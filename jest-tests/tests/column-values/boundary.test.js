@@ -12,14 +12,18 @@ const DATA = path.join(__dirname, '..', 'data', 'column-values');
 const SPECIAL = 'Ñandú QA #1 <test> & "quotes"';
 const ctx = createContext();
 
-const change = (values) => columnValuesApi.change(ctx.boards.id, ctx.items.id, columnValuesApi.build(values));
+const change = (values) =>
+  columnValuesApi.change(ctx.boards.id, ctx.items.id, columnValuesApi.build(values));
 
 // CSV values are text: time is empty when the row has no time
-const dateRows = loadDataset(path.join(DATA, 'dates.csv')).map((row) => ({ ...row, time: row.time || null }));
+const dateRows = loadDataset(path.join(DATA, 'dates.csv')).map((row) => ({
+  ...row,
+  time: row.time || null
+}));
 const textRows = loadDataset(path.join(DATA, 'text-values.json')).map((row) => ({
   ...row,
   value: row.value.repeat(row.repeat ?? 1),
-  expected: row.expected ?? row.value.repeat(row.repeat ?? 1),
+  expected: row.expected ?? row.value.repeat(row.repeat ?? 1)
 }));
 
 describe('Column values - Boundary', () => {
@@ -38,10 +42,13 @@ describe('Column values - Boundary', () => {
   });
 
   // known defect BUG-02: <test> is removed from the text
-  test.failing('TC-COLVAL-019: Text with special characters is saved the same [BUG-02]', async () => {
-    expectChanged(await change({ text: SPECIAL }), ctx.items.id);
-    await expectItem(ctx.items.id, { text: SPECIAL });
-  });
+  test.failing(
+    'TC-COLVAL-019: Text with special characters is saved the same [BUG-02]',
+    async () => {
+      expectChanged(await change({ text: SPECIAL }), ctx.items.id);
+      await expectItem(ctx.items.id, { text: SPECIAL });
+    }
+  );
 
   describe('text values (GenAI dataset)', () => {
     eachRow(textRows, '$id: $title', async ({ value, expected }) => {

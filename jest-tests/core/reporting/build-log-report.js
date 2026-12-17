@@ -13,12 +13,14 @@ function rebuild(runId = latestRun()) {
     runId,
     runDir: path.join(config.paths.logs, runId),
     reportsDir: config.paths.reports,
-    env: config.env,
+    env: config.env
   });
 }
 
 function latestRun() {
-  return fs.existsSync(config.paths.logs) ? fs.readdirSync(config.paths.logs).sort().at(-1) : undefined;
+  return fs.existsSync(config.paths.logs)
+    ? fs.readdirSync(config.paths.logs).sort().at(-1)
+    : undefined;
 }
 
 if (require.main === module) {

@@ -10,7 +10,8 @@ const model = require('../tests/api-coverage-model.json');
 
 async function download(url = schemaUrl()) {
   const res = await axios.get(url, { responseType: 'text', timeout: 30000 });
-  if (!String(res.data).includes('type Mutation')) throw new Error(`${url} did not return a GraphQL schema`);
+  if (!String(res.data).includes('type Mutation'))
+    throw new Error(`${url} did not return a GraphQL schema`);
   return res.data;
 }
 
@@ -21,7 +22,9 @@ function watchedNames(schema) {
     for (const { kind, name } of scope.operations) {
       const root = kind === 'mutation' ? 'Mutation' : 'Query';
       names.add(`${root}.${name}`);
-      const field = (kind === 'mutation' ? schema.getMutationType() : schema.getQueryType()).getFields()[name];
+      const field = (
+        kind === 'mutation' ? schema.getMutationType() : schema.getQueryType()
+      ).getFields()[name];
       if (field) names.add(String(field.type).replace(/[[\]!]/g, ''));
     }
   }
@@ -33,12 +36,16 @@ function compare(savedSdl, liveSdl) {
   const saved = buildSchema(savedSdl, { assumeValidSDL: true });
   const live = buildSchema(liveSdl, { assumeValidSDL: true });
   const watched = watchedNames(saved);
-  const relevant = (change) => watched.some((name) => change.description.startsWith(`${name}.`) || change.description.startsWith(`${name} `));
+  const relevant = (change) =>
+    watched.some(
+      (name) =>
+        change.description.startsWith(`${name}.`) || change.description.startsWith(`${name} `)
+    );
   return {
     watched,
     breaking: findBreakingChanges(saved, live).filter(relevant),
     dangerous: findDangerousChanges(saved, live).filter(relevant),
-    same: savedSdl === liveSdl,
+    same: savedSdl === liveSdl
   };
 }
 
@@ -46,22 +53,30 @@ async function main(command = process.argv[2]) {
   const live = await download();
   if (command === 'pull') {
     fs.writeFileSync(SDL_FILE, live);
-    process.stdout.write(`Schema saved in ${SDL_FILE} (${live.length} characters) from ${schemaUrl()}\n`);
+    process.stdout.write(
+      `Schema saved in ${SDL_FILE} (${live.length} characters) from ${schemaUrl()}\n`
+    );
     return 0;
   }
   const result = compare(fs.readFileSync(SDL_FILE, 'utf8'), live);
   process.stdout.write(`Watched: ${result.watched.join(', ')}\n`);
-  process.stdout.write(result.same ? 'The live schema is the same as the saved one.\n' : 'The live schema changed since the last pull.\n');
+  process.stdout.write(
+    result.same
+      ? 'The live schema is the same as the saved one.\n'
+      : 'The live schema changed since the last pull.\n'
+  );
   for (const change of result.dangerous) process.stdout.write(`dangerous: ${change.description}\n`);
   for (const change of result.breaking) process.stdout.write(`BREAKING: ${change.description}\n`);
   return result.breaking.length ? 1 : 0;
 }
 
 if (require.main === module) {
-  main().then((code) => process.exit(code)).catch((error) => {
-    process.stderr.write(`${error.message}\n`);
-    process.exit(1);
-  });
+  main()
+    .then((code) => process.exit(code))
+    .catch((error) => {
+      process.stderr.write(`${error.message}\n`);
+      process.exit(1);
+    });
 }
 
 module.exports = { compare, watchedNames, download };

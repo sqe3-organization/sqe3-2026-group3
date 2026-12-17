@@ -24,8 +24,10 @@ function useTestBoard(ctx) {
       const created = await boardsApi.addColumn(id, column);
       // the account can read but not write (for example the trial or the plan ended): say it clearly
       if (created.data.errors?.[0]?.extensions?.code === 'UserUnauthorizedException') {
-        throw new Error('monday.com does not let this account create columns (UserUnauthorizedException). '
-          + 'Check the plan of the account and the permissions of MONDAY_TOKEN.');
+        throw new Error(
+          'monday.com does not let this account create columns (UserUnauthorizedException). ' +
+            'Check the plan of the account and the permissions of MONDAY_TOKEN.'
+        );
       }
       expect(created.data.errors).toBeUndefined();
     }
@@ -64,7 +66,11 @@ function useTestItem(ctx) {
 
   beforeEach(async () => {
     const initial = testBoard.initialItem;
-    const { res, id } = await itemsApi.create(ctx.boards.id, uniqueName('item'), columnValuesApi.build(initial));
+    const { res, id } = await itemsApi.create(
+      ctx.boards.id,
+      uniqueName('item'),
+      columnValuesApi.build(initial)
+    );
     expect(res.data.errors).toBeUndefined();
     ctx.items = { id, initial };
     logger.info(`[precondition] item ${id} ready with ${JSON.stringify(initial)}`);

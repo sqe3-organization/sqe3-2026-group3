@@ -4,7 +4,14 @@
 import { expect } from 'chai';
 import { gql, sleep } from './client.js';
 import { config } from './config.js';
-import { CREATE_BOARD, CREATE_COLUMN, CREATE_ITEM, DELETE_BOARD, DELETE_ITEM, INITIAL_VALUES } from './queries.js';
+import {
+  CREATE_BOARD,
+  CREATE_COLUMN,
+  CREATE_ITEM,
+  DELETE_BOARD,
+  DELETE_ITEM,
+  INITIAL_VALUES
+} from './queries.js';
 
 export const ctx = { boardId: null, itemId: null };
 
@@ -18,12 +25,19 @@ const flag = (test, name) => {
 before('create the test board', async function () {
   this.timeout(120000);
   expect(config.token, 'MONDAY_TOKEN env variable').to.be.a('string').and.not.empty;
-  const board = await gql(CREATE_BOARD, { name: `AT - SQE3 Lab 3 run ${new Date().toISOString().slice(0, 16)}` });
+  const board = await gql(CREATE_BOARD, {
+    name: `AT - SQE3 Lab 3 run ${new Date().toISOString().slice(0, 16)}`
+  });
   ctx.boardId = board.data.data.create_board.id;
   const columns = [
-    { id: 'status', title: 'Status', type: 'status', defaults: JSON.stringify({ labels: { 0: 'Working on it', 1: 'Done', 2: 'Stuck' } }) },
+    {
+      id: 'status',
+      title: 'Status',
+      type: 'status',
+      defaults: JSON.stringify({ labels: { 0: 'Working on it', 1: 'Done', 2: 'Stuck' } })
+    },
     { id: 'date4', title: 'Date', type: 'date' },
-    { id: 'text', title: 'Text', type: 'text' },
+    { id: 'text', title: 'Text', type: 'text' }
   ];
   for (const c of columns) {
     const res = await gql(CREATE_COLUMN, { board: ctx.boardId, ...c });

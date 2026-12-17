@@ -45,9 +45,11 @@ async function expectItem(itemId, expected) {
     boardId: item.board.id,
     groupId: item.group.id,
     status: columnText(item, 'status'),
-    text: columnText(item, 'text'),
+    text: columnText(item, 'text')
   };
-  expect(Object.fromEntries(Object.keys(expected).map((key) => [key, actual[key]]))).toEqual(expected);
+  expect(Object.fromEntries(Object.keys(expected).map((key) => [key, actual[key]]))).toEqual(
+    expected
+  );
   return item;
 }
 
@@ -61,4 +63,13 @@ async function expectItemGone(itemId) {
   expect(res.data.data.items[0]?.state ?? 'deleted').toBe('deleted');
 }
 
-module.exports = { expectOk, expectCreated, expectGqlError, expectRejected, expectItem, expectItemCount, expectItemGone, columnText };
+module.exports = {
+  expectOk,
+  expectCreated,
+  expectGqlError,
+  expectRejected,
+  expectItem,
+  expectItemCount,
+  expectItemGone,
+  columnText
+};

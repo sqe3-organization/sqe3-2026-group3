@@ -12,7 +12,8 @@ function percentile(sorted, percent) {
 
 // send(): async function that returns { status, duration } and may also have isError (for example GraphQL errors)
 async function measureLoad({ requests, concurrency, send }) {
-  if (!(requests > 0) || !(concurrency > 0)) throw new Error('requests and concurrency must be more than 0');
+  if (!(requests > 0) || !(concurrency > 0))
+    throw new Error('requests and concurrency must be more than 0');
   const samples = [];
   let next = 0;
   const started = Date.now();
@@ -53,22 +54,37 @@ function summarize(samples, elapsedMs, concurrency) {
     max: sorted.at(-1) ?? 0,
     errors,
     errorRate: Math.round((errors / (samples.length || 1)) * 1000) / 10,
-    statusCodes,
+    statusCodes
   };
 }
 
 // thresholds: { p95Ms, avgMs, errorRatePct } (any of them). Returns the list of the ones that were passed.
 function checkThresholds(stats, thresholds = {}) {
   const broken = [];
-  if (thresholds.p95Ms !== undefined && stats.p95 > thresholds.p95Ms) broken.push(`p95 ${stats.p95} ms > ${thresholds.p95Ms} ms`);
-  if (thresholds.avgMs !== undefined && stats.avg > thresholds.avgMs) broken.push(`avg ${stats.avg} ms > ${thresholds.avgMs} ms`);
+  if (thresholds.p95Ms !== undefined && stats.p95 > thresholds.p95Ms)
+    broken.push(`p95 ${stats.p95} ms > ${thresholds.p95Ms} ms`);
+  if (thresholds.avgMs !== undefined && stats.avg > thresholds.avgMs)
+    broken.push(`avg ${stats.avg} ms > ${thresholds.avgMs} ms`);
   if (thresholds.errorRatePct !== undefined && stats.errorRate > thresholds.errorRatePct) {
     broken.push(`error rate ${stats.errorRate}% > ${thresholds.errorRatePct}%`);
   }
   return broken;
 }
 
-const toMarkdownRow = (name, s) => `| ${name} | ${s.requests} | ${s.concurrency} | ${s.rps} | ${s.avg} | ${s.p50} | ${s.p95} | ${s.max} | ${s.errorRate}% | ${Object.entries(s.statusCodes).map(([k, v]) => `${k}: ${v}`).join(', ')} |`;
-const MARKDOWN_HEADER = '| Request | Requests | Concurrency | rps | avg ms | p50 ms | p95 ms | max ms | errors | status |\n|---|---|---|---|---|---|---|---|---|---|';
+const toMarkdownRow = (name, s) =>
+  `| ${name} | ${s.requests} | ${s.concurrency} | ${s.rps} | ${s.avg} | ${s.p50} | ${s.p95} | ${s.max} | ${s.errorRate}% | ${Object.entries(
+    s.statusCodes
+  )
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(', ')} |`;
+const MARKDOWN_HEADER =
+  '| Request | Requests | Concurrency | rps | avg ms | p50 ms | p95 ms | max ms | errors | status |\n|---|---|---|---|---|---|---|---|---|---|';
 
-module.exports = { measureLoad, summarize, percentile, checkThresholds, toMarkdownRow, MARKDOWN_HEADER };
+module.exports = {
+  measureLoad,
+  summarize,
+  percentile,
+  checkThresholds,
+  toMarkdownRow,
+  MARKDOWN_HEADER
+};

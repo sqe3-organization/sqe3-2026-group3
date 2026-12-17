@@ -9,6 +9,8 @@ export const mochaHooks = {
     if (!durations.length) return;
     const sorted = [...durations].sort((a, b) => a - b);
     const avg = Math.round(sorted.reduce((a, b) => a + b, 0) / sorted.length);
-    console.log(`\n  ${sorted.length} requests checked, average ${avg} ms, max ${sorted.at(-1)} ms`);
-  },
+    console.log(
+      `\n  ${sorted.length} requests checked, average ${avg} ms, max ${sorted.at(-1)} ms`
+    );
+  }
 };

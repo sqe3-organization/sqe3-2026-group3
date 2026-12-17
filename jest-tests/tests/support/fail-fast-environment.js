@@ -15,7 +15,9 @@ const isInside = (node, block) => {
 class FailFastEnvironment extends TestEnvironment {
   constructor(config, context) {
     super(config, context);
-    this.enabled = config.projectConfig.testEnvironmentOptions?.failFast === true || process.env.FAIL_FAST === 'true';
+    this.enabled =
+      config.projectConfig.testEnvironmentOptions?.failFast === true ||
+      process.env.FAIL_FAST === 'true';
     this.failedTest = null;
     this.failedBlock = null;
   }
@@ -37,7 +39,8 @@ class FailFastEnvironment extends TestEnvironment {
     if (event.name === 'run_describe_start' && !isInside(event.describeBlock, this.failedBlock)) {
       event.describeBlock.mode = 'skip';
     }
-    if (event.name === 'test_start' && !isInside(event.test, this.failedBlock)) event.test.mode = 'skip';
+    if (event.name === 'test_start' && !isInside(event.test, this.failedBlock))
+      event.test.mode = 'skip';
   }
 }
 

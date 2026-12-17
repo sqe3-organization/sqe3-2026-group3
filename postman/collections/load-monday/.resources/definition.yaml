@@ -6,15 +6,15 @@ description: |-
 auth:
   type: apikey
   credentials:
-  - key: key
-    value: Authorization
-  - key: value
-    value: '{{API_TOKEN}}'
-  - key: in
-    value: header
+    - key: key
+      value: Authorization
+    - key: value
+      value: '{{API_TOKEN}}'
+    - key: in
+      value: header
 scripts:
-- type: http:afterResponse
-  code: |-
-    pm.test('Status code is 200', () => pm.response.to.have.status(200));
-    pm.test('No GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);
-  language: text/javascript
+  - type: http:afterResponse
+    code: |-
+      pm.test('Status code is 200', () => pm.response.to.have.status(200));
+      pm.test('No GraphQL errors', () => pm.expect(pm.response.json().errors).to.be.undefined);
+    language: text/javascript

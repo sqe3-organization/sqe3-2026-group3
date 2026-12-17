@@ -6,7 +6,8 @@ const { useTestBoard, useTestItem } = require('../support/hooks');
 const { expectChanged, expectItem } = require('../support/assertions');
 
 const ctx = createContext();
-const change = (values, options) => columnValuesApi.change(ctx.boards.id, ctx.items.id, columnValuesApi.build(values), options);
+const change = (values, options) =>
+  columnValuesApi.change(ctx.boards.id, ctx.items.id, columnValuesApi.build(values), options);
 
 describe('Column values - Positive', () => {
   useTestBoard(ctx);

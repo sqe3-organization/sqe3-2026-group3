@@ -11,7 +11,7 @@ const CRITERIA = [
   ['parameters', 'Parameters (arguments)'],
   ['values', 'Parameter values (Boolean / enum)'],
   ['outcomes', 'Outcomes (ok / error)'],
-  ['fields', 'Response fields'],
+  ['fields', 'Response fields']
 ];
 
 const pct = (covered, total) => (total ? Math.round((covered / total) * 1000) / 10 : 100);
@@ -31,9 +31,17 @@ function computeCoverage(entries, scope, schema) {
     add('operations', name, calls.length > 0);
 
     for (const arg of info.args) {
-      add('parameters', `${name}(${arg.name})`, calls.some((c) => c.args.includes(arg.name)));
+      add(
+        'parameters',
+        `${name}(${arg.name})`,
+        calls.some((c) => c.args.includes(arg.name))
+      );
       for (const value of arg.values ?? []) {
-        add('values', `${name}(${arg.name}: ${value})`, calls.some((c) => c.argValues?.[arg.name] === value));
+        add(
+          'values',
+          `${name}(${arg.name}: ${value})`,
+          calls.some((c) => c.argValues?.[arg.name] === value)
+        );
       }
     }
     for (const outcome of scope.outcomes ?? ['ok', 'error']) {
@@ -41,27 +49,54 @@ function computeCoverage(entries, scope, schema) {
       add('outcomes', `${name} -> ${outcome}`, seen);
     }
     for (const field of info.fields) {
-      add('fields', `${name} { ${field} }`, okCalls.some((c) => c.fields.includes(field)));
+      add(
+        'fields',
+        `${name} { ${field} }`,
+        okCalls.some((c) => c.fields.includes(field))
+      );
     }
     operations.push({
       kind,
       name,
       calls: calls.length,
       errorCodes: [...new Set(calls.filter((c) => isError(c.outcome)).map((c) => c.outcome))],
-      schemaErrors: calls.reduce((sum, c) => sum + (c.schemaErrors ?? 0), 0),
+      schemaErrors: calls.reduce((sum, c) => sum + (c.schemaErrors ?? 0), 0)
     });
   }
 
   const criteria = CRITERIA.map(([key, label]) => {
     const covered = items[key].filter((i) => i.covered).length;
     const missing = items[key].filter((i) => !i.covered).map((i) => i.element);
-    return { key, label, covered, total: items[key].length, percent: pct(covered, items[key].length), missing };
+    return {
+      key,
+      label,
+      covered,
+      total: items[key].length,
+      percent: pct(covered, items[key].length),
+      missing
+    };
   });
   const covered = criteria.reduce((sum, c) => sum + c.covered, 0);
   const total = criteria.reduce((sum, c) => sum + c.total, 0);
-  const average = Math.round((criteria.reduce((sum, c) => sum + c.percent, 0) / criteria.length) * 10) / 10;
-  const files = [...new Set(entries.filter((e) => scope.operations.some((o) => o.name === e.operation)).map((e) => e.file || '-'))].sort();
-  return { criteria, operations, covered, total, percent: pct(covered, total), average, files, requests: entries.length };
+  const average =
+    Math.round((criteria.reduce((sum, c) => sum + c.percent, 0) / criteria.length) * 10) / 10;
+  const files = [
+    ...new Set(
+      entries
+        .filter((e) => scope.operations.some((o) => o.name === e.operation))
+        .map((e) => e.file || '-')
+    )
+  ].sort();
+  return {
+    criteria,
+    operations,
+    covered,
+    total,
+    percent: pct(covered, total),
+    average,
+    files,
+    requests: entries.length
+  };
 }
 
 function toMarkdown(name, result, { runId } = {}) {
@@ -76,13 +111,18 @@ function toMarkdown(name, result, { runId } = {}) {
     '',
     '| Operation | Calls | Error codes seen | Schema errors |',
     '|---|---|---|---|',
-    ...result.operations.map((o) => `| ${o.kind} ${o.name} | ${o.calls} | ${o.errorCodes.join(', ') || '-'} | ${o.schemaErrors} |`),
+    ...result.operations.map(
+      (o) =>
+        `| ${o.kind} ${o.name} | ${o.calls} | ${o.errorCodes.join(', ') || '-'} | ${o.schemaErrors} |`
+    ),
     '',
     `Test files that called these operations: ${result.files.join(', ') || '-'}`,
     '',
     '## Not covered',
-    ...result.criteria.filter((c) => c.missing.length).flatMap((c) => ['', `**${c.label}**: ${c.missing.join(', ')}`]),
-    '',
+    ...result.criteria
+      .filter((c) => c.missing.length)
+      .flatMap((c) => ['', `**${c.label}**: ${c.missing.join(', ')}`]),
+    ''
   ];
   return lines.join('\n');
 }

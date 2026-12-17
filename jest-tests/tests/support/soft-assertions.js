@@ -14,7 +14,9 @@ const { logger } = require('../../core/logger');
 
 class SoftAssertionError extends Error {
   constructor(failures) {
-    super(`${failures.length} soft assertion(s) failed:\n${failures.map((f, i) => `  ${i + 1}) [${f.label}] ${f.message}`).join('\n')}`);
+    super(
+      `${failures.length} soft assertion(s) failed:\n${failures.map((f, i) => `  ${i + 1}) [${f.label}] ${f.message}`).join('\n')}`
+    );
     this.name = 'SoftAssertionError';
     this.failures = failures;
   }
@@ -29,7 +31,10 @@ async function softly(steps) {
       assertion();
     } catch (error) {
       // the message of expect has colors for the terminal, the log keeps plain text
-      const message = stripVTControlCharacters(error.message).split('\n').filter(Boolean).join(' | ');
+      const message = stripVTControlCharacters(error.message)
+        .split('\n')
+        .filter(Boolean)
+        .join(' | ');
       logger.warn(`[soft] ${label} failed: ${message}`);
       failures.push({ label, message });
     }

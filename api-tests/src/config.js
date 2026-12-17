@@ -7,5 +7,5 @@ export const config = {
   maxResponseTime: Number(process.env.RESPONSE_TIME_LIMIT_MS || 1500),
   // each mutation costs 30,000 of the 1,000,000 points per minute
   delayBetweenTests: Number(process.env.DELAY_MS || 4000),
-  fakeBaseUrl: 'https://dummyjson.com',
+  fakeBaseUrl: 'https://dummyjson.com'
 };

@@ -31,25 +31,40 @@ describe('TC-ITEMS-027: An item is duplicated with and without updates and a cop
 
   test('Step 1: Create the item in the top group with a new status label and a text', async () => {
     const values = columnValuesApi.build({ status: LABEL, text: 'Original text' });
-    const { res, item } = await itemsApi.createFull(ctx.boards.id, NAME, { values, groupId: ctx.groups.topId, createLabels: true });
+    const { res, item } = await itemsApi.createFull(ctx.boards.id, NAME, {
+      values,
+      groupId: ctx.groups.topId,
+      createLabels: true
+    });
     ctx.items = { id: item?.id, copies: [] };
     expectItemOk(res, 'create_item');
-    expect({ name: item.name, group: item.group.id, status: text(item, 'status'), text: text(item, 'text') })
-      .toEqual({ name: NAME, group: ctx.groups.topId, status: LABEL, text: 'Original text' });
+    expect({
+      name: item.name,
+      group: item.group.id,
+      status: text(item, 'status'),
+      text: text(item, 'text')
+    }).toEqual({ name: NAME, group: ctx.groups.topId, status: LABEL, text: 'Original text' });
   });
 
   test('Step 2: Duplicate the item without its updates', async () => {
-    const { res, item } = await itemsApi.duplicate(ctx.boards.id, ctx.items.id, { withUpdates: false });
+    const { res, item } = await itemsApi.duplicate(ctx.boards.id, ctx.items.id, {
+      withUpdates: false
+    });
     if (item) ctx.items.copies.push(item.id);
     expectItemOk(res, 'duplicate_item');
     expect(item.id).not.toBe(ctx.items.id);
     expect(item.name).toContain(NAME);
-    expect({ board: item.board.id, status: text(item, 'status'), text: text(item, 'text') })
-      .toEqual({ board: ctx.boards.id, status: LABEL, text: 'Original text' });
+    expect({
+      board: item.board.id,
+      status: text(item, 'status'),
+      text: text(item, 'text')
+    }).toEqual({ board: ctx.boards.id, status: LABEL, text: 'Original text' });
   });
 
   test('Step 3: Duplicate the item with its updates', async () => {
-    const { res, item } = await itemsApi.duplicate(ctx.boards.id, ctx.items.id, { withUpdates: true });
+    const { res, item } = await itemsApi.duplicate(ctx.boards.id, ctx.items.id, {
+      withUpdates: true
+    });
     if (item) ctx.items.copies.push(item.id);
     expectItemOk(res, 'duplicate_item');
     expect(ctx.items.copies).toHaveLength(2);
@@ -64,18 +79,45 @@ describe('TC-ITEMS-027: An item is duplicated with and without updates and a cop
 
   test('Step 5: Read the original and the copies (soft assertions)', async () => {
     const [firstId, secondId] = ctx.items.copies;
-    const reads = await Promise.all([ctx.items.id, firstId, secondId].map((id) => itemsApi.readFull(id)));
+    const reads = await Promise.all(
+      [ctx.items.id, firstId, secondId].map((id) => itemsApi.readFull(id))
+    );
     reads.forEach(({ res }) => expectCommon(res));
     const [original, first, second] = reads.map(({ item }) => item);
     await softly((check) => {
-      check('original stays in the top group', () => expect(original.group.id).toBe(ctx.groups.topId));
-      check('first copy is in the second group', () => expect(first.group.id).toBe(ctx.groups.secondId));
-      check('second copy is in the top group', () => expect(second.group.id).toBe(ctx.groups.topId));
-      check('copies keep the status', () => expect([text(first, 'status'), text(second, 'status')]).toEqual([LABEL, LABEL]));
-      check('copies keep the text', () => expect([text(first, 'text'), text(second, 'text')]).toEqual(['Original text', 'Original text']));
-      check('the three are active', () => expect([original, first, second].map((item) => item.state)).toEqual(['active', 'active', 'active']));
-      check('the three are on the test board', () => expect(new Set([original, first, second].map((item) => item.board.id))).toEqual(new Set([ctx.boards.id])));
-      check('the url points to each item', () => expect([original, first, second].every((item) => item.url.includes(item.id))).toBe(true));
+      check('original stays in the top group', () =>
+        expect(original.group.id).toBe(ctx.groups.topId)
+      );
+      check('first copy is in the second group', () =>
+        expect(first.group.id).toBe(ctx.groups.secondId)
+      );
+      check('second copy is in the top group', () =>
+        expect(second.group.id).toBe(ctx.groups.topId)
+      );
+      check('copies keep the status', () =>
+        expect([text(first, 'status'), text(second, 'status')]).toEqual([LABEL, LABEL])
+      );
+      check('copies keep the text', () =>
+        expect([text(first, 'text'), text(second, 'text')]).toEqual([
+          'Original text',
+          'Original text'
+        ])
+      );
+      check('the three are active', () =>
+        expect([original, first, second].map((item) => item.state)).toEqual([
+          'active',
+          'active',
+          'active'
+        ])
+      );
+      check('the three are on the test board', () =>
+        expect(new Set([original, first, second].map((item) => item.board.id))).toEqual(
+          new Set([ctx.boards.id])
+        )
+      );
+      check('the url points to each item', () =>
+        expect([original, first, second].every((item) => item.url.includes(item.id))).toBe(true)
+      );
     });
   });
 
@@ -96,27 +138,46 @@ describe('TC-ITEMS-028: Items created before and after another item are listed p
   const all = () => [ctx.items.a, ctx.items.b, ctx.items.c];
 
   test('Step 1: Create item A in the top group', async () => {
-    const { res, item } = await itemsApi.createFull(ctx.boards.id, 'AT - item A', { groupId: ctx.groups.topId, createLabels: false });
+    const { res, item } = await itemsApi.createFull(ctx.boards.id, 'AT - item A', {
+      groupId: ctx.groups.topId,
+      createLabels: false
+    });
     ctx.items = { a: item?.id };
     expectItemOk(res, 'create_item');
   });
 
   test('Step 2: Create item B before A and item C after A', async () => {
-    const before = await itemsApi.createFull(ctx.boards.id, 'AT - item B', { position: 'before_at', relativeTo: ctx.items.a });
-    const after = await itemsApi.createFull(ctx.boards.id, 'AT - item C', { position: 'after_at', relativeTo: ctx.items.a });
+    const before = await itemsApi.createFull(ctx.boards.id, 'AT - item B', {
+      position: 'before_at',
+      relativeTo: ctx.items.a
+    });
+    const after = await itemsApi.createFull(ctx.boards.id, 'AT - item C', {
+      position: 'after_at',
+      relativeTo: ctx.items.a
+    });
     ctx.items.b = before.item?.id;
     ctx.items.c = after.item?.id;
     expectItemOk(before.res, 'create_item');
     expectItemOk(after.res, 'create_item');
-    expect([before.item.group.id, after.item.group.id]).toEqual([ctx.groups.topId, ctx.groups.topId]);
+    expect([before.item.group.id, after.item.group.id]).toEqual([
+      ctx.groups.topId,
+      ctx.groups.topId
+    ]);
   });
 
   test('Step 3: Rename A and B, with and without create_labels_if_missing', async () => {
-    const first = await itemsApi.renameFull(ctx.boards.id, ctx.items.a, 'AT - item A renamed', { createLabels: true });
-    const second = await itemsApi.renameFull(ctx.boards.id, ctx.items.b, 'AT - item B renamed', { createLabels: false });
+    const first = await itemsApi.renameFull(ctx.boards.id, ctx.items.a, 'AT - item A renamed', {
+      createLabels: true
+    });
+    const second = await itemsApi.renameFull(ctx.boards.id, ctx.items.b, 'AT - item B renamed', {
+      createLabels: false
+    });
     expectItemOk(first.res, 'change_simple_column_value');
     expectItemOk(second.res, 'change_simple_column_value');
-    expect([first.item.name, second.item.name]).toEqual(['AT - item A renamed', 'AT - item B renamed']);
+    expect([first.item.name, second.item.name]).toEqual([
+      'AT - item A renamed',
+      'AT - item B renamed'
+    ]);
   });
 
   test('Step 4: List the three items newest first, two per page', async () => {
@@ -155,7 +216,10 @@ describe('TC-ITEMS-029: An item is moved to another board with its columns', () 
   useDelay();
 
   beforeAll(async () => {
-    const { res, id } = await boardsApi.create(`${uniqueName('Items target board')} ${runStamp()}`, testBoard.kind);
+    const { res, id } = await boardsApi.create(
+      `${uniqueName('Items target board')} ${runStamp()}`,
+      testBoard.kind
+    );
     expect(res.data.errors).toBeUndefined();
     target.boardId = id;
     for (const column of testBoard.columns) {
@@ -171,7 +235,9 @@ describe('TC-ITEMS-029: An item is moved to another board with its columns', () 
   }, SETUP_TIMEOUT);
 
   test('Step 1: Create the item with status and text', async () => {
-    const { res, item } = await itemsApi.createFull(ctx.boards.id, 'AT - item to move', { values: columnValuesApi.build(VALUES) });
+    const { res, item } = await itemsApi.createFull(ctx.boards.id, 'AT - item to move', {
+      values: columnValuesApi.build(VALUES)
+    });
     ctx.items = { id: item?.id };
     expectItemOk(res, 'create_item');
   });
@@ -184,9 +250,17 @@ describe('TC-ITEMS-029: An item is moved to another board with its columns', () 
 
   test('Step 3: Move the item to the other board mapping its columns', async () => {
     const columns = testBoard.columns.map((column) => ({ source: column.id, target: column.id }));
-    const { res, item } = await itemsApi.moveToBoard(ctx.items.id, target.boardId, target.groupId, columns);
+    const { res, item } = await itemsApi.moveToBoard(
+      ctx.items.id,
+      target.boardId,
+      target.groupId,
+      columns
+    );
     expectItemOk(res, 'move_item_to_board');
-    expect({ board: item.board.id, group: item.group.id }).toEqual({ board: target.boardId, group: target.groupId });
+    expect({ board: item.board.id, group: item.group.id }).toEqual({
+      board: target.boardId,
+      group: target.groupId
+    });
   });
 
   test('Step 4: Read the moved item and the source board (soft assertions)', async () => {
@@ -215,11 +289,17 @@ describe('TC-ITEMS-030: Every item operation rejects an item that does not exist
   });
 
   test('move_item_to_group returns an error', async () => {
-    expectOperationError((await itemsApi.moveToGroup('1', ctx.groups.secondId)).res, 'move_item_to_group');
+    expectOperationError(
+      (await itemsApi.moveToGroup('1', ctx.groups.secondId)).res,
+      'move_item_to_group'
+    );
   });
 
   test('move_item_to_board returns an error', async () => {
-    expectOperationError((await itemsApi.moveToBoard('1', ctx.boards.id, ctx.groups.topId)).res, 'move_item_to_board');
+    expectOperationError(
+      (await itemsApi.moveToBoard('1', ctx.boards.id, ctx.groups.topId)).res,
+      'move_item_to_board'
+    );
   });
 
   test('clear_item_updates returns an error', async () => {
@@ -231,6 +311,8 @@ describe('TC-ITEMS-030: Every item operation rejects an item that does not exist
   });
 
   test('items with an invalid token is rejected', async () => {
-    expectRejected((await itemsApi.list({ ids: ['1'], token: 'invalid_token_123' })).res, { code: 'NOT_AUTHENTICATED' });
+    expectRejected((await itemsApi.list({ ids: ['1'], token: 'invalid_token_123' })).res, {
+      code: 'NOT_AUTHENTICATED'
+    });
   });
 });

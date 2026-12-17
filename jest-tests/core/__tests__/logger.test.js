@@ -4,7 +4,13 @@ const { logger, runId, runDir } = require('../logger');
 const { config } = require('../../utils/env');
 
 const logFile = () => path.join(runDir, `worker-${process.env.JEST_WORKER_ID || '1'}.log`);
-const lastLines = (count) => fs.readFileSync(logFile(), 'utf8').trim().split('\n').slice(-count).map((line) => JSON.parse(line));
+const lastLines = (count) =>
+  fs
+    .readFileSync(logFile(), 'utf8')
+    .trim()
+    .split('\n')
+    .slice(-count)
+    .map((line) => JSON.parse(line));
 
 describe('Logger', () => {
   let outside;
@@ -56,7 +62,10 @@ describe('Logger', () => {
     process.env = saved;
     expect(fresh.runId).toMatch(/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}$/);
     fresh.logger.info('fresh logger');
-    const lines = fs.readFileSync(path.join(fresh.runDir, 'worker-1.log'), 'utf8').trim().split('\n');
+    const lines = fs
+      .readFileSync(path.join(fresh.runDir, 'worker-1.log'), 'utf8')
+      .trim()
+      .split('\n');
     expect(JSON.parse(lines.at(-1))).toMatchObject({ worker: '1', message: 'fresh logger' });
   });
 

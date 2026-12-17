@@ -15,22 +15,22 @@ npm run test:smoke          # critical path against monday.com, about 1 minute
 npm run test:regression     # all the feature tests (about 11 minutes because of the rate limit)
 ```
 
-| Script | What it does |
-|---|---|
-| `npm test` | The three projects: unit, smoke and regression |
-| `npm run test:unit` | Unit tests of core, utils, the GraphQL client and the scripts. No token |
-| `npm run test:coverage` | Unit tests with code coverage. Fails if core or utils go below the thresholds |
-| `npm run test:smoke` | SMOKE-01 to 05: token, create item, update columns, read, delete |
-| `npm run test:regression` | Every test of every feature (column values and items) |
-| `npm run test:column-values` / `test:items` | The regression of one feature |
-| `npm run lint` / `npm run lint:fix` | ESLint. `lint:fix` only fixes format, never logic |
-| `npm run report:logs [runId]` | Builds the log report again from `logs/` |
-| `npm run clean:boards [-- --delete]` | Lists (or deletes) the test boards that a stopped run left behind |
-| `npm run test:smoke:fail-fast` / `test:fail-fast` | Stops at the first failed test (section 13) |
-| `npm run test:parallel [-- --testPathPatterns ...]` | Regression with 3 workers (section 14) |
-| `npm run schema:pull` | Downloads the GraphQL schema of monday.com to `main/resources/graphql/` (section 12) |
-| `npm run schema:check` | Compares the live schema with the saved one, fails on a breaking change of a measured operation |
-| `npm run test:performance` | Read queries sent many times at once, p95 and error rate against limits (section 15) |
+| Script                                              | What it does                                                                                    |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm test`                                          | The three projects: unit, smoke and regression                                                  |
+| `npm run test:unit`                                 | Unit tests of core, utils, the GraphQL client and the scripts. No token                         |
+| `npm run test:coverage`                             | Unit tests with code coverage. Fails if core or utils go below the thresholds                   |
+| `npm run test:smoke`                                | SMOKE-01 to 05: token, create item, update columns, read, delete                                |
+| `npm run test:regression`                           | Every test of every feature (column values and items)                                           |
+| `npm run test:column-values` / `test:items`         | The regression of one feature                                                                   |
+| `npm run lint` / `npm run lint:fix`                 | ESLint. `lint:fix` only fixes format, never logic                                               |
+| `npm run report:logs [runId]`                       | Builds the log report again from `logs/`                                                        |
+| `npm run clean:boards [-- --delete]`                | Lists (or deletes) the test boards that a stopped run left behind                               |
+| `npm run test:smoke:fail-fast` / `test:fail-fast`   | Stops at the first failed test (section 13)                                                     |
+| `npm run test:parallel [-- --testPathPatterns ...]` | Regression with 3 workers (section 14)                                                          |
+| `npm run schema:pull`                               | Downloads the GraphQL schema of monday.com to `main/resources/graphql/` (section 12)            |
+| `npm run schema:check`                              | Compares the live schema with the saved one, fails on a breaking change of a measured operation |
+| `npm run test:performance`                          | Read queries sent many times at once, p95 and error rate against limits (section 15)            |
 
 Choose another environment with `TEST_ENV`, for example `TEST_ENV=ci npm test`.
 The environment is a JSON file in `config/environments/`, so a new environment is a new file, not a new `if` or `switch` in the code.
@@ -43,27 +43,27 @@ The tests are organized in two ways:
 - **By area and type** (where the file is): one folder per feature of monday.com and one file per type of test.
 - **By importance and moment** (Jest project): `unit`, `smoke` and `regression` in `jest.config.js`.
 
-| Area (folder) | Owner | Positive | Negative | Boundary | E2E | No preconditions |
-|---|---|---|---|---|---|---|
-| `tests/column-values` | Samuel Achi | positive.test.js | negative.test.js | boundary.test.js | e2e.test.js | no-preconditions.test.js |
-| `tests/items` | Santiago Saavedra | positive.test.js | negative.test.js | boundary.test.js | e2e.test.js | - |
+| Area (folder)         | Owner             | Positive         | Negative         | Boundary         | E2E         | No preconditions         |
+| --------------------- | ----------------- | ---------------- | ---------------- | ---------------- | ----------- | ------------------------ |
+| `tests/column-values` | Samuel Achi       | positive.test.js | negative.test.js | boundary.test.js | e2e.test.js | no-preconditions.test.js |
+| `tests/items`         | Santiago Saavedra | positive.test.js | negative.test.js | boundary.test.js | e2e.test.js | -                        |
 
-| Project | What | When | Time | Token |
-|---|---|---|---|---|
-| `unit` | `core`, `utils`, `main`, `scripts` `__tests__` | Every pull request and push (CI job `quality`) | seconds | No |
-| `smoke` | `tests/smoke` (critical path, 5 tests) | Every push to main (CI job `smoke`) and before a regression | ~1 min | Yes |
-| `regression` | `tests/column-values`, `tests/items` | Manual (CI `Run workflow`) or local before a delivery | ~11 min | Yes |
+| Project      | What                                           | When                                                        | Time    | Token |
+| ------------ | ---------------------------------------------- | ----------------------------------------------------------- | ------- | ----- |
+| `unit`       | `core`, `utils`, `main`, `scripts` `__tests__` | Every pull request and push (CI job `quality`)              | seconds | No    |
+| `smoke`      | `tests/smoke` (critical path, 5 tests)         | Every push to main (CI job `smoke`) and before a regression | ~1 min  | Yes   |
+| `regression` | `tests/column-values`, `tests/items`           | Manual (CI `Run workflow`) or local before a delivery       | ~11 min | Yes   |
 
 ## 2. Architecture
 
 ![architecture](diagrams/architecture.png)
 
-| Layer | Folder | It knows about | Rule |
-|---|---|---|---|
-| Test | `tests/` | Business layer, its own datasets and support | Only steps and checks. No URLs, no axios, no GraphQL text |
-| Business | `main/` | monday.com: queries, columns, items, boards | One module per resource. Returns the response, never asserts |
-| Core | `core/` | HTTP, logs, reports, schemas, fake data | Does not know monday.com. It could be used for another API |
-| Utils | `utils/` | Environment, files, time | Small helpers used by all the layers |
+| Layer    | Folder   | It knows about                               | Rule                                                         |
+| -------- | -------- | -------------------------------------------- | ------------------------------------------------------------ |
+| Test     | `tests/` | Business layer, its own datasets and support | Only steps and checks. No URLs, no axios, no GraphQL text    |
+| Business | `main/`  | monday.com: queries, columns, items, boards  | One module per resource. Returns the response, never asserts |
+| Core     | `core/`  | HTTP, logs, reports, schemas, fake data      | Does not know monday.com. It could be used for another API   |
+| Utils    | `utils/` | Environment, files, time                     | Small helpers used by all the layers                         |
 
 A test never calls axios. The flow of one request is:
 `positive.test.js -> columnValuesApi.change() -> graphql() -> RequestManager.getInstance().post() -> monday.com`
@@ -110,15 +110,16 @@ Data in `tests/data` is only for the steps of a test (the rows of a data driven 
 
 The logger is winston (`core/logger.js`). `console.log` is not allowed (ESLint `no-console`).
 
-| Level | Who writes it | Example |
-|---|---|---|
-| `error` | Core | Request without response (timeout, DNS), status 5xx |
-| `warn` | Core | Response slower than `maxResponseTimeMs`, retry after a network error or a 429 |
-| `info` | Business and hooks | `Item 123 created on board 456`, `[precondition] ...`, `[postcondition] ...` |
-| `http` | Core | `POST change_multiple_column_values -> 200 (412 ms)` (one line per request) |
-| `debug` | Core | Request body and response body (cut at 2000 characters) |
+| Level   | Who writes it      | Example                                                                        |
+| ------- | ------------------ | ------------------------------------------------------------------------------ |
+| `error` | Core               | Request without response (timeout, DNS), status 5xx                            |
+| `warn`  | Core               | Response slower than `maxResponseTimeMs`, retry after a network error or a 429 |
+| `info`  | Business and hooks | `Item 123 created on board 456`, `[precondition] ...`, `[postcondition] ...`   |
+| `http`  | Core               | `POST change_multiple_column_values -> 200 (412 ms)` (one line per request)    |
+| `debug` | Core               | Request body and response body (cut at 2000 characters)                        |
 
 Rules:
+
 - Messages in English, short, with the id of what was created or changed.
 - Never log the token or the Authorization header.
 - Pre and post conditions start with `[precondition]` and `[postcondition]`.
@@ -136,6 +137,7 @@ The levels come from the environment (`logLevel` for the file, `consoleLogLevel`
 
 `core/reporting/log-reporter.js` is a Jest reporter. When the run ends it reads the logs of the run and writes
 `reports/log-report-<run id>.html` with:
+
 - tests, passed and failed, and the number of logs of each level
 - number of requests, average, p95 and max response time
 - errors and warnings
@@ -146,15 +148,15 @@ The levels come from the environment (`logLevel` for the file, `consoleLogLevel`
 
 Each run writes in `reports/` (same run id as the logs):
 
-| File | Reporter | For whom |
-|---|---|---|
-| `test-report-<run id>.html` | jest-html-reporters | Anybody: tests by file, status, time and failures |
-| `junit-<run id>.xml` | jest-junit | Tools: GitHub, Jenkins, test management |
-| `summary-<run id>.md` | `core/reporting/summary-reporter.js` | The team: status by area and owner, known bugs and the last runs |
-| `history.csv` | `core/reporting/summary-reporter.js` | One row per run, to compare runs in a row |
-| `log-report-<run id>.html` | `core/reporting/log-reporter.js` | Debug: logs and response times |
-| `coverage/` | Jest (`--coverage`) | Code coverage of core, utils and main |
-| `api-coverage-<run id>.md` / `.json` | `core/reporting/api-coverage-reporter.js` | API coverage of the run (section 11) |
+| File                                 | Reporter                                  | For whom                                                         |
+| ------------------------------------ | ----------------------------------------- | ---------------------------------------------------------------- |
+| `test-report-<run id>.html`          | jest-html-reporters                       | Anybody: tests by file, status, time and failures                |
+| `junit-<run id>.xml`                 | jest-junit                                | Tools: GitHub, Jenkins, test management                          |
+| `summary-<run id>.md`                | `core/reporting/summary-reporter.js`      | The team: status by area and owner, known bugs and the last runs |
+| `history.csv`                        | `core/reporting/summary-reporter.js`      | One row per run, to compare runs in a row                        |
+| `log-report-<run id>.html`           | `core/reporting/log-reporter.js`          | Debug: logs and response times                                   |
+| `coverage/`                          | Jest (`--coverage`)                       | Code coverage of core, utils and main                            |
+| `api-coverage-<run id>.md` / `.json` | `core/reporting/api-coverage-reporter.js` | API coverage of the run (section 11)                             |
 
 In GitHub Actions the summary is also written in the page of the job.
 A `test.failing` (known bug) that fails is shown in two ways: if Jest says that its steps passed, the summary says
@@ -163,13 +165,13 @@ A `test.failing` (known bug) that fails is shown in two ways: if Jest says that 
 
 ## 7. Pre and post conditions, context
 
-| Hook | Function | What it does |
-|---|---|---|
-| `beforeAll` | `useTestBoard(ctx)` | Creates the board and the status, date and text columns |
-| `afterAll` | `useTestBoard(ctx)` | Deletes the board (and everything inside it) |
-| `beforeEach` | `useDelay()` | Waits `delayBetweenTestsMs` (rate limit of monday.com) |
-| `beforeEach` | `useTestItem(ctx)` | Creates a new item with the initial values |
-| `afterEach` | `useTestItem(ctx)` | Deletes the item, even when the test failed |
+| Hook         | Function            | What it does                                            |
+| ------------ | ------------------- | ------------------------------------------------------- |
+| `beforeAll`  | `useTestBoard(ctx)` | Creates the board and the status, date and text columns |
+| `afterAll`   | `useTestBoard(ctx)` | Deletes the board (and everything inside it)            |
+| `beforeEach` | `useDelay()`        | Waits `delayBetweenTestsMs` (rate limit of monday.com)  |
+| `beforeEach` | `useTestItem(ctx)`  | Creates a new item with the initial values              |
+| `afterEach`  | `useTestItem(ctx)`  | Deletes the item, even when the test failed             |
 
 The context (`tests/support/context.js`) has one key per feature: `ctx.boards`, `ctx.items`, `ctx.columnValues`.
 A test reads `ctx.items.id` or `ctx.boards.id`, never a loose `id`. Every test file creates its own context
@@ -180,12 +182,12 @@ and `ctx.items` is replaced before each test, so a test does not see the item of
 `tests/support/data-driven.js` runs the same steps for each row of a dataset (`test.each`).
 Rows with `knownBug` run with `test.failing`: they pass while the defect exists and they fail when monday.com fixes it.
 
-| Dataset | Used by | Rows |
-|---|---|---|
-| `negative-cases.json` | negative.test.js | TC-COLVAL-009 to 016 (from Lab 3) |
-| `invalid-values.json` | negative.test.js | Extra negative cases (GenAI) |
-| `text-values.json` | boundary.test.js | Text values (GenAI) |
-| `dates.csv` | boundary.test.js | Dates and times (GenAI) |
+| Dataset                  | Used by                                                       | Rows                                     |
+| ------------------------ | ------------------------------------------------------------- | ---------------------------------------- |
+| `negative-cases.json`    | negative.test.js                                              | TC-COLVAL-009 to 016 (from Lab 3)        |
+| `invalid-values.json`    | negative.test.js                                              | Extra negative cases (GenAI)             |
+| `text-values.json`       | boundary.test.js                                              | Text values (GenAI)                      |
+| `dates.csv`              | boundary.test.js                                              | Dates and times (GenAI)                  |
 | `items/name-limits.json` | items/negative.test.js and items/boundary.test.js (by `type`) | TC-ITEMS-007, 008, 010, 018, 019 and 020 |
 
 To add a case, add a row. The test code does not change.
@@ -201,24 +203,24 @@ fails if a change leaves the core without tests.
 
 `.github/workflows/jest-tests.yml`:
 
-| Job | Trigger | Steps |
-|---|---|---|
-| `quality` | Pull request and push | `npm ci`, lint, unit tests with coverage, `schema:check`, reports as artifact |
-| `smoke` | Push to main, and Monday to Friday 12:00 UTC (08:00 Bolivia) | Smoke with fail fast against monday.com with the `MONDAY_TOKEN` secret |
-| `monday` | Manual (`Run workflow`), Mondays 13:00 UTC (09:00 Bolivia) regression, Wednesdays 13:00 UTC (09:00 Bolivia) performance | Suite (regression by default, smoke, column-values, items or performance) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
+| Job       | Trigger                                                                                                                 | Steps                                                                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quality` | Pull request and push                                                                                                   | `npm ci`, lint, unit tests with coverage, `schema:check`, reports as artifact                                                                         |
+| `smoke`   | Push to main, and Monday to Friday 12:00 UTC (08:00 Bolivia)                                                            | Smoke with fail fast against monday.com with the `MONDAY_TOKEN` secret                                                                                |
+| `monday`  | Manual (`Run workflow`), Mondays 13:00 UTC (09:00 Bolivia) regression, Wednesdays 13:00 UTC (09:00 Bolivia) performance | Suite (regression by default, smoke, column-values, items or performance) 1 to 3 times in a row, clean of test boards, history, artifacts for 30 days |
 
 The schedule (`on.schedule`) only runs on the default branch, so it starts after the merge to main.
 
 Continuous testing, in short:
 
-| When | What runs | Reports (artifact of the job) |
-|---|---|---|
-| Every pull request | lint, unit tests with coverage, schema check | `unit-reports`: HTML, JUnit, coverage |
-| Every push to main | the same, then smoke with fail fast | `smoke-reports`: HTML, JUnit, summary, log report, logs |
-| Monday to Friday 08:00 (Bolivia) | smoke with fail fast | `smoke-reports` |
-| Monday 09:00 (Bolivia) | full regression | `monday-reports-regression`: HTML, JUnit, summary, history, API coverage, log report, logs |
-| Wednesday 09:00 (Bolivia) | performance (read queries) | `monday-reports-performance`: the same plus `performance-<run id>.md` |
-| Any time (`Run workflow`) | the suite you pick, 1 to 3 times | `monday-reports-<suite>` |
+| When                             | What runs                                    | Reports (artifact of the job)                                                              |
+| -------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Every pull request               | lint, unit tests with coverage, schema check | `unit-reports`: HTML, JUnit, coverage                                                      |
+| Every push to main               | the same, then smoke with fail fast          | `smoke-reports`: HTML, JUnit, summary, log report, logs                                    |
+| Monday to Friday 08:00 (Bolivia) | smoke with fail fast                         | `smoke-reports`                                                                            |
+| Monday 09:00 (Bolivia)           | full regression                              | `monday-reports-regression`: HTML, JUnit, summary, history, API coverage, log report, logs |
+| Wednesday 09:00 (Bolivia)        | performance (read queries)                   | `monday-reports-performance`: the same plus `performance-<run id>.md`                      |
+| Any time (`Run workflow`)        | the suite you pick, 1 to 3 times             | `monday-reports-<suite>`                                                                   |
 
 A failed job sends the usual GitHub email to whoever started the run (or to the last one who changed the schedule).
 
@@ -231,12 +233,12 @@ The run history (`history.csv`) is kept between runs with the cache of GitHub Ac
 
 `tests/column-values/e2e-flows.test.js` has three flows that use several operations in the order a user would:
 
-| Id | Flow | Operations |
-|---|---|---|
-| TC-COLVAL-021 | Create the item with values (new label), find it by status, change one column (JSON), change two columns (plain string), read the whole item with soft assertions, find it by two columns, clear, delete | create_item, items_page_by_column_values, change_column_value, change_simple_column_value, change_multiple_column_values, items, delete_item |
-| TC-COLVAL-022 | Three items in the top group in a given position, search by status page by page with the cursor, read newest first, change one and search again | create_item (group, before_at, after_at), items_page_by_column_values (limit, cursor), items (limit, page, newest_first) |
-| TC-COLVAL-023 | One wrong request to every column API, then the item still has its initial values | create_item, change_column_value, change_simple_column_value, items_page_by_column_values |
-| TC-ITEMS-027 to 030 | Items: duplicate, move to a group and to another board, position before and after another item, pages, archive and filter, one error per operation (see `tests/items/README.md`) | items, create_item, change_simple_column_value, duplicate_item, move_item_to_group, move_item_to_board, clear_item_updates, archive_item, delete_item |
+| Id                  | Flow                                                                                                                                                                                                     | Operations                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TC-COLVAL-021       | Create the item with values (new label), find it by status, change one column (JSON), change two columns (plain string), read the whole item with soft assertions, find it by two columns, clear, delete | create_item, items_page_by_column_values, change_column_value, change_simple_column_value, change_multiple_column_values, items, delete_item          |
+| TC-COLVAL-022       | Three items in the top group in a given position, search by status page by page with the cursor, read newest first, change one and search again                                                          | create_item (group, before_at, after_at), items_page_by_column_values (limit, cursor), items (limit, page, newest_first)                              |
+| TC-COLVAL-023       | One wrong request to every column API, then the item still has its initial values                                                                                                                        | create_item, change_column_value, change_simple_column_value, items_page_by_column_values                                                             |
+| TC-ITEMS-027 to 030 | Items: duplicate, move to a group and to another board, position before and after another item, pages, archive and filter, one error per operation (see `tests/items/README.md`)                         | items, create_item, change_simple_column_value, duplicate_item, move_item_to_group, move_item_to_board, clear_item_updates, archive_item, delete_item |
 
 ## 9. Code conventions (ESLint)
 
@@ -259,16 +261,16 @@ Every call of `graphql()` is recorded in `reports/api-coverage/<run id>/<pid>.js
 fields asked, outcome, schema errors, test file). When the run ends, `core/reporting/api-coverage-reporter.js` writes
 `reports/api-coverage-<run id>.md` and `.json` (and the GitHub job summary).
 
-The criteria come from *Test Coverage Criteria for RESTful Web APIs* (Martin-Lopez, Segura and Ruiz-Cortes, 2019),
+The criteria come from _Test Coverage Criteria for RESTful Web APIs_ (Martin-Lopez, Segura and Ruiz-Cortes, 2019),
 adapted to GraphQL, where every query or mutation is an endpoint:
 
-| Criterion | Element | Universe (from the GraphQL schema) |
-|---|---|---|
-| Operations | query or mutation called at least once | operations of `tests/api-coverage-model.json` |
-| Parameters | argument used at least once | every argument of those operations |
-| Parameter values | each value of a Boolean or enum argument | `true`/`false` and the values of the enum |
-| Outcomes | `ok` and `error` of each operation | 2 per operation |
-| Response fields | field of the returned type asked in a call that worked | fields of the type (Item has 19) |
+| Criterion        | Element                                                | Universe (from the GraphQL schema)            |
+| ---------------- | ------------------------------------------------------ | --------------------------------------------- |
+| Operations       | query or mutation called at least once                 | operations of `tests/api-coverage-model.json` |
+| Parameters       | argument used at least once                            | every argument of those operations            |
+| Parameter values | each value of a Boolean or enum argument               | `true`/`false` and the values of the enum     |
+| Outcomes         | `ok` and `error` of each operation                     | 2 per operation                               |
+| Response fields  | field of the returned type asked in a call that worked | fields of the type (Item has 19)              |
 
 Total = covered elements / all elements. The report also lists what is missing, so the next test is easy to choose.
 The universe is not counted by hand: it is read from the schema of monday.com, so it changes when the API changes.
@@ -308,14 +310,15 @@ Used in TC-COLVAL-021 step 5 to check all the fields of the item. Not used for p
 
 Results of `tests/column-values` (85 tests, 6 files) on 2026-12-05:
 
-| Run | Time | Result | Retries (429 / budget) |
-|---|---|---|---|
-| Sequential (`maxWorkers: 1`) | 529 s | 85 passed | 0 / 0 |
-| 3 workers, before the budget retry | 288 s | 33 failed | 49 / not retried |
-| 6 workers, before the budget retry | 292 s | 32 failed | 64 / not retried |
-| 3 workers, with the budget retry | 402 s | 85 passed | 38 / 16 |
+| Run                                | Time  | Result    | Retries (429 / budget) |
+| ---------------------------------- | ----- | --------- | ---------------------- |
+| Sequential (`maxWorkers: 1`)       | 529 s | 85 passed | 0 / 0                  |
+| 3 workers, before the budget retry | 288 s | 33 failed | 49 / not retried       |
+| 6 workers, before the budget retry | 292 s | 32 failed | 64 / not retried       |
+| 3 workers, with the budget retry   | 402 s | 85 passed | 38 / 16                |
 
 What we learned:
+
 - There are no data collisions: every file has its own board and context. Inside one file the tests share `ctx.items`,
   so `test.concurrent` must not be used there (and the E2E steps depend on the step before).
 - The limit is monday.com: all the workers use the same token and the same complexity budget per minute. When it is used up,

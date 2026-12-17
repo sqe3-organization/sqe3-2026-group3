@@ -8,7 +8,10 @@ function loadJson(file) {
 
 // simple CSV: first line is the header, values with commas go between double quotes
 function loadCsv(file) {
-  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((line) => line.trim() && !line.startsWith('#'));
+  const lines = fs
+    .readFileSync(file, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.trim() && !line.startsWith('#'));
   const header = splitCsvLine(lines.shift());
   return lines.map((line) => {
     const values = splitCsvLine(line);

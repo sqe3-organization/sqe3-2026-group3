@@ -2,7 +2,13 @@ const { itemsApi } = require('../../main/api/items-api');
 const { columnValuesApi } = require('../../main/api/column-values-api');
 const { createContext } = require('../support/context');
 const { useTestBoard, useTestGroups, useDelay } = require('../support/hooks');
-const { expectOk, expectCreated, expectGqlError, expectItem, expectItemGone } = require('../support/items-assertions');
+const {
+  expectOk,
+  expectCreated,
+  expectGqlError,
+  expectItem,
+  expectItemGone
+} = require('../support/items-assertions');
 
 const ctx = createContext();
 const NAME = 'AT - E2E item';
@@ -15,7 +21,9 @@ describe('TC-ITEMS-016: Full CRUD flow of an item', () => {
   useDelay();
 
   test('Step 1: Create item', async () => {
-    const { res, id } = await itemsApi.create(ctx.boards.id, NAME, columnValuesApi.build(INITIAL), { groupId: ctx.groups.secondId });
+    const { res, id } = await itemsApi.create(ctx.boards.id, NAME, columnValuesApi.build(INITIAL), {
+      groupId: ctx.groups.secondId
+    });
     ctx.items = { id };
     expectCreated(res, NAME);
   });

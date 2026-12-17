@@ -37,7 +37,7 @@ class RequestManager {
       headers: { 'Content-Type': 'application/json', ...config.api.headers },
       timeout: config.api.timeoutMs,
       // the tests check the status code, so 4xx and 5xx must not throw
-      validateStatus: () => true,
+      validateStatus: () => true
     });
     logger.debug(`Request manager created for ${config.api.baseUrl} (env ${config.env})`);
   }
@@ -45,7 +45,14 @@ class RequestManager {
   // name: short text for the logs, for example the GraphQL operation
   // Network errors and 429 (rate limit) are tried again config.retries times, the rest is returned as it is.
   // retries: 0 sends the request only once (performance tests want to see the 429, not hide it)
-  async send({ method = 'post', url = '', data, headers = {}, name = url, retries = config.retries }) {
+  async send({
+    method = 'post',
+    url = '',
+    data,
+    headers = {},
+    name = url,
+    retries = config.retries
+  }) {
     const verb = method.toUpperCase();
     logger.debug(`--> ${verb} ${name} body: ${short(data)}`);
     let response;
@@ -61,13 +68,20 @@ class RequestManager {
           await wait(config.retryDelayMs * attempt);
           continue;
         }
-        logger.error(`${verb} ${name} failed without response: ${error.code || ''} ${error.message}`);
+        logger.error(
+          `${verb} ${name} failed without response: ${error.code || ''} ${error.message}`
+        );
         throw error;
       }
       if (response.status === 429 && canRetry) {
         const retryAfter = Number(response.headers['retry-after']) * 1000;
-        const delay = retryAfter >= 0 ? Math.min(retryAfter, MAX_RETRY_AFTER_MS) : config.retryDelayMs * attempt;
-        logger.warn(`${verb} ${name} returned 429 (rate limit), retry ${attempt} of ${retries} in ${delay} ms`);
+        const delay =
+          retryAfter >= 0
+            ? Math.min(retryAfter, MAX_RETRY_AFTER_MS)
+            : config.retryDelayMs * attempt;
+        logger.warn(
+          `${verb} ${name} returned 429 (rate limit), retry ${attempt} of ${retries} in ${delay} ms`
+        );
         await wait(delay);
         continue;
       }
@@ -77,12 +91,14 @@ class RequestManager {
 
     logger.http(`${verb} ${name} -> ${response.status} (${response.duration} ms)`, {
       status: response.status,
-      duration: response.duration,
+      duration: response.duration
     });
     logger.debug(`<-- ${name} body: ${short(response.data)}`);
     if (response.status >= 500) logger.error(`${name} returned ${response.status}`);
     if (response.duration > config.maxResponseTimeMs) {
-      logger.warn(`${name} took ${response.duration} ms, the limit is ${config.maxResponseTimeMs} ms`);
+      logger.warn(
+        `${name} took ${response.duration} ms, the limit is ${config.maxResponseTimeMs} ms`
+      );
     }
     return response;
   }

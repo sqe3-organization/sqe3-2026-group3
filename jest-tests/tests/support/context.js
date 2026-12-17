@@ -6,7 +6,7 @@ function createContext() {
     boards: {},
     items: {},
     groups: {},
-    columnValues: {},
+    columnValues: {}
   };
 }
 

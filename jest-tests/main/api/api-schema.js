@@ -12,7 +12,7 @@ const schemaUrl = (version = config.api.headers['API-Version']) =>
 const SCALARS = {
   JSON: { type: 'string' }, // value, settings_str...: a JSON text, not an object
   Date: { type: 'string' },
-  ISO8601DateTime: { type: 'string' },
+  ISO8601DateTime: { type: 'string' }
 };
 
 let schema;

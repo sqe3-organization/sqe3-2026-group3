@@ -1,26 +1,17 @@
 {
   "type": "object",
-  "required": [
-    "data"
-  ],
+  "required": ["data"],
   "not": {
-    "required": [
-      "errors"
-    ]
+    "required": ["errors"]
   },
   "properties": {
     "data": {
       "type": "object",
-      "required": [
-        "change_multiple_column_values"
-      ],
+      "required": ["change_multiple_column_values"],
       "properties": {
         "change_multiple_column_values": {
           "type": "object",
-          "required": [
-            "id",
-            "name"
-          ],
+          "required": ["id", "name"],
           "properties": {
             "id": {
               "type": "string",

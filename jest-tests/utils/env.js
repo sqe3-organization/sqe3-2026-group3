@@ -11,7 +11,9 @@ if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 const envName = process.env.TEST_ENV || 'default';
 const settingsFile = path.join(ROOT, 'config', 'environments', `${envName}.json`);
 if (!fs.existsSync(settingsFile)) {
-  throw new Error(`TEST_ENV "${envName}" does not exist. Create config/environments/${envName}.json`);
+  throw new Error(
+    `TEST_ENV "${envName}" does not exist. Create config/environments/${envName}.json`
+  );
 }
 const settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
 
@@ -23,8 +25,8 @@ const config = Object.freeze({
   paths: {
     root: ROOT,
     logs: path.join(ROOT, 'logs'),
-    reports: path.join(ROOT, 'reports'),
-  },
+    reports: path.join(ROOT, 'reports')
+  }
 });
 
 module.exports = { config };

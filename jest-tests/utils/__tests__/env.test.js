@@ -30,7 +30,9 @@ describe('env', () => {
 
   test('a TEST_ENV without file gives a clear error', () => {
     process.env.TEST_ENV = 'staging';
-    expect(loadEnv).toThrow('TEST_ENV "staging" does not exist. Create config/environments/staging.json');
+    expect(loadEnv).toThrow(
+      'TEST_ENV "staging" does not exist. Create config/environments/staging.json'
+    );
   });
 
   test('the token only comes from MONDAY_TOKEN', () => {
@@ -46,7 +48,10 @@ describe('env', () => {
   test('the config cannot be changed by a test', () => {
     const config = loadEnv();
     expect(Object.isFrozen(config)).toBe(true);
-    expect(() => { 'use strict'; config.env = 'x'; }).toThrow(TypeError);
+    expect(() => {
+      'use strict';
+      config.env = 'x';
+    }).toThrow(TypeError);
   });
 
   test('the paths are inside the framework folder', () => {

@@ -6,17 +6,23 @@ describe('graphql client', () => {
   let post;
 
   beforeEach(() => {
-    post = jest.spyOn(RequestManager.getInstance(), 'post').mockResolvedValue({ status: 200, data: {} });
+    post = jest
+      .spyOn(RequestManager.getInstance(), 'post')
+      .mockResolvedValue({ status: 200, data: {} });
   });
 
   afterEach(() => jest.restoreAllMocks());
 
   test('sends the query and the variables to the endpoint with the token of the environment', async () => {
     await graphql('query { me { id } }', { a: 1 });
-    expect(post).toHaveBeenCalledWith('', { query: 'query { me { id } }', variables: { a: 1 } }, {
-      headers: { Authorization: 'unit-token' },
-      name: 'me',
-    });
+    expect(post).toHaveBeenCalledWith(
+      '',
+      { query: 'query { me { id } }', variables: { a: 1 } },
+      {
+        headers: { Authorization: 'unit-token' },
+        name: 'me'
+      }
+    );
   });
 
   test('the name for the logs is the first field of a mutation', async () => {
@@ -36,13 +42,29 @@ describe('graphql client', () => {
 
   test('without variables it sends an empty object and a generic name when there is no field', async () => {
     await graphql('{}');
-    expect(post).toHaveBeenCalledWith('', { query: '{}', variables: {} }, expect.objectContaining({ name: 'graphql' }));
+    expect(post).toHaveBeenCalledWith(
+      '',
+      { query: '{}', variables: {} },
+      expect.objectContaining({ name: 'graphql' })
+    );
   });
 
   test('a complexity budget error is sent again after the seconds that monday.com asks for', async () => {
     jest.useFakeTimers();
-    const budget = { status: 200, data: { errors: [{ message: 'Complexity budget exhausted', extensions: { code: 'COMPLEXITY_BUDGET_EXHAUSTED', retry_in_seconds: 2 } }] } };
-    post.mockResolvedValueOnce(budget).mockResolvedValueOnce({ status: 200, data: { data: { me: { id: '1' } } } });
+    const budget = {
+      status: 200,
+      data: {
+        errors: [
+          {
+            message: 'Complexity budget exhausted',
+            extensions: { code: 'COMPLEXITY_BUDGET_EXHAUSTED', retry_in_seconds: 2 }
+          }
+        ]
+      }
+    };
+    post
+      .mockResolvedValueOnce(budget)
+      .mockResolvedValueOnce({ status: 200, data: { data: { me: { id: '1' } } } });
     const pending = graphql('query { me { id } }');
     await jest.advanceTimersByTimeAsync(2000);
     const res = await pending;
@@ -53,7 +75,17 @@ describe('graphql client', () => {
   });
 
   test('after the retries of the environment the budget error is returned to the test', async () => {
-    const budget = { status: 200, data: { errors: [{ message: 'Complexity budget exhausted', extensions: { code: 'COMPLEXITY_BUDGET_EXHAUSTED', retry_in_seconds: 0.01 } }] } };
+    const budget = {
+      status: 200,
+      data: {
+        errors: [
+          {
+            message: 'Complexity budget exhausted',
+            extensions: { code: 'COMPLEXITY_BUDGET_EXHAUSTED', retry_in_seconds: 0.01 }
+          }
+        ]
+      }
+    };
     post.mockResolvedValue(budget);
     const res = await graphql('query { me { id } }');
     expect(post).toHaveBeenCalledTimes(2); // unit.json has retries: 1
