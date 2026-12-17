@@ -93,9 +93,7 @@ http
       const authorization = req.headers.authorization;
       const restricted = Boolean(RESTRICTED_TOKEN) && authorization === RESTRICTED_TOKEN;
       if (authorization !== VALID_TOKEN && !restricted) {
-        return send(res, 401, {
-          errors: [{ message: 'Not authenticated', extensions: { code: 'NOT_AUTHENTICATED' } }]
-        });
+        return send(res, 401, { errors: [{ message: 'Unauthorized' }] });
       }
       try {
         const { query = '', variables = {} } = JSON.parse(raw || '{}');

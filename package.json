@@ -29,7 +29,7 @@
     "test:performance:high": "cross-env BASE_URL=http://127.0.0.1:4000 API_TOKEN=mock-token artillery run performance/scenarios/high-load.yml --output performance/reports/high-load.json",
     "test:performance:stress": "cross-env BASE_URL=http://127.0.0.1:4000 API_TOKEN=mock-token artillery run performance/scenarios/stress-test.yml --output performance/reports/stress-test.json",
     "test:performance": "ts-node scripts/test-performance.ts",
-    "test:bdd": "cross-env TEST_ENV=mock API_TOKEN=mock-token DELAY_MS=0 cucumber-js --require-module ts-node/register --require 'features/steps/**/*.ts' 'features/**/*.feature'",
+    "test:bdd": "cross-env TEST_ENV=mock API_TOKEN=mock-token DELAY_MS=0 cucumber-js --tags \"not @wip\"",
     "report:logs": "ts-node scripts/generate-log-report.ts",
     "datasets:validate": "ts-node scripts/validate-datasets.ts",
     "typecheck": "tsc --noEmit",
