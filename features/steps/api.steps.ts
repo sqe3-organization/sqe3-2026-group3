@@ -7,7 +7,7 @@ import { testName } from '../../src/utils/names';
 import { config } from '../../src/config';
 import { BoardTracker } from '../../src/helpers/BoardTracker';
 import { loadBoardCases } from '../../src/data/datasetLoader';
-import { validateBoard, validateGraphQLError } from '../../src/schemas/validate';
+import { validateBoard } from '../../src/schemas/validate';
 import { Logger } from '../../src/logger/Logger';
 import { BoardCreateCase } from '../../src/data/types';
 
@@ -381,7 +381,9 @@ Then('the expected GraphQL or HTTP errors are received', function (this: ApiWorl
   assert.equal(this.results[0].status, 401);
   assert.ok(Array.isArray(this.results[0].body.errors));
   assert.equal(this.results[1].status, 200);
-  assert.equal(validateGraphQLError(this.results[1].body), true);
+  assert.ok(Array.isArray(this.results[1].body.errors));
+  assert.match(this.results[1].body.errors[0].message, /BoardKind/);
+  assert.equal(this.results[1].body.data, undefined);
 });
 
 Then('they are recorded in the log report', function (this: ApiWorld) {
