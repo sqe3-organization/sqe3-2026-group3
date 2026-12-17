@@ -1,19 +1,18 @@
-# language: es
 @regression @boards @read @update
-Característica: Lectura y actualización de Boards
-  Como QA
-  Quiero validar operaciones de consulta y modificación
-  Para mantener la integridad de los datos en monday.com
+Feature: Board read and update
+  As a QA engineer
+  I want to validate query and modification operations
+  So that data integrity is maintained in monday.com
 
   @TC-BOARDS-020
-  Escenario: Listar boards con paginación básica
-    Cuando se solicitan los boards con limit
-    Entonces se retorna un array de boards
-    Y cada board tiene id y name
+  Scenario: List boards with basic pagination
+    When boards are requested with a limit
+    Then an array of boards is returned
+    And each board has an id and a name
 
   @TC-BOARDS-030
-  Escenario: Actualizar board existente
-    Dado un board creado en precondición
-    Cuando se envía update_board con nuevo nombre
-    Entonces el nombre se actualiza
-    Y se puede verificar con una query posterior
+  Scenario: Update an existing board
+    Given a board created as a precondition
+    When update_board is sent with a new name
+    Then the name is updated
+    And it can be verified with a subsequent query

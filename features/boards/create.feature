@@ -1,33 +1,31 @@
-# language: es
 @regression @boards @create
-Característica: Creación de Boards
-  Como automatizador
-  Quiero verificar la creación de boards con diferentes configuraciones
-  Para asegurar la estabilidad del endpoint create_board
+Feature: Board Creation
+  As an automation engineer
+  I want to verify board creation with different configurations
+  To ensure the stability of the create_board endpoint
 
-  Antecedentes:
-    Dado que el token de autenticación es válido
-    Y el RequestManager está inicializado como Singleton
+  Background:
+    Given the authentication token is valid
+    And the RequestManager is initialized as a Singleton
 
   @TC-BOARDS-001
-  Escenario: Crear board público con nombre válido
-    Cuando se envía la mutación create_board con nombre "AT - Public Board"
-    Entonces la respuesta HTTP es 200
-    Y el board se crea con kind "public"
-    Y se registra en el BoardTracker para limpieza
+  Scenario: Create a public board with a valid name
+    When the create_board mutation is sent with name "AT - Public Board"
+    Then the HTTP response is 200
+    And the board is created with kind "public"
+    And it is registered in the BoardTracker for cleanup
 
   @TC-BOARDS-002
-  Escenario: Crear board privado (si la cuenta lo permite)
-    Dado que la capacidad CAP_PRIVATE_BOARDS está habilitada
-    Cuando se crea un board con kind "private"
-    Entonces la respuesta HTTP es 200
-    O se recibe un error de permisos controlado
+  Scenario: Create a private board (if the account allows it)
+    Given the CAP_PRIVATE_BOARDS capability is enabled
+    When a board is created with kind "private"
+    Then the HTTP response is 200 or a controlled permissions error is received
 
   @dataset
-  Esquema del escenario: Crear boards desde dataset de nombres
-    Cuando se crea un board usando el dataset "boards.create.names.json"
-    Entonces cada caso produce un board válido o un error esperado
-    Ejemplos:
-      | name                  | expected |
-      | AT - Nombre corto     | success  |
-      | AT - Nombre muy largo | success  |
+  Scenario Outline: Create boards from a names dataset
+    When a board is created using the dataset "boards.create.names.json"
+    Then each case produces a valid board or an expected error
+    Examples:
+      | name                | expected |
+      | AT - Short name     | success  |
+      | AT - Very long name | success  |

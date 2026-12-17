@@ -1,37 +1,36 @@
-# language: es
 @regression @boards
-Característica: Suite de regresión completa de Boards
-  Como equipo de desarrollo continuo
-  Quiero ejecutar la regresión de lectura, actualización, archivo y flujo e2e
-  Para garantizar que los cambios no rompen funcionalidades existentes
+Feature: Full Boards regression suite
+  As a continuous development team
+  I want to run read, update, archive and e2e regression
+  So that changes don't break existing functionality
 
-  Antecedentes:
-    Dado que el marco de automatización está configurado
-    Y el logger está activo con convenciones del equipo
-    Y los reportes se generarán al finalizar
+  Background:
+    Given the automation framework is configured
+    And the logger is active with team conventions
+    And reports will be generated at the end
 
   @read
-  Escenario: Lectura y validación de esquema de board
-    Cuando se consulta un board existente por id
-    Entonces el esquema JSON es validado con Ajv
-    Y los tiempos de respuesta se registran
+  Scenario: Board read and schema validation
+    When an existing board is queried by id
+    Then the JSON schema is validated with Ajv
+    And response times are recorded
 
   @update
-  Escenario: Actualización de nombre de board
-    Dado un board creado previamente
-    Cuando se actualiza el nombre del board
-    Entonces el cambio se refleja en la consulta posterior
-    Y se genera log de la operación
+  Scenario: Board name update
+    Given a previously created board
+    When the board name is updated
+    Then the change is reflected in the subsequent query
+    And an operation log is generated
 
   @e2e
-  Escenario: Flujo de extremo a extremo (crear -> leer -> actualizar -> archivar)
-    Cuando se ejecuta el flujo completo de lifecycle de un board
-    Entonces todas las operaciones responden 200 o error controlado
-    Y el board se limpia al finalizar
-    Y las estadísticas del RequestManager se actualizan
+  Scenario: End-to-end flow (create -> read -> update -> archive)
+    When the full board lifecycle flow is executed
+    Then all operations respond 200 or a controlled error
+    And the board is cleaned up at the end
+    And the RequestManager statistics are updated
 
   @coverage
-  Escenario: Cobertura de casos negativos
-    Cuando se envían tokens inválidos o datos malformados
-    Entonces se reciben errores GraphQL o HTTP esperados
-    Y se registran en el reporte de logs
+  Scenario: Negative case coverage
+    When invalid tokens or malformed data are sent
+    Then the expected GraphQL or HTTP errors are received
+    And they are recorded in the log report

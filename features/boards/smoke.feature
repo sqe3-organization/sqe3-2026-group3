@@ -1,31 +1,30 @@
-# language: es
 @smoke @boards
-Característica: Pruebas de humo (Smoke) para Boards API
-  Como equipo de QA automatizado
-  Quiero validar rápidamente que los endpoints críticos de Boards responden
-  Para detectar fallos graves antes de ejecutar la regresión completa
+Feature: Smoke tests for the Boards API
+  As an automated QA team
+  I want to quickly validate that critical Boards endpoints respond
+  So that serious failures are caught before the full regression
 
-  Antecedentes:
-    Dado que el token de autenticación es válido
-    Y el ambiente de pruebas está configurado
+  Background:
+    Given the authentication token is valid
+    And the test environment is configured
 
   @AUTH-001
-  Escenario: Autenticación exitosa con token válido
-    Cuando se consulta la información del usuario actual (me)
-    Entonces la respuesta HTTP es 200
-    Y el cuerpo contiene el id del usuario
-    Y no existen errores GraphQL
+  Scenario: Successful authentication with a valid token
+    When the current user information is queried
+    Then the HTTP response is 200
+    And the body contains the user id
+    And there are no GraphQL errors
 
   @TC-BOARDS-011
-  Escenario: Lectura de boards existentes
-    Cuando se listan los boards del workspace
-    Entonces la respuesta HTTP es 200
-    Y se retorna al menos un board o una lista vacía válida
-    Y el esquema de respuesta es válido
+  Scenario: Read existing boards
+    When the workspace boards are listed
+    Then the HTTP response is 200
+    And at least one board or a valid empty list is returned
+    And the response schema is valid
 
   @TC-BOARDS-012
-  Escenario: Creación rápida de board de prueba
-    Cuando se crea un board con nombre único de automatización
-    Entonces la respuesta HTTP es 200
-    Y se retorna el id del board creado
-    Y el board puede ser eliminado en la limpieza
+  Scenario: Quick creation of a test board
+    When a board is created with a unique automation name
+    Then the HTTP response is 200
+    And the id of the created board is returned
+    And the board can be deleted during cleanup
