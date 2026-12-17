@@ -44,6 +44,7 @@ jobs:
     env:
       TEST_ENV: mock
       API_TOKEN: mock-token
+      BASE_URL: http://127.0.0.1:4000
       DELAY_MS: '0'
     steps:
       - uses: actions/checkout@v4

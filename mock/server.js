@@ -43,7 +43,10 @@ function handle(query, vars) {
     if (kind === undefined && literalKind && !literalKind[1].startsWith('$')) kind = literalKind[1];
     if (kind === 'private' && DENY.includes('private_board')) return forbidden('create_board');
     if (!KINDS.includes(kind)) {
-      return { errors: [{ message: `Value '${kind}' does not exist in 'BoardKind' enum.` }] };
+      return {
+        errors: [{ message: `Value '${kind}' does not exist in 'BoardKind' enum.` }],
+        data: { create_board: null }
+      };
     }
     if (!name || name.length > 255) return createError();
     const board = {
